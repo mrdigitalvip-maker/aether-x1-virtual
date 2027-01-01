@@ -20,6 +20,10 @@ const HOSTS = new Set([
   'smallpdf.com','www.smallpdf.com','wetransfer.com','www.wetransfer.com',
   'www.correios.com.br','correios.com.br','trello.com','www.trello.com',
   'moovitapp.com','www.moovitapp.com','www.khanacademy.org','khanacademy.org',
+  'discord.com','www.discord.com','www.canva.com','canva.com','www.notion.com','notion.com',
+  'www.mercadopago.com.br','mercadopago.com.br','wise.com','www.wise.com',
+  'www.serasa.com.br','serasa.com.br','wellhub.com','www.wellhub.com',
+  'translate.google.com','outlook.live.com','www.outlook.com',
 ]);
 function clean(html, base) {
   let out = String(html || '');
