@@ -86,7 +86,7 @@ body.talking .bigtime,body.talking .date{opacity:0}
 .eclipseRing{width:min(62vw,300px);height:min(62vw,300px);margin:0 auto;border-radius:50%;border:1.5px solid rgba(226,236,255,.55);box-shadow:0 0 44px rgba(190,210,255,.28),inset 0 0 60px rgba(140,175,255,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;position:relative}
 .eclipseRing:before{content:"";position:absolute;inset:-1.5px;border-radius:50%;background:conic-gradient(from 38deg,transparent 0 72%,rgba(255,255,255,.95) 84%,transparent 94%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));filter:blur(.4px)}
 .star{font-size:34px;color:#eef3ff;text-shadow:0 0 22px rgba(200,220,255,.9);line-height:1}
-.kivryn{font-size:clamp(27px,8.2vw,42px);font-weight:300;letter-spacing:.26em;margin-right:-.26em;white-space:nowrap;background:linear-gradient(#fff,#8fa0ba);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brandword{font-size:clamp(27px,8.2vw,42px);font-weight:300;letter-spacing:.26em;margin-right:-.26em;white-space:nowrap;background:linear-gradient(#fff,#8fa0ba);-webkit-background-clip:text;background-clip:text;color:transparent}
 .tagline{margin-top:34px;letter-spacing:.34em;font-size:clamp(10px,3vw,13px);color:#d6deee;text-transform:uppercase}
 .startBtn{position:relative;z-index:2;width:min(82vw,360px);padding:19px;border-radius:999px;border:1.5px solid rgba(226,236,255,.75);background:rgba(8,12,22,.72);color:#fff;font-size:19px;cursor:pointer;box-shadow:0 0 34px rgba(170,200,255,.32),inset 0 0 22px rgba(150,185,255,.14)}
 .company{position:relative;z-index:2;margin-top:26px;letter-spacing:.42em;margin-right:-.42em;font-size:12px;color:#aebbd2;text-transform:uppercase}
@@ -96,7 +96,7 @@ body.talking .bigtime,body.talking .date{opacity:0}
 .countryRow{position:relative;z-index:2;display:flex;justify-content:flex-end}
 .countryRow select{background:rgba(255,255,255,.07);color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:10px 14px;font-size:14px;outline:0;color-scheme:dark}
 .loginMid{position:relative;z-index:2;margin:auto 0;width:100%;max-width:430px;align-self:center}
-.loginMid .kivryn{font-size:clamp(30px,9vw,44px);text-align:center}
+.loginMid .brandword{font-size:clamp(30px,9vw,44px);text-align:center}
 .loginMid .tagline{text-align:center;margin:16px 0 36px}
 .field{width:100%;padding:17px;border-radius:18px;border:1px solid #26324a;background:rgba(10,16,29,.92);color:#fff;font-size:16px;margin:8px 0;outline:0}
 .field:focus{border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.22)}
@@ -148,6 +148,53 @@ video#cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;disp
 #toast{position:absolute;left:50%;bottom:178px;transform:translateX(-50%);background:rgba(10,18,34,.96);border:1px solid rgba(147,197,253,.55);padding:12px 18px;border-radius:999px;z-index:70;display:none;max-width:92vw;text-align:center;font-size:14.5px}
 #banner{position:absolute;top:calc(env(safe-area-inset-top) + 12px);left:14px;right:14px;z-index:65;display:none}
 #banner.on{display:block}
+
+/* ===== mascote viva AETHER X1 (referência esfera azul) ===== */
+.mascot{position:relative;display:inline-block;line-height:0;filter:drop-shadow(0 0 18px rgba(0,170,255,.55));animation:mFloat 3.6s ease-in-out infinite;cursor:pointer;flex:0 0 auto}
+.mascot svg{width:100%;height:100%;overflow:visible;display:block}
+.mascot .m-eyes{transform-origin:50% 54%;animation:mBlink 4.8s infinite}
+.mascot .m-gaze{transition:transform .35s ease}
+.mascot .m-mouth{transform-origin:50% 68%;transition:transform .12s}
+.mascot .m-ring{transform-origin:50% 50%;animation:mPulse 2.8s ease-in-out infinite}
+.mascot .m-laptop{opacity:0;transform:translateY(14px);transition:.45s ease}
+.mascot .m-code{stroke-dasharray:26 8;animation:mCode 1.1s linear infinite}
+.mascot .m-paw{opacity:0}
+.mascot .m-zzz{opacity:0;font:700 15px Inter,system-ui;fill:#9fd8ff}
+@keyframes mFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-6px) scale(1.025)}}
+@keyframes mBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}97%{transform:scaleY(1)}}
+@keyframes mPulse{0%,100%{opacity:.75;transform:scale(1)}50%{opacity:1;transform:scale(1.035)}}
+@keyframes mCode{to{stroke-dashoffset:-34}}
+@keyframes mTalk{0%,100%{transform:scaleY(.55)}50%{transform:scaleY(1.9)}}
+@keyframes mThink{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-4px) rotate(2deg)}}
+@keyframes mJoy{0%,100%{transform:translateY(0) scale(1)}35%{transform:translateY(-14px) scale(1.06)}65%{transform:translateY(2px) scale(.98)}}
+@keyframes mWait{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
+@keyframes mTap{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
+body[data-mascot="talking"] .mascot .m-mouth,body[data-mascot="live"] .mascot .m-mouth{animation:mTalk .28s ease-in-out infinite}
+body[data-mascot="live"] .mascot{filter:drop-shadow(0 0 calc(14px + var(--voice,0)*46px) rgba(0,190,255,.9))}
+body[data-mascot="thinking"] .mascot{animation:mThink 1.5s ease-in-out infinite}
+body[data-mascot="thinking"] .mascot .m-eyes{animation-duration:1.6s}
+body[data-mascot="working"] .mascot .m-laptop{opacity:1;transform:none}
+body[data-mascot="working"] .mascot .m-paw{opacity:1;animation:mTap .34s ease-in-out infinite}
+body[data-mascot="working"] .mascot .m-paw.r{animation-delay:.17s}
+body[data-mascot="success"] .mascot{animation:mJoy .8s ease-in-out 3}
+body[data-mascot="waiting"] .mascot{animation:mWait 1.8s ease-in-out infinite}
+body[data-mascot="error"] .mascot{filter:drop-shadow(0 0 18px rgba(255,120,120,.55)) saturate(.75)}
+body[data-mascot="sleeping"] .mascot{animation-duration:6s;filter:drop-shadow(0 0 10px rgba(0,140,255,.35)) brightness(.78)}
+body[data-mascot="sleeping"] .mascot .m-eyes{transform:scaleY(.1);animation:none}
+body[data-mascot="sleeping"] .mascot .m-zzz{opacity:.9}
+.mascot.pop{animation:mJoy .55s ease-in-out 1!important}
+#centerBtn{padding:0;overflow:visible;background:transparent;border:0;box-shadow:none}
+#centerBtn:before{display:none}
+#centerBtn .mascot{width:76px;height:76px}
+#menuMascot{width:104px;height:104px;float:right;margin:2px 2px 0 8px}
+#orb{background:none;box-shadow:none;animation:none}
+#orb .mascot{width:100%;height:100%}
+#miniOrb{background:none;box-shadow:none;animation:none}
+#miniOrb .mascot{width:56px;height:56px}
+#chatMascot{width:46px;height:46px;vertical-align:middle;margin-right:10px}
+#confirmMascot{width:74px;height:74px;float:right;margin:-6px 0 6px 12px}
+.notif .mascot{width:30px;height:30px;vertical-align:-9px;margin-right:7px;animation-duration:4.5s}
+@media (prefers-reduced-motion:reduce){.mascot,.mascot *{animation-duration:8s!important}}
 </style></head><body>
 <div id="app">
 <div id="wall"></div><div class="arc"></div><video id="cam" autoplay playsinline muted></video>
@@ -155,13 +202,13 @@ video#cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;disp
 <div class="date" id="date"></div><div class="bigtime" id="bigtime">--:--</div>
 <div class="clock" id="clock"><div class="hand" id="hh"></div><div class="hand" id="mh"></div><div class="hand" id="sh"></div><div class="center"></div><div class="brand">AETHER</div><div class="daychip" id="daychip"></div></div>
 <div id="created"></div>
-<button id="centerBtn" title="Abrir EYVA" aria-label="Abrir menu da EYVA" onclick="openMenu()"><span class="badge" id="edgeBadge"></span>A</button>
+<button id="centerBtn" title="Abrir AURA" aria-label="Abrir menu da AURA" onclick="openMenu()"><span class="badge" id="edgeBadge"></span><span class="mascot-slot" data-cls=""></span></button>
 
 <section id="menu">
 <button class="x" onclick="closeMenu()">×</button>
 <button class="gear" onclick="openSettings()" title="Configurações">⚙</button>
-<div class="agentname">EYVA<span>◠</span></div>
-<div class="sub">Sua agente pessoal<br>no AETHER X1</div>
+<span class="mascot-slot" id="menuMascot"></span><div class="agentname">AURA<span>◠</span></div>
+<div class="sub">Eu sou a AURA<br>sua agente no AETHER X1</div>
 <div class="wave" id="wave"></div>
 <button class="opt" onclick="activate()">✦ Como posso te ajudar agora?</button>
 <button class="opt" onclick="startText()">💬 Conversar<small>Pergunte, planeje, execute</small></button>
@@ -169,28 +216,28 @@ video#cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;disp
 <button class="opt" onclick="quick('agendar um compromisso')">▣ Agendar<small>Reuniões, lembretes, rotinas</small></button>
 <button class="opt" onclick="openNotifs()">🔔 Notificações<small id="notifSub">Agenda, lembretes e aprovações</small></button>
 <button class="opt" onclick="activate()">⚡ Foco<small>Ativar modo de execução</small></button>
-<div class="ask"><span>＋</span><input id="menuInput" placeholder="Fale com a EYVA..."><button onclick="sendFrom('menuInput')">🎙</button></div>
+<div class="ask"><span>＋</span><input id="menuInput" placeholder="Fale com a AURA..."><button onclick="sendFrom('menuInput')">🎙</button></div>
 </section>
 
-<div id="orbWrap"><div id="orb">EYVA</div><div id="orbLabel">AO VIVO · OUVINDO VOCÊ</div>
+<div id="orbWrap"><div id="orb"><span class="mascot-slot"></span></div><div id="orbLabel">AO VIVO · OUVINDO VOCÊ</div>
 <div class="row"><button class="btn primary" onclick="startLive()">🎙 Live</button><button class="btn" onclick="toggleCam('user')">Câmera frontal</button><button class="btn" onclick="toggleCam('environment')">Câmera traseira</button><button class="btn" onclick="startText()">Texto</button><button class="btn" onclick="goHome()">Fechar</button></div></div>
 
-<div id="mini"><div id="typing"><i></i><i></i><i></i></div><div id="miniOrb"></div></div>
+<div id="mini"><div id="typing"><i></i><i></i><i></i></div><div id="miniOrb"><span class="mascot-slot"></span></div></div>
 <div id="reply"></div>
 <div id="composer"><div class="row" style="margin:0 0 10px"><button class="btn" onclick="openChat()">Abrir chat</button><button class="btn" onclick="goHome()">Fechar</button></div>
-<div class="ask"><span>＋</span><input id="textInput" placeholder="Fale com a EYVA..."><button onclick="sendFrom('textInput')">➤</button></div></div>
+<div class="ask"><span>＋</span><input id="textInput" placeholder="Fale com a AURA..."><button onclick="sendFrom('textInput')">➤</button></div></div>
 
-<div id="confirm"><p id="confirmText"></p><input id="confirmWhen" type="datetime-local" style="display:none">
+<div id="confirm"><span class="mascot-slot" id="confirmMascot"></span><p id="confirmText"></p><input id="confirmWhen" type="datetime-local" style="display:none">
 <div class="yesno"><button id="no" onclick="answer(false)">Não</button><button id="yes" onclick="answer(true)">Sim</button></div></div>
 
-<section id="chat"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:22px">EYVA</b><button class="btn" onclick="closeChat()">Voltar</button></div>
-<div id="msgs"></div><div class="ask"><input id="chatInput" placeholder="Mensagem para a EYVA..."><button onclick="sendFrom('chatInput')">➤</button></div></section>
+<section id="chat"><div style="display:flex;justify-content:space-between;align-items:center"><span><span class="mascot-slot" id="chatMascot"></span><b style="font-size:22px">AURA</b></span><button class="btn" onclick="closeChat()">Voltar</button></div>
+<div id="msgs"></div><div class="ask"><input id="chatInput" placeholder="Mensagem para a AURA..."><button onclick="sendFrom('chatInput')">➤</button></div></section>
 
 <!-- TELA DE INÍCIO -->
 <section id="splash" class="screen">
 <div class="eclipseBg"></div>
 <div class="splashMid">
-<div class="eclipseRing"><div class="star">✦</div><div class="kivryn">AETHER&nbsp;X1</div></div>
+<div class="eclipseRing"><div class="star">✦</div><div class="brandword">AETHER&nbsp;X1</div></div>
 <div class="tagline">Your personal AI operating system</div>
 </div>
 <button class="startBtn" onclick="showLogin()">Início&nbsp;&nbsp;→</button>
@@ -206,7 +253,7 @@ video#cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;disp
 <option value="PT">🇵🇹 Portugal</option><option value="AR">🇦🇷 Argentina</option>
 </select></div>
 <div class="loginMid">
-<div class="kivryn">AETHER&nbsp;X1</div>
+<div class="brandword">AETHER&nbsp;X1</div>
 <div class="tagline" id="loginTag">Seu celular virtual</div>
 <input class="field" id="email" type="email" placeholder="E-mail" autocomplete="email">
 <input class="field" id="pass" type="password" placeholder="Senha" autocomplete="current-password">
@@ -246,7 +293,7 @@ video#cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;disp
 <div class="sec">Conta</div>
 <div class="card"><div class="cardRow"><div><h3 id="accEmail">Conta local</h3><p id="accMode">Direto no aparelho · máquina virtual local</p></div>
 <button class="miniBtn danger" onclick="logout()">Sair</button></div></div>
-<div class="card"><div class="cardRow"><div><h3>Integração Kivryn</h3><p>Dois modos, sem frescura. Ligada: todas as conexões e plugins do Kivryn trabalhando aqui dentro, como no app nativo. Desligada: nativo seco e vivo, a EYVA cria tudo sozinha neste celular — site, personalização, tarefas, arquivos — sem te levar para outro lugar.</p></div>
+<div class="card"><div class="cardRow"><div><h3>Integração Kivryn</h3><p>Conexão dupla, opcional e desligada por padrão. O Kivryn fica fora do produto: a AURA é a agente própria do X1. Se você entrar com a mesma conta Kivryn e ligar aqui, reaproveita login e conexões que já tem lá. Desligada, o nativo vivo se vira sozinho — cria, salva local, agenda e notifica sem integração nenhuma.</p></div>
 <button class="switch" id="swKivryn" onclick="toggleSetting('kivryn')"></button></div></div>
 
 <div class="sec">País e idioma</div>
@@ -258,13 +305,13 @@ video#cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;disp
 </select></div>
 
 <div class="sec">Design</div>
-<div class="card"><h3>Papel de parede</h3><p>Envie uma imagem sua ou peça um estilo para a EYVA criar e trocar automaticamente.</p>
+<div class="card"><h3>Papel de parede</h3><p>Envie uma imagem sua ou peça um estilo para a AURA criar e trocar automaticamente.</p>
 <input type="file" id="wallFile" accept="image/*" style="display:none" onchange="wallFromFile(this)">
 <div class="row" style="justify-content:flex-start;padding:0;margin-top:12px">
 <button class="miniBtn" onclick="document.getElementById('wallFile').click()">Enviar imagem</button>
 <button class="miniBtn" onclick="wallReset()">Original</button></div>
-<input type="text" id="wallStyle" placeholder="Estilo para a EYVA criar: ex. eclipse azul, roxo profundo, dourado...">
-<button class="miniBtn" onclick="wallFromStyle()">Pedir à EYVA e trocar</button></div>
+<input type="text" id="wallStyle" placeholder="Estilo para a AURA criar: ex. eclipse azul, roxo profundo, dourado...">
+<button class="miniBtn" onclick="wallFromStyle()">Pedir à AURA e trocar</button></div>
 
 <div class="sec">Bloqueio</div>
 <div class="card"><h3>PIN de bloqueio</h3><p id="pinState">Sem PIN. Ao sair e voltar, entra direto na Home.</p>
@@ -282,9 +329,11 @@ video#cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;disp
 <button class="miniBtn" onclick="testNotif()">Testar</button></div></div>
 
 <div class="sec">Agente e versão</div>
-<div class="card"><div class="cardRow"><div><h3>EYVA · Versão 1</h3><p>Agente única e fixa do sistema. Evolui nas próximas versões dentro do mesmo aparelho.</p></div>
-<button class="miniBtn" onclick="closePanels();activate()">Abrir</button></div></div>
-<div class="card"><h3>Planos AETHER</h3><p><b style="color:#fff">X1</b> grátis · nativo com limites de criação<br><b style="color:#fff">X2</b> US$12/mês · atualização mensal<br><b style="color:#fff">X3</b> US$24/mês · mais forte<br><b style="color:#fff">X4</b> US$249/ano · topo anual</p></div>
+<div class="card"><div class="cardRow"><div><h3>AURA · Versão 1</h3><p>Agente nova e própria do AETHER X1, com voz única dela. Kivryn fora do produto; ponte opcional só por login/conexões. Evolui nas próximas versões dentro do mesmo aparelho.</p></div>
+<button class="miniBtn" onclick="closePanels();activate()">Abrir</button><button class="miniBtn" onclick="speakAura('Olá. Eu sou a AURA, a agente do seu AETHER X1. Estou aqui, viva dentro do seu aparelho, para criar, organizar e trabalhar por você.',true)">Ouvir a AURA</button></div></div>
+<div class="card"><div class="cardRow"><div><h3>Voz da AURA</h3><p>Voz única, elegante e natural da AURA. Com o backend ligado, ela fala com voz premium; sem ele, usa a voz local deste aparelho. Desligue se quiser só texto.</p></div><button class="switch on" id="swVoice" onclick="toggleSetting('voice')"></button></div></div>
+<div class="card"><h3>Memória da AURA</h3><p id="memoryInfo">Memória local da sua conta, neste aparelho.</p><div class="row" style="justify-content:flex-start;padding:0;margin-top:12px"><button class="miniBtn danger" onclick="clearMemory()">Apagar memória</button></div></div>
+<div class="card"><h3>Planos AETHER</h3><p id="planInfo"></p><div class="row" style="justify-content:flex-start;padding:0;margin-top:12px"><button class="miniBtn" onclick="setPlan('X1')">X1 grátis</button><button class="miniBtn" onclick="setPlan('X2')">X2 US$12/mês</button><button class="miniBtn" onclick="setPlan('X3')">X3 US$24/mês</button><button class="miniBtn" onclick="setPlan('X4')">X4 US$249/ano</button></div><p>Limites aplicados aqui no aparelho. Assinatura paga entra depois; trocar aqui só simula o plano para testar os limites.</p></div>
 <div class="card"><div class="cardRow"><div><h3>Trabalhar sozinha</h3><p>A máquina de IA organiza agenda, lembretes e criações em segundo plano e te chama quando precisar.</p></div>
 <button class="switch on" id="swAuto" onclick="toggleSetting('auto')"></button></div></div>
 
@@ -294,7 +343,7 @@ video#cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;disp
 <button class="miniBtn" onclick="exportData()">Exportar meus dados</button></div></div>
 
 <div class="sec">Sobre</div>
-<div class="card"><h3>AETHER X1</h3><p>Your personal AI operating system.<br><b style="color:#fff">AETHER Systems</b> · Edição virtual v3</p></div>
+<div class="card"><h3>AETHER X1</h3><p>Your personal AI operating system.<br><b style="color:#fff">AETHER Systems</b> · Edição virtual v5 · AURA</p></div>
 </div>
 </section>
 
@@ -303,6 +352,40 @@ video#cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;disp
 </div>
 <script>
 const $=id=>document.getElementById(id);
+/* ---------- mascote viva (esfera azul da referência) ---------- */
+let _mid=0;
+function mascotSVG(){const id='mg'+(++_mid);return `<span class="mascot" role="img" aria-label="AURA"><svg viewBox="0 0 200 200">
+<defs><radialGradient id="${id}s" cx="38%" cy="24%" r="78%"><stop offset="0%" stop-color="#bfe3ff"/><stop offset="18%" stop-color="#2f7bff"/><stop offset="45%" stop-color="#063a9e"/><stop offset="72%" stop-color="#021544"/><stop offset="100%" stop-color="#00051c"/></radialGradient>
+<linearGradient id="${id}e" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e8fbff"/><stop offset=".55" stop-color="#54d8ff"/><stop offset="1" stop-color="#009dff"/></linearGradient>
+<filter id="${id}g" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="4.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<circle class="m-ring" cx="100" cy="100" r="86" fill="none" stroke="#19bfff" stroke-width="4" filter="url(#${id}g)"/>
+<circle cx="100" cy="100" r="82" fill="url(#${id}s)"/>
+<ellipse cx="100" cy="52" rx="52" ry="30" fill="#cfeaff" opacity=".38"/>
+<ellipse cx="72" cy="42" rx="26" ry="13" fill="#fff" opacity=".5" transform="rotate(-18 72 42)"/>
+<path d="M28 128 Q100 186 172 128 Q160 176 100 180 Q40 176 28 128" fill="#001b5e" opacity=".55"/>
+<g class="m-gaze"><g class="m-eyes" filter="url(#${id}g)">
+<path d="M38 104 Q66 88 88 112 Q64 116 44 112 Q36 109 38 104Z" fill="url(#${id}e)"/>
+<path d="M162 104 Q134 88 112 112 Q136 116 156 112 Q164 109 162 104Z" fill="url(#${id}e)"/></g>
+<path class="m-mouth" d="M82 140 Q100 150 118 140 Q100 146 82 140Z" fill="#7fe7ff" filter="url(#${id}g)"/></g>
+<text class="m-zzz" x="158" y="42">z z</text>
+<g class="m-laptop"><rect x="48" y="128" width="104" height="58" rx="7" fill="rgba(120,220,255,.13)" stroke="#6fdcff" stroke-width="2"/>
+<path class="m-code" d="M60 144h44M60 156h66M60 168h38" stroke="#7fe7ff" stroke-width="4" stroke-linecap="round"/>
+<path d="M40 192h120l-9-8H49Z" fill="rgba(120,220,255,.2)" stroke="#6fdcff"/>
+<circle class="m-paw" cx="66" cy="186" r="8" fill="#54d8ff" filter="url(#${id}g)"/>
+<circle class="m-paw r" cx="134" cy="186" r="8" fill="#54d8ff" filter="url(#${id}g)"/></g>
+</svg></span>`}
+const MASCOT_SVG=mascotSVG();
+document.querySelectorAll('.mascot-slot').forEach(el=>{el.outerHTML=mascotSVG().replace('class="mascot"','class="mascot" '+(el.id?`id="${el.id}"`:''))});
+let mascotTimer=null,idleTimer=null;
+function setMascot(state,ms){document.body.dataset.mascot=state;clearTimeout(mascotTimer);
+if(ms)mascotTimer=setTimeout(()=>setMascot('calm'),ms)}
+function wake(){if(document.body.dataset.mascot==='sleeping')setMascot('calm');
+clearTimeout(idleTimer);idleTimer=setTimeout(()=>{if(session()&&!$('orbWrap').classList.contains('on'))setMascot('sleeping')},60000)}
+['pointerdown','keydown'].forEach(ev=>addEventListener(ev,wake,{passive:true}));wake();
+addEventListener('pointermove',e=>{const x=(e.clientX/innerWidth-.5)*7,y=(e.clientY/innerHeight-.5)*5;
+document.querySelectorAll('.m-gaze').forEach(g=>g.style.transform=`translate(${x}px,${y}px)`)},{passive:true});
+document.addEventListener('click',e=>{const m=e.target.closest('.mascot');if(m){m.classList.remove('pop');void m.offsetWidth;m.classList.add('pop');wake()}});
+
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){localStorage.setItem(k,JSON.stringify(v))}};
 /* ---------- relógio vivo ---------- */
 for(let i=0;i<24;i++){const d=document.createElement('i');d.style.animationDelay=(i*0.07)+'s';$('wave').appendChild(d)}
@@ -338,7 +421,7 @@ function showLogin(){show('login');setTimeout(()=>$('email').focus(),300)}
 function doLogin(){const e=$('email').value.trim(),p=$('pass').value;const t=I18N[LANG[store.get('x1_country','BR')]||'pt'];
 if(!e||!p){toast(t.fill);return}
 store.set('x1_session',{email:e,at:Date.now()});show(null);refreshSettings();toast(t.welcome);
-notify('EYVA','Estou viva aqui dentro. Me pede uma tarefa, lembrete, nota ou e-mail que eu deixo tudo pronto.',null)}
+notify('AURA','Eu sou a AURA. Estou viva aqui dentro. Me pede uma tarefa, lembrete, nota ou e-mail que eu deixo tudo pronto.',null)}
 function logout(){localStorage.removeItem('x1_session');closePanels();closeMenu();goHome();show('splash')}
 function boot(){applyWall();renderCreated();renderNotifs();refreshSettings();
 if(!session()){show('splash');return}
@@ -390,28 +473,27 @@ store.set('x1_wall',c.toDataURL('image/jpeg',.85));applyWall();toast('Criei no e
 /* ---------- menu / agente ---------- */
 function toast(t){const el=$('toast');el.textContent=t;el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',3800)}
 /* botão central abre o menu */
-window.addEventListener('pointerup',e=>{if(sx!==null&&(sx-e.clientX>28||Math.abs(sx-e.clientX)<8))openMenu();sx=null});
-function openMenu(){$('menu').classList.add('open')}
+function openMenu(){setMascot('calm');$('menu').classList.add('open')}
 function closeMenu(){$('menu').classList.remove('open')}
-function activate(){closeMenu();closePanels();document.body.classList.remove('talking');$('reply').style.display='none';$('mini').classList.remove('on');$('composer').classList.remove('on');$('orbWrap').classList.add('on')}
-function goHome(){closeMenu();$('orbWrap').classList.remove('on');$('mini').classList.remove('on');$('composer').classList.remove('on');$('chat').classList.remove('on');$('reply').style.display='none';document.body.classList.remove('talking');stopCam();renderCreated()}
-function startText(){closeMenu();closePanels();$('orbWrap').classList.remove('on');document.body.classList.add('talking');$('mini').classList.add('on');$('composer').classList.add('on');setTimeout(()=>$('textInput').focus(),250)}
+function activate(){setMascot('live');if(!store.get('x1_aura_intro',false)){store.set('x1_aura_intro',true);setTimeout(()=>speakAura('Eu sou a AURA, a agente do seu AETHER X1.'),350)}closeMenu();closePanels();document.body.classList.remove('talking');$('reply').style.display='none';$('mini').classList.remove('on');$('composer').classList.remove('on');$('orbWrap').classList.add('on')}
+function goHome(){setMascot('calm');closeMenu();$('orbWrap').classList.remove('on');$('mini').classList.remove('on');$('composer').classList.remove('on');$('chat').classList.remove('on');$('reply').style.display='none';document.body.classList.remove('talking');stopCam();renderCreated()}
+function startText(){setMascot('thinking');closeMenu();closePanels();$('orbWrap').classList.remove('on');document.body.classList.add('talking');$('mini').classList.add('on');$('composer').classList.add('on');setTimeout(()=>$('textInput').focus(),250)}
 function openChat(){$('chat').classList.add('on')}
 function closeChat(){$('chat').classList.remove('on')}
 function openSettings(){closeMenu();refreshSettings();$('settings').classList.add('on')}
 function openNotifs(){closeMenu();renderNotifs();$('notifs').classList.add('on')}
 function closePanels(){$('settings').classList.remove('on');$('notifs').classList.remove('on')}
 /* ---------- configurações ---------- */
-function settings(){return store.get('x1_settings',{kivryn:false,notif:true,auto:true})}
+function settings(){return Object.assign({kivryn:false,notif:true,auto:true,voice:true},store.get('x1_settings',{}))}
 function toggleSetting(k){const s=settings();s[k]=!s[k];store.set('x1_settings',s);refreshSettings();
-toast(k==='kivryn'?(s.kivryn?'Modo conectado: conexões e plugins do Kivryn trabalhando aqui dentro.':'Modo nativo vivo: ela cria tudo sozinha aqui dentro, sem conexão.'):k==='notif'?(s.notif?'Notificações ligadas.':'Notificações pausadas.'):s.auto?'Ela trabalha sozinha em segundo plano.':'Trabalho em segundo plano pausado.')}
+toast(k==='kivryn'?(s.kivryn?'Conexão dupla ligada: login/conexões Kivryn reaproveitados aqui.':'Kivryn fora: AURA nativa viva, se vira sozinha aqui dentro.'):k==='notif'?(s.notif?'Notificações ligadas.':'Notificações pausadas.'):k==='voice'?(s.voice?'Voz da AURA ligada.':'Voz da AURA desligada.'):s.auto?'Ela trabalha sozinha em segundo plano.':'Trabalho em segundo plano pausado.')}
 function refreshSettings(){const s=settings(),sess=session();
-$('swKivryn').classList.toggle('on',!!s.kivryn);$('swNotif').classList.toggle('on',!!s.notif);$('swAuto').classList.toggle('on',!!s.auto);
+$('swKivryn').classList.toggle('on',!!s.kivryn);$('swNotif').classList.toggle('on',!!s.notif);$('swAuto').classList.toggle('on',!!s.auto);const _sv=$('swVoice');if(_sv)_sv.classList.toggle('on',!!s.voice);const _pi=$('planInfo');if(_pi)_pi.innerHTML=planInfoHTML();const _mi=$('memoryInfo');if(_mi)_mi.textContent=memoryInfoText();
 $('accEmail').textContent=sess?sess.email:'Conta local';
-$('accMode').textContent=s.kivryn?'Integração Kivryn ligada':'Direto no aparelho · máquina virtual local';
+$('accMode').textContent=s.kivryn?'Conexão dupla Kivryn ligada · AURA no comando':'AURA nativa · direto no aparelho, sem integração';
 $('pinState').textContent=store.get('x1_pin',null)?'PIN ativo. Ao sair e voltar, cai na tela de bloqueio.':'Sem PIN. Ao sair e voltar, entra direto na Home.';
 const n=items().length;$('storageInfo').textContent=`Máquina virtual local · ${n} criaç${n===1?'ão':'ões'} guardada${n===1?'':'s'}`}
-function exportData(){const blob=new Blob([JSON.stringify({items:items(),notifs:notifs()},null,2)],{type:'application/json'});
+function exportData(){const blob=new Blob([JSON.stringify({items:items(),notifs:notifs(),memory:auraMemory(),plan:plan()},null,2)],{type:'application/json'});
 const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='aether-x1-dados.json';a.click()}
 /* ---------- notificações vivas ---------- */
 function notifs(){return store.get('x1_notifs',[])}
@@ -424,7 +506,7 @@ function showBanner(item){const b=$('banner');b.innerHTML='';b.appendChild(notif
 clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('on'),6500)}
 function notifCard(item,banner){const d=document.createElement('div');d.className='notif';
 const when=new Date(item.at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
-d.innerHTML=`<div class="nhead"><span>✦ EYVA · AETHER X1</span><span>${when}</span></div><h3></h3><p></p>`;
+d.innerHTML=`<div class="nhead"><span>${MASCOT_SVG}AURA · AETHER X1</span><span>${when}</span></div><h3></h3><p></p>`;
 d.querySelector('h3').textContent=item.title;d.querySelector('p').textContent=item.body;
 if(item.action&&item.action.type==='confirm'){const row=document.createElement('div');row.className='yesno';
 const no=document.createElement('button');no.id='no';no.textContent='Não';
@@ -442,11 +524,92 @@ function renderNotifs(){const list=notifs(),box=$('notifList');box.innerHTML='';
 const unread=list.filter(n=>!n.read).length;
 $('edgeBadge').style.display=unread?'flex':'none';$('edgeBadge').textContent=unread;
 $('notifSub').textContent=list.length?`${list.length} no sistema · agenda, lembretes e aprovações`:'Agenda, lembretes e aprovações';
-if(!list.length){box.innerHTML='<div class="empty">Nenhuma notificação.<br>Agenda, lembretes e aprovações da EYVA aparecem aqui, com Sim/Não.</div>';return}
+if(!list.length){box.innerHTML='<div class="empty">Nenhuma notificação.<br>Agenda, lembretes e aprovações da AURA aparecem aqui, com Sim/Não.</div>';return}
 [...list].reverse().forEach(item=>box.appendChild(notifCard(item,false)))}
 function askNotifPermission(){if(!('Notification' in window)){toast('Este navegador não expõe notificações do aparelho. As do sistema virtual seguem funcionando aqui dentro.');return}
 Notification.requestPermission().then(p=>toast(p==='granted'?'Notificações do aparelho permitidas.':'Permissão não concedida. As notificações internas seguem vivas.'))}
-function testNotif(){notify('Teste da EYVA','Notificação viva do seu sistema virtual. Aprova eu guardar um lembrete de teste?',{type:'confirm',pending:{type:'lembrete',title:'Lembrete de teste da EYVA'}})}
+function testNotif(){notify('Teste da AURA','Notificação viva do seu sistema virtual. Aprova eu guardar um lembrete de teste?',{type:'confirm',pending:{type:'lembrete',title:'Lembrete de teste da AURA'}})}
+/* ---------- AURA: agente própria, voz única, planos, memória, backend ---------- */
+const PLANS={X1:{price:'grátis',msgsDay:20,createsMonth:10,voiceDay:20,voiceChars:280},X2:{price:'US$12/mês',msgsDay:300,createsMonth:100,voiceDay:300,voiceChars:600},X3:{price:'US$24/mês',msgsDay:1000,createsMonth:500,voiceDay:1000,voiceChars:900},X4:{price:'US$249/ano',msgsDay:5000,createsMonth:2000,voiceDay:5000,voiceChars:1200}};
+function plan(){const p=store.get('x1_plan','X1');return PLANS[p]?p:'X1'}
+function setPlan(p){if(!PLANS[p])return;store.set('x1_plan',p);refreshSettings();toast('Plano '+p+' ativo neste aparelho ('+PLANS[p].price+').')}
+function usage(){const now=new Date(),day=now.toISOString().slice(0,10),month=day.slice(0,7);let u=store.get('x1_usage',{day,month,msgs:0,creates:0,voice:0});
+if(u.day!==day){u.day=day;u.msgs=0;u.voice=0} if(u.month!==month){u.month=month;u.creates=0} store.set('x1_usage',u);return u}
+function planInfoHTML(){const p=plan(),u=usage(),L=PLANS[p];return Object.keys(PLANS).map(k=>`<b style="color:${k===p?'#54d8ff':'#fff'}">${k}</b> ${PLANS[k].price} · ${PLANS[k].msgsDay} conversas/dia · ${PLANS[k].voiceDay} falas de voz/dia · ${PLANS[k].createsMonth} criações/mês`).join('<br>')+`<br><span style="color:#54d8ff">Agora: ${p} · ${u.msgs}/${L.msgsDay} conversas hoje · ${u.voice||0}/${L.voiceDay} falas de voz hoje · ${u.creates}/${L.createsMonth} criações no mês</span>`}
+function auraMemory(){return Object.assign({name:'',facts:[],topics:[]},store.get('x1_aura_memory',{}))}
+function saveMemory(m){store.set('x1_aura_memory',m)}
+function memoryInfoText(){const m=auraMemory();return `Memória local da conta neste aparelho${m.name?' · nome: '+m.name:''} · ${m.facts.length} fato(s) guardado(s). Nada sai daqui sem backend configurado.`}
+function clearMemory(){localStorage.removeItem('x1_aura_memory');refreshSettings();toast('Memória da AURA apagada neste aparelho.')}
+function learn(text){const m=auraMemory();let changed=false;
+const nm=text.match(/meu nome (?:é|eh)\s+([A-Za-zÀ-ÿ]+)/i);if(nm){m.name=nm[1];changed=true}
+const fc=text.match(/(?:lembra que|guarda que|anota na memória que)\s+(.+)/i);if(fc){m.facts.push(fc[1].trim().slice(0,180));m.facts=m.facts.slice(-30);changed=true}
+m.topics.push(text.slice(0,80));m.topics=m.topics.slice(-12);saveMemory(m);return changed}
+let _userActivated=false;addEventListener('pointerdown',()=>_userActivated=true,{once:false});addEventListener('keydown',()=>_userActivated=true);
+function auraVoice(){if(!('speechSynthesis' in window))return null;const vs=speechSynthesis.getVoices();
+const pt=vs.filter(v=>/^pt[-_]/i.test(v.lang));
+return pt.find(v=>/female|maria|luciana|francisca|camila|vitoria|vitória|google português/i.test(v.name))||pt[0]||vs[0]||null}
+/* Voz premium AURA: backend /api/aura (OpenAI TTS, chave só em env Vercel).
+   Sem chave/offline: fallback honesto speechSynthesis local, nunca fingindo premium. */
+const _voiceCache=new Map();let _voiceAudio=null,_voiceCtx=null,_voiceRaf=0,_voiceSeq=0;
+function stopAuraVoice(){cancelAnimationFrame(_voiceRaf);document.documentElement.style.setProperty('--voice',0);
+if(_voiceAudio){try{_voiceAudio.pause()}catch(e){}_voiceAudio=null}
+if('speechSynthesis' in window)try{speechSynthesis.cancel()}catch(e){}}
+function mouthByLevel(audio){try{
+_voiceCtx=_voiceCtx||new (window.AudioContext||window.webkitAudioContext)();
+if(_voiceCtx.state==='suspended')_voiceCtx.resume();
+const src=_voiceCtx.createMediaElementSource(audio),an=_voiceCtx.createAnalyser();an.fftSize=256;
+src.connect(an);an.connect(_voiceCtx.destination);const data=new Uint8Array(an.frequencyBinCount);
+const tick=()=>{an.getByteTimeDomainData(data);let sum=0;for(let i=0;i<data.length;i++){const v=(data[i]-128)/128;sum+=v*v}
+const level=Math.min(1,Math.sqrt(sum/data.length)*3.2);
+document.documentElement.style.setProperty('--voice',level.toFixed(3));
+document.querySelectorAll('.mascot .m-mouth').forEach(m=>m.style.transform=`scaleY(${1+level*2.4})`);
+if(!audio.paused&&!audio.ended)_voiceRaf=requestAnimationFrame(tick);
+else{document.documentElement.style.setProperty('--voice',0);document.querySelectorAll('.mascot .m-mouth').forEach(m=>m.style.transform='')}};
+tick()}catch(e){/* sem WebAudio: animação talking segue */}}
+function speakLocal(text,force,seq){if(seq!==_voiceSeq)return;
+if(!('speechSynthesis' in window)){if(force)toast('Voz não disponível neste navegador.');setMascot('calm');return}
+try{const u=new SpeechSynthesisUtterance(text);
+u.lang='pt-BR';u.pitch=0.86;u.rate=0.93;u.volume=1;const v=auraVoice();if(v)u.voice=v;
+u.onstart=()=>{if(seq===_voiceSeq)setMascot('talking')};
+u.onend=()=>{if(seq===_voiceSeq)setMascot('calm')};
+u.onerror=()=>{if(seq===_voiceSeq)setMascot('calm')};
+speechSynthesis.speak(u)}catch(e){setMascot('calm')}}
+async function speakAura(text,force){text=String(text||'').replace(/<[^>]+>/g,'').trim();if(!text)return;
+if(!settings().voice||(!_userActivated&&!force))return;
+const seq=++_voiceSeq;stopAuraVoice();
+const p=plan(),L=PLANS[p],u=usage(),spoken=text.slice(0,L.voiceChars);
+if((u.voice||0)>=L.voiceDay){if(force)toast(`Limite de voz do plano ${p} atingido hoje (${L.voiceDay} falas).`);return}
+const cacheKey=p+'|'+spoken;
+try{let url=_voiceCache.get(cacheKey);
+if(!url){const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),20000);
+const r=await fetch('/api/aura',{method:'POST',headers:{'Content-Type':'application/json'},signal:ctl.signal,
+body:JSON.stringify({action:'tts',text:spoken,plan:p})});clearTimeout(to);
+if(!r.ok)throw new Error('tts_'+r.status);
+const blob=await r.blob();if(!blob.size||!/audio/.test(blob.type||'audio/mpeg'))throw new Error('tts_empty');
+url=URL.createObjectURL(blob);
+if(spoken.length<=320){_voiceCache.set(cacheKey,url);
+if(_voiceCache.size>24){const first=_voiceCache.keys().next().value;URL.revokeObjectURL(_voiceCache.get(first));_voiceCache.delete(first)}}}
+if(seq!==_voiceSeq)return;
+const audio=new Audio(url);_voiceAudio=audio;audio.preload='auto';
+audio.onplay=()=>{if(seq===_voiceSeq){setMascot('talking');mouthByLevel(audio)}};
+audio.onended=()=>{if(seq===_voiceSeq){setMascot('calm');document.documentElement.style.setProperty('--voice',0)}};
+audio.onerror=()=>{if(seq===_voiceSeq)speakLocal(spoken,force,seq)};
+const uu=usage();uu.voice=(uu.voice||0)+1;store.set('x1_usage',uu);
+await audio.play()}catch(e){if(seq===_voiceSeq)speakLocal(spoken,force,seq)}}
+if('speechSynthesis' in window)speechSynthesis.onvoiceschanged=()=>auraVoice();
+async function auraBackend(text){/* /api/aura serverless: chave só em env da Vercel, nunca aqui */
+try{const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),7000);
+const r=await fetch('/api/aura',{method:'POST',headers:{'Content-Type':'application/json'},signal:ctl.signal,
+body:JSON.stringify({message:text,plan:plan(),memory:{name:auraMemory().name,facts:auraMemory().facts.slice(-8)}})});
+clearTimeout(to);if(!r.ok)return null;const d=await r.json();return d&&d.reply?String(d.reply):null}catch(e){return null}}
+function localReply(text){const m=auraMemory(),t=text.toLowerCase();
+if(/quem (é|eh) você|seu nome|como você se chama/.test(t))return 'Eu sou a AURA, a agente própria do seu AETHER X1. Não sou a agente do Kivryn: nasci aqui dentro, com voz e memória próprias, e me viro sem integração.';
+if(/meu nome/.test(t)&&m.name)return 'Você é '+m.name+'. Guardei aqui na minha memória local.';
+if(/o que você lembra|memória|memoria/.test(t))return m.facts.length?'Lembro disto, guardado aqui no aparelho: '+m.facts.join('; ')+'.':'Ainda não guardei fatos. Me diz “lembra que...” que eu guardo aqui.';
+if(/plano|preço|preco|assinatura/.test(t)){const p=plan();return `Você está no ${p} (${PLANS[p].price}): ${PLANS[p].msgsDay} conversas por dia e ${PLANS[p].createsMonth} criações por mês. X2 é US$12/mês, X3 US$24/mês e X4 US$249/ano.`}
+if(/kivryn/.test(t))return settings().kivryn?'Conexão dupla ligada: reaproveito seu login e conexões do Kivryn, mas quem comanda aqui sou eu, a AURA.':'O Kivryn está fora do X1. Se quiser, ligue a conexão dupla nas Configurações para reaproveitar login/conexões; sem isso, eu me viro nativa aqui dentro.';
+if(/oi|olá|ola|bom dia|boa tarde|boa noite/.test(t))return 'Oi'+(m.name?', '+m.name:'')+'. Eu sou a AURA. Me pede uma tarefa, agenda, lembrete, nota, lista, site, arquivo ou e-mail que eu crio aqui dentro.';
+return 'Estou aqui, viva dentro do seu celular virtual — o segundo celular, o baixado. Me pede site, personalização, tarefa, arquivo, lembrete, agendamento, nota, lista, app ou e-mail: eu crio tudo aqui dentro, guardo e te notifico, sem te levar para outro lugar.'}
 /* ---------- criações / máquina virtual local ---------- */
 let pending=null;
 function items(){return store.get('x1_items',[])}
@@ -470,7 +633,7 @@ if(/personaliza|tema|visual/.test(t))return'personalização';
 if(/app|aplicativo|tela/.test(t))return'app criado';
 return'tarefa'}
 function cleanTitle(text){return text.replace(/^(cria|criar|faz|fazer|monta|montar|agenda|agendar|anota|anotar|lembra|lembrar|avisa|avisar|escreve|escrever|manda|mandar)\s+/i,'').trim()||text}
-function askCreate(text){const type=classify(text);
+function askCreate(text){const u=usage(),L=PLANS[plan()];if(u.creates>=L.createsMonth){say(`Limite de criações do plano ${plan()} atingido neste mês (${L.createsMonth}). Sobe de plano nas Configurações para criar mais.`);return}const type=classify(text);
 pending={type,title:cleanTitle(text)};
 const needsWhen=type==='agendamento'||type==='lembrete';
 $('confirmWhen').style.display=needsWhen?'block':'none';
@@ -479,14 +642,14 @@ $('confirmWhen').value=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOSt
 $('confirmText').textContent=type==='email'
 ?`Deixo o e-mail pronto e guardado aqui, com botão para você só clicar e enviar? “${pending.title}”`
 :`Posso criar ${type==='app criado'?'o app':'a '+type} “${pending.title}” e guardar aqui no seu celular virtual?`;
-$('confirm').classList.add('on');
-notify('Aprovação da EYVA',`Posso criar ${type} “${pending.title}”?`,{type:'confirm',pending:{...pending}})}
+$('confirm').classList.add('on');setMascot('waiting');
+notify('Aprovação da AURA',`Posso criar ${type} “${pending.title}”?`,{type:'confirm',pending:{...pending}})}
 function answer(ok){$('confirm').classList.remove('on');if(!pending)return;
 const p=pending;pending=null;
 saveNotifs(notifs().filter(n=>!(n.action&&n.action.type==='confirm'&&n.action.pending&&n.action.pending.title===p.title)));
-if(!ok){say('Beleza, não criei nada.');return}
+if(!ok){setMascot('error',1400);say('Beleza, não criei nada.');return}
 if(p.type==='agendamento'||p.type==='lembrete'){const v=$('confirmWhen').value;if(v)p.due=new Date(v).getTime()}
-const list=items();list.push({...p,at:Date.now(),fired:false});store.set('x1_items',list);renderCreated();refreshSettings();
+const _u=usage();_u.creates++;store.set('x1_usage',_u);setMascot('working',2200);setTimeout(()=>setMascot('success',1800),2200);const list=items();list.push({...p,at:Date.now(),fired:false});store.set('x1_items',list);renderCreated();refreshSettings();
 if(p.type==='email'){const subject=encodeURIComponent(p.title);
 const body=encodeURIComponent('Olá,\n\n'+p.title+'\n\n— Enviado do meu AETHER X1');
 const href=`mailto:?subject=${subject}&body=${body}`;
@@ -498,20 +661,24 @@ function checkDue(){if(!settings().auto||!session())return;const list=items();le
 list.forEach(it=>{if(it.due&&!it.fired&&Date.now()>=it.due){it.fired=true;changed=true;
 notify(it.type==='lembrete'?'⏰ Lembrete':'▣ Agenda',it.title+' — chegou a hora.',null)}});
 if(changed)store.set('x1_items',list)}
-function say(t){document.body.classList.add('talking');$('mini').classList.add('on');$('typing').style.display='block';$('reply').style.display='none';
+function say(t){setMascot('thinking');document.body.classList.add('talking');$('mini').classList.add('on');$('typing').style.display='block';$('reply').style.display='none';
 const m=document.createElement('div');m.className='msg';m.textContent=t;$('msgs').appendChild(m);$('msgs').scrollTop=1e9;
-setTimeout(()=>{$('typing').style.display='none';const r=$('reply');r.textContent=t;r.style.display='block'},650)}
+setTimeout(()=>{setMascot('talking',2600);$('typing').style.display='none';const r=$('reply');r.textContent=t;r.style.display='block';speakAura(t)},650)}
 function sayMail(t,href){say(t);setTimeout(()=>{const r=$('reply');
 const b=document.createElement('button');b.className='btn primary mailbtn';b.textContent='✉ Abrir e enviar';
 b.onclick=()=>{location.href=href};r.appendChild(document.createElement('br'));r.appendChild(b);
 if(navigator.share){const s=document.createElement('button');s.className='btn mailbtn';s.style.marginLeft='10px';s.textContent='Compartilhar';
 s.onclick=()=>navigator.share({title:'E-mail pronto',text:t}).catch(()=>{});r.appendChild(s)}},700)}
-function handle(text){if(!text.trim())return;const m=document.createElement('div');m.className='msg me';m.textContent=text;$('msgs').appendChild(m);
+async function handle(text){if(!text.trim())return;const m=document.createElement('div');m.className='msg me';m.textContent=text;$('msgs').appendChild(m);
+const u=usage(),L=PLANS[plan()];
+if(u.msgs>=L.msgsDay){say(`Limite do plano ${plan()} atingido hoje (${L.msgsDay} conversas). Amanhã libera, ou sobe de plano nas Configurações.`);return}
+u.msgs++;store.set('x1_usage',u);const learned=learn(text);
 if(/papel de parede|fundo|wallpaper/i.test(text)){const style=text.replace(/.*(papel de parede|fundo|wallpaper)\s*(de|em|no estilo)?\s*/i,'')||'eclipse azul';
 $('wallStyle').value=style;wallFromStyle();say('Criei o papel de parede no estilo “'+style+'” e já troquei.');return}
+if(learned&&!/cria|criar|tarefa|nota|lista|site|arquivo|e-?mail/i.test(text)){say('Guardei na minha memória local. '+(auraMemory().name?'Prazer, '+auraMemory().name+'.':''));refreshSettings();return}
 if(/cria|criar|faz|fazer|monta|montar|agenda|agendar|anota|anotar|lembra|lembrar|avisa|lista|tarefa|nota|app|site|arquivo|documento|personaliza|e-?mail|escreve/i.test(text)){
-say('Entendi. Confirma para mim:');setTimeout(()=>askCreate(text),450)}
-else say('Estou aqui, viva dentro do seu celular virtual — o segundo celular, o baixado. Me pede site, personalização, tarefa, arquivo, lembrete, agendamento, nota, lista, app ou e-mail: eu crio tudo aqui dentro, guardo e te notifico, sem te levar para outro lugar.')}
+say('Entendi. Confirma para mim:');setTimeout(()=>askCreate(text),450);return}
+const remote=await auraBackend(text);say(remote||localReply(text))}
 function sendFrom(id){const v=$(id).value;$(id).value='';if(id==='menuInput')startText();handle(v)}
 function quick(t){closeMenu();startText();handle(t)}
 ['menuInput','textInput','chatInput'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter')sendFrom(id)}));
@@ -522,8 +689,14 @@ const v=$('cam');v.srcObject=stream;v.style.display='block';
 toast(mode==='user'?'Câmera frontal do seu aparelho ligada':'Câmera traseira do seu aparelho ligada')}
 catch(e){toast('Câmera não liberada neste aparelho. Sem permissão, não ligo nada.')}}
 function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$('cam').style.display='none'}
-async function startLive(){activate();
-try{const s=await navigator.mediaDevices.getUserMedia({audio:true});s.getTracks().forEach(t=>t.stop());
+async function startLive(){activate();setMascot('live');
+try{const s=await navigator.mediaDevices.getUserMedia({audio:true});
+try{const AC=new (window.AudioContext||window.webkitAudioContext)(),an=AC.createAnalyser();an.fftSize=256;
+AC.createMediaStreamSource(s).connect(an);const buf=new Uint8Array(an.frequencyBinCount);
+(function lvl(){if(!s.active)return;an.getByteFrequencyData(buf);
+const v=buf.reduce((a,b)=>a+b,0)/buf.length/90;document.body.style.setProperty('--voice',Math.min(1,v).toFixed(2));
+requestAnimationFrame(lvl)})()}catch(e){}
+setTimeout(()=>s.getTracks().forEach(t=>t.stop()),120000);
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(SR){const r=new SR();r.lang='pt-BR';r.interimResults=false;$('orbLabel').textContent='AO VIVO · FALA COMIGO';
 r.onresult=e=>{const t=e.results[0][0].transcript;$('orbLabel').textContent='VOCÊ DISSE: '+t.toUpperCase();startText();handle(t)};

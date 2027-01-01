@@ -1,8 +1,8 @@
-# AETHER X1 — KIVRYN
+# AETHER X1 — AURA
 
-Your personal AI operating system. Celular virtual isolado da AETHER Systems: tela de início, login direto, Home com relógio vivo, EYVA única no centro, Sim/Não em toda criação, notificações do próprio sistema, agenda/lembretes/notas salvos na máquina virtual local, e-mail pronto para só clicar enviar, tela de bloqueio com PIN e papel de parede trocável.
+Your personal AI operating system. Celular virtual isolado da AETHER Systems: tela de início, login direto, Home com relógio vivo, AURA, agente própria, no centro, Sim/Não em toda criação, notificações do próprio sistema, agenda/lembretes/notas salvos na máquina virtual local, e-mail pronto para só clicar enviar, tela de bloqueio com PIN e papel de parede trocável.
 
-PWA instalável (web + Android/TWA-ready), offline básico via service worker. Sem custo de nuvem nesta versão: tudo local no aparelho. Integração Kivryn é opcional nas Configurações e reaproveita conta/conexões existentes quando ligada.
+PWA instalável (web + Android/TWA-ready), offline básico via service worker. Sem custo de nuvem nesta versão: tudo local no aparelho. Kivryn fora do produto: ponte opcional (conexão dupla, desligada por padrão) só reaproveita login/conexões quando o usuário liga. A AURA tem voz única, memória local e action layer próprio.
 
 ## Publicação
 Projeto Vercel `mr-digital/aether-x1-virtual`, conectado a este repo. O build gera os ícones PNG oficiais a partir de `scripts/build_icons.py`.
@@ -10,6 +10,16 @@ Projeto Vercel `mr-digital/aether-x1-virtual`, conectado a este repo. O build ge
 ## Arquitetura — dois modos, um sistema vivo
 Régua: Muse / ChatGPT / Kivryn. A pessoa tem dois celulares: o normal e o baixado (este). O sistema trabalha vivo sem levar o usuário para outro lugar.
 
-- **Modo conectado (integração Kivryn ligada):** todas as conexões/plugins do Kivryn trabalhando dentro do celular virtual, reaproveitando conta, benefícios e integrações existentes — custo de nuvem praticamente zero além do que já existe.
-- **Modo nativo seco/vivo (sem conexão):** a EYVA se vira sozinha e cria tudo aqui dentro — site, personalização, tarefas, arquivos, agenda, notas, lembretes, e-mail pronto — com o mesmo poder de criação do app nativo, salvo na máquina virtual local.
+- **Conexão dupla (opcional, desligada por padrão):** login/conexões Kivryn reaproveitados dentro do X1; quem comanda é a AURA.
+- **Modo nativo vivo (padrão, sem conexão):** a AURA se vira sozinha e cria tudo aqui dentro — site, personalização, tarefas, arquivos, agenda, notas, lembretes, e-mail pronto — com o mesmo poder de criação do app nativo, salvo na máquina virtual local.
 - Sem navegador embutido e sem vídeos de verificação de plataforma nesta camada: criação direta dentro do sistema. Nada de plugin fingido — conexão só aparece como ligada quando a integração real estiver plugada por API com a mesma conta.
+
+## AURA v5
+Agente nova e própria, voz única (speechSynthesis pt-BR, pitch/rate próprios), memória local da conta, action layer local completo com Sim/Não e planos X1 grátis (20 conversas/dia, 10 criações/mês), X2 US$12/mês (300/100), X3 US$24/mês (1000/500), X4 US$249/ano (5000/2000), limites aplicados no aparelho.
+
+Backend opcional leve: `api/aura.js` (Vercel Serverless). Para ligar a inteligência OpenAI, colocar `OPENAI_API_KEY` nas Environment Variables do projeto Vercel `aether-x1-virtual` — pode ser a mesma chave já existente, sem criar outra e sem sobrecarregar o Supabase. Chave nunca no frontend. Sem a env, `/api/aura` responde 501 e o app usa o fallback local honesto.
+
+## Voz da AURA (uso real)
+- Backend `api/aura.js`, ação `tts`: OpenAI TTS (`OPENAI_TTS_MODEL`, padrão `gpt-4o-mini-tts`), voz `coral` (`AURA_VOICE` troca sem código), instruções de tom elegante/calmo/atraente em PT-BR natural.
+- Chave: só `OPENAI_API_KEY` nas Environment Variables da Vercel (mesma chave existente serve). Nunca no frontend. Sem env: API responde 501 e o app usa fallback local `speechSynthesis`, sem fingir voz premium.
+- Limites de voz por plano no app e no backend: X1 20 falas/dia (280 caracteres), X2 300 (600), X3 1000 (900), X4 5000 (1200). Frases curtas ficam em cache no aparelho; boca da mascote sincroniza pelo nível do áudio.
