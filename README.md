@@ -187,3 +187,10 @@ Corpo simétrico novo sem orelha/rosto embutido, olhos/boca azuis centrados, mot
 - Publicação (pai): `index.html`, `sw.js`, `README.md`, `manifest.webmanifest`, `robots.txt`, `sitemap.xml` na raiz + `api/reader.js` em `api/`. Depois: Search Console (propriedade kivryn.co já verificada) enviar sitemap `https://x1.kivryn.co/sitemap.xml` e pedir indexação da URL.
 - E-mail grátis no domínio real: `nome@x1.kivryn.co`, acesso único, caixa com boas-vindas da AURA, compor/enviar preparado com Sim; receber/enviar externos ligam com Cloudflare Email Routing + Resend no domínio (pai, no navegador logado) — sem fingir antes.
 - Compartilhar: `og-image.png` 1200×630 azul vivo com a AURA (não fica preto), OpenGraph/Twitter apontando para ela.
+
+## v32 — mascote alta qualidade + e-mail corrigido
+- Mascote recriada 2048px a partir da referência (branco, capuz azul, gema vermelha, acenando), rosto em branco na base e olhos/boca animados simétricos por cima (olhos 84/116, boca centrada 100), sem anel/glow pesado, asset 1536px WebP q94 embutido. Motor base EYVA: respiração, piscar, olhar, boca pela voz, pensando/trabalhando (notebook no colo)/esperando/sucesso comemorando/erro/dormindo descanso, em todos os lugares.
+- E-mail: causa raiz era z-index — painel (42) abria atrás da tela de login (50), clique parecia não funcionar. Painel 52, confirmação 62, validação campo a campo com foco, Enter cria, já tem e-mail abre a caixa, após criar vai direto para a caixa. Idade 16+.
+
+## v32 checkpoint — login Kivryn (ponte segura, preparada)
+- Botão "Entrar com minha conta Kivryn" no login + `api/kivryn-login.js`: Auth oficial Supabase no servidor, anon key só em env Vercel (`KIVRYN_SUPABASE_URL`, `KIVRYN_SUPABASE_ANON_KEY`), senha nunca gravada/logada, rate-limit, mesma origem, plano lido via RLS com token do próprio usuário (só leitura). Sem env: 501 honesto na tela, sem fingir. Ligar = colar as 2 envs na Vercel do X1 (clique do dono); benefícios/conexões/criações sincronizam depois dessa ligação, com autorização.
