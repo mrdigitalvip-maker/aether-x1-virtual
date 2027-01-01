@@ -104,3 +104,7 @@ Beleza forte natural (pele suave só onde há tom de pele, luz no rosto, cor sau
 - Notificações com ícone do X1: **Preciso do seu Sim** (ações Sim/Não na notificação do aparelho), **AURA trabalhando**, **Trabalho pronto** e falha. Tocar abre direto na aprovação (`?open=aprovacao&job=…`, com `decision=yes/no` vindo do botão da notificação), no resultado (`?open=resultado&job=…&item=…`) ou em Trabalhos. Cartões internos também têm Sim/Não e Abrir resultado.
 - Comandos: “quais trabalhos / abre a fila” mostra a fila; “cancela o trabalho” cancela o último ativo. Pergunta/conversa, navegação por voz, plugins e comandos imediatos não viram trabalho.
 - Limite honesto navegador/PWA: com o app totalmente fechado, o navegador pode congelar/matar o JavaScript — a fila não executa em segundo plano garantido nem recebe push sem servidor. O estado fica salvo, ela retoma ao reabrir e notifica aprovação/resultado assim que volta (ou enquanto a página/SW está vivo). Execução e push garantidos com app fechado são da APK nativa (serviço em 2º plano + FCM).
+
+
+## v21 — chat fixo, ícones reais, agenda
+Chat preto sólido bolha branca usuário / escura AURA, ícones reais via favicon oficial com fallback, Agenda dedicada, configurações polidas, botão + some sobre painéis/chat.
