@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Câmera AETHER X1">
+  <defs>
+    <radialGradient id="body" cx="72%" cy="12%" r="95%">
+      <stop offset="0%" stop-color="#1e3a5f"/><stop offset="48%" stop-color="#071426"/><stop offset="100%" stop-color="#01040a"/>
+    </radialGradient>
+    <radialGradient id="lens" cx="38%" cy="30%" r="80%">
+      <stop offset="0%" stop-color="#e0f2fe"/><stop offset="28%" stop-color="#38bdf8"/><stop offset="62%" stop-color="#075985"/><stop offset="100%" stop-color="#01040a"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0284c7"/><stop offset="55%" stop-color="#f0f9ff"/><stop offset="100%" stop-color="#22d3ee"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="88" height="88" rx="24" fill="url(#body)"/>
+  <rect x="4" y="4" width="88" height="88" rx="24" fill="none" stroke="#7dd3fc" stroke-opacity=".55" stroke-width="1.6"/>
+  <path d="M34 25l7-10h14l7 10" fill="#0b1d33" stroke="#bae6fd" stroke-opacity=".7" stroke-width="1.6" stroke-linejoin="round"/>
+  <rect x="13" y="25" width="70" height="52" rx="15" fill="#04101f" stroke="#7dd3fc" stroke-opacity=".65" stroke-width="1.8"/>
+  <path d="M13 38h70" stroke="#164e8f" stroke-width="2"/>
+  <circle cx="48" cy="52" r="21" fill="#01040a" stroke="url(#rim)" stroke-width="3.6"/>
+  <circle cx="48" cy="52" r="14.5" fill="url(#lens)"/>
+  <circle cx="48" cy="52" r="7" fill="#01040a"/>
+  <circle cx="42.5" cy="46" r="3.4" fill="#fff" opacity=".95"/>
+  <path d="M31 40a21 21 0 0 1 27-13" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="74" cy="33" r="3.2" fill="#22d3ee"/>
+  <rect x="18" y="30" width="13" height="4.6" rx="2.3" fill="#bae6fd" opacity=".9"/>
+  <path d="M76 14l1.7 4.2L82 20l-4.3 1.6L76 26l-1.7-4.4L70 20l4.3-1.8z" fill="#e0f2fe"/>
+  <path d="M22 84h52" stroke="#22d3ee" stroke-width="2.6" stroke-linecap="round" opacity=".85"/>
+</svg>
