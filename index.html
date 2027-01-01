@@ -1164,7 +1164,8 @@ function saveNotifs(n){store.set('x1_notifs',n.slice(-40));renderNotifs()}
 function notify(title,body,action){if(!settings().notif)return;
 const n=notifs();const item={id:Date.now()+Math.random(),title,body,action:action||null,at:Date.now(),read:false};
 n.push(item);saveNotifs(n);showBanner(item);
-if('Notification' in window&&Notification.permission==='granted'){try{new Notification(title,{body,icon:'icons/icon-192.png'})}catch(e){}}}
+if(window.AetherNative&&AetherNative.notify){try{AetherNative.notify(title,body,(action&&action.url)||'./?open=notificacoes',(action&&action.type==='job-approval')?'yesno':'open')}catch(e){}}
+else if('Notification' in window&&Notification.permission==='granted'){try{new Notification(title,{body,icon:'icons/icon-192.png'})}catch(e){}}}
 function showBanner(item){const b=$('banner');b.innerHTML='';b.appendChild(notifCard(item,true));b.classList.add('on');
 clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('on'),6500)}
 function notifCard(item,banner){const d=document.createElement('div');d.className='notif';
@@ -3680,6 +3681,9 @@ renderJobs();
 setTimeout(()=>{resume();handleDeepLink()},900);
 })();
 
+/* Ponte nativa Android (APK): notificações/serviço; no navegador é ignorada */
+window.__x1native=!!window.AetherNative;
+setInterval(()=>{try{if(window.AetherNative&&AetherNative.keepAlive){const busy=(window.__x1jobs&&__x1jobs.activeJobs().length>0)||document.body.classList.contains('live-on');AetherNative.keepAlive(busy?'1':'0')}}catch(e){}},15000);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 
 function openAgenda(){closeMenu();closePanels();renderAgenda();$('agendaPanel').classList.add('on')}

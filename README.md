@@ -108,3 +108,7 @@ Beleza forte natural (pele suave só onde há tom de pele, luz no rosto, cor sau
 
 ## v21 — chat fixo, ícones reais, agenda
 Chat preto sólido bolha branca usuário / escura AURA, ícones reais via favicon oficial com fallback, Agenda dedicada, configurações polidas, botão + some sobre painéis/chat.
+
+## v22 — ponte nativa Android
+- `window.AetherNative.notify/keepAlive` quando rodando na APK: notificações nativas com Sim/Não e serviço em segundo plano; no navegador/PWA o comportamento anterior é mantido.
+- Cache `aether-x1-v22`.
