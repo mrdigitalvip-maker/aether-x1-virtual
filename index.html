@@ -210,7 +210,77 @@ body[data-mascot="sleeping"] .mascot .m-zzz{opacity:.95}
 .itemActions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 .doneItem{opacity:.55}.doneItem b{text-decoration:line-through}
 @media (prefers-reduced-motion:reduce){.mascot,.mascot *{animation-duration:8s!important}}
-</style></head><body>
+
+/* ===== v9: uso real completo ===== */
+#dock{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 46px);z-index:19;display:flex;justify-content:space-between;padding:0 34px;pointer-events:none}
+#dock .dockBtn{pointer-events:auto;width:64px;background:none;border:0;color:#fff;cursor:pointer;padding:0;text-align:center}
+#dock .dockBtn .ic{width:56px;height:56px;margin:0 auto 5px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:25px;background:linear-gradient(160deg,rgba(37,60,105,.92),rgba(7,12,24,.92));border:1px solid rgba(147,197,253,.55);box-shadow:0 16px 34px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.14)}
+#dock .dockBtn b{font-size:11px;font-weight:600;text-shadow:0 2px 10px #000}
+#dock .dockBtn:active .ic{transform:scale(.93)}
+#created{left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 150px);overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 0 0;gap:0}
+#created .page{flex:0 0 100%;scroll-snap-align:start;display:grid;grid-template-columns:repeat(4,1fr);gap:14px 6px;padding:4px 18px;justify-items:center}
+#created .shortcut{width:76px}
+#pageDots{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 136px);z-index:15;display:none;justify-content:center;gap:7px}
+#pageDots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.35)}
+#pageDots i.on{background:#fff;width:20px;border-radius:4px}
+body.talking #dock,body.talking #pageDots{opacity:0;pointer-events:none}
+.appGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 8px;padding:10px 2px}
+.appCell{background:none;border:0;color:#fff;cursor:pointer;padding:0;text-align:center}
+.appCell .ic{width:60px;height:60px;margin:0 auto 6px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:27px;font-weight:800;color:#fff;box-shadow:0 14px 30px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.25);position:relative}
+.appCell b{display:block;font-size:11.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.appCell small{color:#7dd3fc;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase}
+.appCell .inst{position:absolute;top:-6px;right:-6px;background:#22c55e;color:#04120a;width:20px;height:20px;border-radius:50%;font-size:12px;display:flex;align-items:center;justify-content:center;border:2px solid #020617}
+#appWin{position:absolute;inset:0;z-index:46;display:none;flex-direction:column;background:#000}
+#appWin.on{display:flex}
+#appWinBar{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;background:rgba(8,13,24,.97);border-bottom:1px solid rgba(147,197,253,.25)}
+#appWinBar .ic{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:800;flex:0 0 auto}
+#appWinBar b{flex:1;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#appFrame{flex:1;border:0;width:100%;background:#fff}
+#appWinNote{padding:12px 16px calc(env(safe-area-inset-bottom) + 14px);background:rgba(8,13,24,.97);color:#c4cddd;font-size:13.5px;line-height:1.5;display:none}
+.galGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:6px 0}
+.galGrid button{padding:0;border:0;border-radius:10px;overflow:hidden;cursor:pointer;background:#0a101d;aspect-ratio:1}
+.galGrid img{width:100%;height:100%;object-fit:cover;display:block}
+#photoView img{width:100%;border-radius:18px;display:block}
+#gcam{position:absolute;inset:0;z-index:47;display:none;flex-direction:column;background:#000}
+#gcam.on{display:flex}
+#gcamVideo{flex:1;width:100%;object-fit:cover;min-height:0;background:#05070d}
+#gcamBar{padding:14px 18px calc(env(safe-area-inset-bottom) + 18px);background:rgba(0,0,0,.92)}
+#gcamTop{position:absolute;top:calc(env(safe-area-inset-top) + 12px);left:16px;right:16px;z-index:2;display:flex;justify-content:space-between;align-items:center}
+#gcamTop .brand2{letter-spacing:.3em;font-size:12px;color:#e2e8f4;text-shadow:0 2px 12px #000}
+.shutter{width:74px;height:74px;border-radius:50%;border:4px solid #fff;background:rgba(255,255,255,.22);cursor:pointer}
+.shutter:active{background:#fff}
+.gcamRow{display:flex;align-items:center;justify-content:space-between;max-width:430px;margin:0 auto}
+.roundBtn{width:52px;height:52px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(10,16,28,.85);color:#fff;font-size:21px;cursor:pointer}
+#gcamPreview{position:absolute;inset:0;z-index:48;display:none;flex-direction:column;background:#000}
+#gcamPreview.on{display:flex}
+#gcamCanvas{flex:1;width:100%;object-fit:contain;min-height:0;background:#000}
+.filterRow{display:flex;gap:8px;overflow-x:auto;padding:12px 14px;scrollbar-width:none}
+.filterRow button{flex:0 0 auto;border:1px solid rgba(147,197,253,.5);background:rgba(10,20,40,.9);color:#fff;border-radius:999px;padding:10px 16px;font-size:13.5px;cursor:pointer}
+.filterRow button.on{background:#2563eb;border-color:#54d8ff}
+.mailRow{display:flex;gap:12px;align-items:flex-start;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:14px;margin:8px 0;cursor:pointer;width:100%;text-align:left;color:#fff}
+.mailRow .avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(160deg,#2563eb,#0ea5e9);display:flex;align-items:center;justify-content:center;font-weight:800;flex:0 0 auto}
+.mailRow b{display:block;font-size:15px}.mailRow small{color:#9db4d8;display:block;margin-top:2px;line-height:1.4}
+.mailRow .unread{width:9px;height:9px;border-radius:50%;background:#38bdf8;margin-top:6px;flex:0 0 auto}
+.panel textarea{width:100%;min-height:130px;padding:14px;border-radius:15px;border:1px solid #26324a;background:#0a101d;color:#fff;font-size:15px;margin:8px 0;outline:0;line-height:1.5}
+.panel input[type=number],.panel input[type=email]{width:100%;padding:14px;border-radius:15px;border:1px solid #26324a;background:#0a101d;color:#fff;font-size:15px;margin:8px 0;outline:0;color-scheme:dark}
+.planCard{border:1px solid #2b3a55;border-radius:22px;padding:18px;margin:10px 0;background:linear-gradient(160deg,rgba(30,48,84,.55),rgba(7,12,24,.9))}
+.planCard.hot{border-color:#54d8ff;box-shadow:0 0 0 1px #54d8ff,0 18px 44px rgba(37,99,235,.35)}
+.planCard .price{font-size:30px;font-weight:800}.planCard ul{margin:10px 0;padding-left:18px;color:#c4cddd;line-height:1.7;font-size:14px}
+#patternPad{position:absolute;inset:0;z-index:57;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,.92);backdrop-filter:blur(14px);padding:28px;touch-action:none}
+#patternPad.on{display:flex}
+#patternGrid{display:grid;grid-template-columns:repeat(3,84px);gap:10px;margin:30px 0}
+#patternGrid button{width:84px;height:84px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.05);cursor:pointer;position:relative}
+#patternGrid button:after{content:"";position:absolute;inset:34px;border-radius:50%;background:rgba(255,255,255,.55)}
+#patternGrid button.hit{border-color:#54d8ff;background:rgba(37,99,235,.35)}
+#patternGrid button.hit:after{background:#54d8ff;box-shadow:0 0 18px #38bdf8}
+.chatTools{display:flex;gap:6px;align-items:center}
+.chatTools button{width:40px;height:40px;font-size:17px}
+#chat .ask{padding-left:8px}
+.attachPrev{max-width:220px;border-radius:16px;display:block;margin-top:8px}
+.recDot{color:#f87171!important;animation:w .7s infinite}
+.locChip{display:inline-flex;gap:6px;align-items:center;background:rgba(14,116,233,.18);border:1px solid rgba(56,189,248,.5);color:#bae6fd;border-radius:999px;padding:6px 12px;font-size:12.5px;margin-top:8px}
+</style>
+</head><body>
 <div id="app">
 <div id="wall"></div><div class="arc"></div><video id="cam" autoplay playsinline muted></video>
 <div class="status"><span id="stime">--:--</span><span>AETHER X1 · <span id="bat">--%</span></span></div>
@@ -229,6 +299,8 @@ body[data-mascot="sleeping"] .mascot .m-zzz{opacity:.95}
 <button class="opt" onclick="startText()">💬 Conversar<small>Pergunte, planeje, execute</small></button>
 <button class="opt" onclick="quick('criar uma tarefa para hoje')">▦ Executar tarefa<small>Crie, organize, acompanhe</small></button>
 <button class="opt" onclick="quick('agendar um compromisso')">▣ Agendar<small>Reuniões, lembretes, rotinas</small></button>
+<button class="opt" id="menuAppsBtn" onclick="openStore()">▦ Apps<small>WhatsApp, Instagram e mais, instalados na Home</small></button>
+<button class="opt" id="menuMailBtn" onclick="openMail()">✉ E-mail<small>Seu e-mail nativo grátis, caixa aqui dentro</small></button>
 <button class="opt" onclick="openNotifs()">🔔 Notificações<small id="notifSub">Agenda, lembretes e aprovações</small></button>
 <button class="opt" onclick="activate()">⚡ Foco<small>Ativar modo de execução</small></button>
 <div class="voiceRow" style="margin:0 0 10px"><button class="voiceBtn" id="menuVoiceFem" onclick="setVoiceChoice('fem',true)"><b>♀ AURA</b><small>voz feminina elegante</small></button><button class="voiceBtn" id="menuVoiceMasc" onclick="setVoiceChoice('masc',true)"><b>♂ AURA Voz Masculina</b><small>grave, forte, presença</small></button></div>
@@ -248,7 +320,7 @@ body[data-mascot="sleeping"] .mascot .m-zzz{opacity:.95}
 <div class="yesno"><button id="no" onclick="answer(false)">Não</button><button id="yes" onclick="answer(true)">Sim</button></div></div>
 
 <section id="chat"><div style="display:flex;justify-content:space-between;align-items:center"><span><span class="mascot-slot" id="chatMascot"></span><b style="font-size:22px">AURA</b></span><button class="btn" onclick="closeChat()">Voltar</button></div>
-<div id="msgs"></div><div class="ask"><input id="chatInput" placeholder="Mensagem para a AURA..."><button onclick="sendFrom('chatInput')">➤</button></div></section>
+<div id="msgs"></div><div class="ask"><span class="chatTools"><button onclick="chatAttach()" title="Anexar arquivo">＋</button><button onclick="closeChat();openGcam()" title="Câmera">📷</button><button onclick="closeChat();openGallery()" title="Galeria">🖼</button></span><input id="chatInput" placeholder="Mensagem para a AURA..."><button onclick="chatAudio(this)" title="Áudio">🎙</button><button onclick="sendFrom('chatInput')">➤</button></div></section>
 
 <!-- TELA DE INÍCIO -->
 <section id="splash" class="screen">
@@ -267,7 +339,7 @@ body[data-mascot="sleeping"] .mascot .m-zzz{opacity:.95}
 <div class="countryRow"><select id="country" onchange="setCountry(this.value)">
 <option value="BR">🇧🇷 Brasil</option><option value="US">🇺🇸 United States</option>
 <option value="ES">🇪🇸 España</option><option value="MX">🇲🇽 México</option>
-<option value="PT">🇵🇹 Portugal</option><option value="AR">🇦🇷 Argentina</option>
+<option value="PT">🇵🇹 Portugal</option><option value="AR">🇦🇷 Argentina</option><option value="FR">🇫🇷 France</option><option value="DE">🇩🇪 Deutschland</option><option value="IT">🇮🇹 Italia</option><option value="JP">🇯🇵 日本</option><option value="KR">🇰🇷 한국</option><option value="CN">🇨🇳 中国</option><option value="IN">🇮🇳 भारत</option><option value="SA">🇸🇦 السعودية</option><option value="RU">🇷🇺 Россия</option><option value="GB">🇬🇧 United Kingdom</option>
 </select></div>
 <div class="loginMid">
 <div class="brandword">AETHER&nbsp;X1</div>
@@ -275,6 +347,7 @@ body[data-mascot="sleeping"] .mascot .m-zzz{opacity:.95}
 <input class="field" id="email" type="email" placeholder="E-mail" autocomplete="email">
 <input class="field" id="pass" type="password" placeholder="Senha" autocomplete="current-password">
 <button class="big" id="loginBtn" style="background:#2563eb;color:#fff" onclick="doLogin()">Entrar</button>
+<button class="big" id="createMailBtn" style="background:#fff;color:#020617" onclick="openCreateMail()">✉ Criar e-mail grátis</button>
 <p class="note" id="loginNote">Login direto no aparelho, sem confirmação. Suas criações ficam salvas na sua máquina virtual.</p>
 </div>
 <div class="company" style="text-align:center"><b>AETHER</b> Systems</div>
@@ -286,7 +359,7 @@ body[data-mascot="sleeping"] .mascot .m-zzz{opacity:.95}
 <div class="lockTop"><span>✦ AETHER X1</span><span><span id="lockBat">--%</span> 🔋</span></div>
 <div class="lockMid"><div class="lockIcon">🔒</div><div class="lockTime" id="lockTime">--:--</div><div class="lockDate" id="lockDate"></div></div>
 <div class="lockEclipse"><span>AETHER X1</span></div>
-<button class="finger" onclick="tryUnlock()" title="Desbloquear">🖐</button>
+<button class="finger" onclick="webauthnUnlock()" title="Digital / desbloquear">🖐</button>
 <div class="lockBottom"><button class="lockRound" onclick="toast('Lanterna: ligue pela central do seu aparelho nesta versão.')" title="Lanterna">🔦</button>
 <span class="lockHint">Deslize para desbloquear</span>
 <button class="lockRound" onclick="tryUnlock(true)" title="Câmera">📷</button></div>
@@ -335,7 +408,7 @@ body[data-mascot="sleeping"] .mascot .m-zzz{opacity:.95}
 <select id="country2" onchange="setCountry(this.value)">
 <option value="BR">🇧🇷 Brasil — Português</option><option value="US">🇺🇸 United States — English</option>
 <option value="ES">🇪🇸 España — Español</option><option value="MX">🇲🇽 México — Español</option>
-<option value="PT">🇵🇹 Portugal — Português</option><option value="AR">🇦🇷 Argentina — Español</option>
+<option value="PT">🇵🇹 Portugal — Português</option><option value="AR">🇦🇷 Argentina — Español</option><option value="FR">🇫🇷 France</option><option value="DE">🇩🇪 Deutschland</option><option value="IT">🇮🇹 Italia</option><option value="JP">🇯🇵 日本</option><option value="KR">🇰🇷 한국</option><option value="CN">🇨🇳 中国</option><option value="IN">🇮🇳 भारत</option><option value="SA">🇸🇦 السعودية</option><option value="RU">🇷🇺 Россия</option><option value="GB">🇬🇧 United Kingdom</option>
 </select></div>
 
 <div class="sec">Design</div>
@@ -363,25 +436,143 @@ body[data-mascot="sleeping"] .mascot .m-zzz{opacity:.95}
 <button class="miniBtn" onclick="testNotif()">Testar</button></div></div>
 
 <div class="sec">Agente e versão</div>
-<div class="card"><div class="cardRow"><div><h3>AURA · Versão 7</h3><p>Agente nova e própria do AETHER X1, com voz única dela. Kivryn fora do produto; ponte opcional só por login/conexões. Evolui nas próximas versões dentro do mesmo aparelho.</p></div>
+<div class="card"><div class="cardRow"><div><h3>AURA · Versão 9</h3><p>Agente nova e própria do AETHER X1, com voz única dela. Kivryn fora do produto; ponte opcional só por login/conexões. Evolui nas próximas versões dentro do mesmo aparelho.</p></div>
 <button class="miniBtn" onclick="closePanels();activate()">Abrir</button><button class="miniBtn" onclick="speakAura('Olá. Eu sou a AURA, a agente do seu AETHER X1. Estou aqui, viva dentro do seu aparelho, para criar, organizar e trabalhar por você.',true)">Ouvir a AURA</button></div></div>
 <div class="card"><div class="cardRow"><div><h3>Voz da AURA</h3><p>Duas vozes super fortes para chamar atenção pela voz. Troca imediata; com backend ligado fala premium, sem ele usa voz local deste aparelho.</p></div><button class="switch on" id="swVoice" onclick="toggleSetting('voice')"></button></div>
 <div class="voiceRow"><button class="voiceBtn" id="setVoiceFem" onclick="setVoiceChoice('fem')"><b>♀ AURA</b><small>Feminina · elegante e atraente</small></button><button class="voiceBtn" id="setVoiceMasc" onclick="setVoiceChoice('masc')"><b>♂ AURA Voz Masculina</b><small>Grave · forte · presença</small></button></div>
 <div class="row" style="justify-content:flex-start;padding:0;margin-top:12px"><button class="miniBtn" onclick="hearVoice('fem')">Ouvir feminina</button><button class="miniBtn" onclick="hearVoice('masc')">Ouvir masculina</button></div></div>
 <div class="card"><h3>Memória da AURA</h3><p id="memoryInfo">Memória local da sua conta, neste aparelho.</p><div class="row" style="justify-content:flex-start;padding:0;margin-top:12px"><button class="miniBtn danger" onclick="clearMemory()">Apagar memória</button></div></div>
-<div class="card"><h3>Planos AETHER</h3><p id="planInfo"></p><div class="row" style="justify-content:flex-start;padding:0;margin-top:12px"><button class="miniBtn" onclick="setPlan('X1')">X1 grátis</button><button class="miniBtn" onclick="setPlan('X2')">X2 US$12/mês</button><button class="miniBtn" onclick="setPlan('X3')">X3 US$24/mês</button><button class="miniBtn" onclick="setPlan('X4')">X4 US$249/ano</button></div><p>Limites aplicados aqui no aparelho. Assinatura paga entra depois; trocar aqui só simula o plano para testar os limites.</p></div>
+<div class="card"><h3>Planos AETHER</h3><p id="planInfo"></p><div class="row" style="justify-content:flex-start;padding:0;margin-top:12px"><button class="miniBtn" onclick="setPlan('X1')">X1 grátis</button><button class="miniBtn" onclick="setPlan('X2')">X2 US$12/mês</button><button class="miniBtn" onclick="setPlan('X3')">X3 US$24/mês</button><button class="miniBtn" onclick="setPlan('X4')">X4 US$249/ano</button></div><p>Limites aplicados aqui no aparelho. Assinatura paga entra depois; trocar aqui só simula o plano para testar os limites.</p><div class="row" style="justify-content:flex-start;padding:0;margin-top:12px"><button class="miniBtn" style="background:#2563eb;font-weight:700" onclick="openUpgrade()">⬆ Upgrade de plano</button></div></div>
 <div class="card"><div class="cardRow"><div><h3>Trabalhar sozinha</h3><p>A máquina de IA organiza agenda, lembretes e criações em segundo plano e te chama quando precisar.</p></div>
 <button class="switch on" id="swAuto" onclick="toggleSetting('auto')"></button></div></div>
 
+<div class="sec">Idioma</div>
+<div class="card"><h3>Idioma do sistema</h3><p>Interface, AURA, comandos e voz no idioma selecionado.</p>
+<select id="langSelect2" onchange="setLang(this.value)"></select></div>
+<div class="sec">Apps e e-mail</div>
+<div class="card"><h3>Apps instalados</h3><p id="appsInfo"></p><div class="row" style="justify-content:flex-start;padding:0;margin-top:12px"><button class="miniBtn" onclick="openStore()">Abrir loja de atalhos</button></div></div>
+<div class="card"><h3>E-mail nativo</h3><p id="mailInfo"></p><div class="row" style="justify-content:flex-start;padding:0;margin-top:12px"><button class="miniBtn" onclick="openMail()">Abrir caixa</button><button class="miniBtn" onclick="openCreateMail()">Criar e-mail</button></div></div>
+<div class="sec">Localização</div>
+<div class="card"><h3>Onde você está</h3><p id="locInfo"></p><div class="row" style="justify-content:flex-start;padding:0;margin-top:12px"><button class="miniBtn" onclick="askLocation()">Permitir localização</button><button class="miniBtn" onclick="opportunities()">Oportunidades perto de mim</button></div></div>
+<div class="sec">Bloqueio avançado</div>
+<div class="card"><h3>Padrão, digital e papel de bloqueio</h3><p id="lockInfo"></p>
+<div class="row" style="justify-content:flex-start;padding:0;margin-top:12px">
+<button class="miniBtn" onclick="openPattern('set')">Definir padrão</button>
+<button class="miniBtn" onclick="webauthnRegister()">Registrar digital</button>
+<button class="miniBtn" onclick="document.getElementById('wallLockFile').click()">Papel de bloqueio</button></div>
+<input type="file" id="wallLockFile" accept="image/*" style="display:none" onchange="wallLockFromFile(this)"></div>
 <div class="sec">Armazenamento</div>
 <div class="card"><h3 id="storageInfo">Máquina virtual local</h3><p>Tarefas, agenda, notas, lembretes, sites, arquivos e criações salvos neste aparelho, sem custo de nuvem. Com a integração Kivryn ligada, sincroniza e usa as conexões existentes; desligada, tudo nasce e vive aqui.</p>
 <div class="row" style="justify-content:flex-start;padding:0;margin-top:12px">
 <button class="miniBtn" onclick="exportData()">Exportar meus dados</button></div></div>
 
 <div class="sec">Sobre</div>
-<div class="card"><h3>AETHER X1</h3><p>Your personal AI operating system.<br><b style="color:#fff">AETHER Systems</b> · Edição virtual v7 · AURA</p></div>
+<div class="card"><h3>AETHER X1</h3><p>Your personal AI operating system.<br><b style="color:#fff">AETHER Systems</b> · Edição virtual v9 · AURA</p></div>
 </div>
 </section>
+
+
+<!-- v9 dock nativo: Galeria e Câmera lado a lado do botão central -->
+<div id="dock">
+<button class="dockBtn" onclick="openGallery()"><span class="ic">🖼</span><b>Galeria</b></button>
+<button class="dockBtn" onclick="openGcam()"><span class="ic">📷</span><b>Câmera</b></button>
+</div>
+<div id="pageDots"></div>
+
+<!-- LOJA DE ATALHOS -->
+<section id="store" class="panel">
+<div class="panelHead"><h2>Apps</h2><button class="btn" onclick="closePanels()">Fechar</button></div>
+<div class="panelBody">
+<p style="color:#aeb8c9;line-height:1.55;margin:4px 2px">Toca num app: a AURA instala o atalho na sua Home com Sim. Abre dentro do X1 em janela própria; quem bloqueia janela interna abre no app/navegador real, com aviso. Login é sempre seu.</p>
+<div class="appGrid" id="storeGrid"></div>
+<div class="sec">Instalados na sua Home</div>
+<div id="installedList"></div>
+</div></section>
+
+<!-- JANELA DO APP -->
+<div id="appWin">
+<div id="appWinBar"><span class="ic" id="appWinIcon">✦</span><b id="appWinTitle">App</b>
+<button class="miniBtn" onclick="appWinExternal()">Abrir fora</button>
+<button class="btn" onclick="closeAppWin()">Fechar</button></div>
+<iframe id="appFrame" title="App instalado" allow="camera; microphone; geolocation; clipboard-write; autoplay; fullscreen"></iframe>
+<div id="appWinNote"></div>
+</div>
+
+<!-- E-MAIL NATIVO -->
+<section id="mailPanel" class="panel">
+<div class="panelHead"><h2>✉ E-mail</h2><button class="btn" onclick="closePanels()">Fechar</button></div>
+<div class="panelBody" id="mailBody"></div>
+</section>
+
+<!-- CRIAR E-MAIL -->
+<section id="createMail" class="panel">
+<div class="panelHead"><h2>Criar e-mail</h2><button class="btn" onclick="closePanels();if(!session())showLogin()">Voltar</button></div>
+<div class="panelBody">
+<div class="card"><h3>Seu e-mail nativo do X1</h3><p>Grátis, acesso único ao seu celular virtual. Identidade criada aqui dentro; recebimento/envio reais ligam quando o domínio e o provedor forem conectados — sem fingir envio antes disso.</p>
+<input type="text" id="cmName" placeholder="Seu nome (ex.: bruno.brandao)">
+<input type="number" id="cmAge" placeholder="Idade" min="13" max="120">
+<input type="password" id="cmPass" placeholder="Senha do e-mail">
+<p id="cmPreview" style="color:#54d8ff"></p>
+<button class="big" style="background:#2563eb;color:#fff" onclick="createNativeEmail()">Criar meu e-mail</button>
+<p id="cmRecovery" style="margin-top:14px"></p></div>
+<div class="card"><h3>Recuperar acesso</h3><p>Perdeu a senha? Usa o código de recuperação que a AURA te mostrou na criação.</p>
+<input type="text" id="rcAddr" placeholder="seu.nome@aetherx1.com">
+<input type="text" id="rcCode" placeholder="Código de recuperação">
+<input type="password" id="rcPass" placeholder="Nova senha">
+<button class="miniBtn" onclick="recoverNativeEmail()">Redefinir senha</button></div>
+</div></section>
+
+<!-- GALERIA NATIVA -->
+<section id="gallery" class="panel">
+<div class="panelHead"><h2>🖼 Galeria</h2><button class="btn" onclick="closePanels()">Fechar</button></div>
+<div class="panelBody">
+<div class="row" style="justify-content:flex-start;padding:0;margin:6px 0">
+<button class="miniBtn" onclick="importPhotos()">＋ Trazer do aparelho</button>
+<button class="miniBtn" onclick="closePanels();openGcam()">📷 Tirar foto</button></div>
+<p style="color:#93a3bb;font-size:13px;line-height:1.5">Ao trazer do aparelho, você permite e escolhe na galeria nativa do celular. As fotos ficam guardadas aqui dentro do X1.</p>
+<input type="file" id="galFile" accept="image/*" multiple style="display:none" onchange="galFromFiles(this)">
+<div class="galGrid" id="galGrid"></div>
+<div id="photoView" style="display:none"></div>
+</div></section>
+
+<!-- GCAM X1 -->
+<div id="gcam">
+<video id="gcamVideo" autoplay playsinline muted></video>
+<div id="gcamTop"><button class="roundBtn" onclick="closeGcam()">×</button><span class="brand2">GCAM · X1</span><button class="roundBtn" id="torchBtn" onclick="toggleTorch()">🔦</button></div>
+<div id="gcamBar"><div class="gcamRow">
+<button class="roundBtn" onclick="closeGcam();openGallery()">🖼</button>
+<button class="shutter" onclick="snapPhoto()" aria-label="Tirar foto"></button>
+<button class="roundBtn" onclick="flipGcam()">⇄</button>
+</div><p style="text-align:center;color:#c4cddd;font-size:12.5px;margin:12px 0 0" id="gcamHint">Frontal ou traseira do seu aparelho. A foto fica no X1; só vai pra galeria do celular com seu Sim.</p></div>
+</div>
+<div id="gcamPreview">
+<canvas id="gcamCanvas"></canvas>
+<div style="background:rgba(0,0,0,.94);padding-bottom:calc(env(safe-area-inset-bottom) + 14px)">
+<div class="filterRow" id="filterRow">
+<button data-f="natural" class="on" onclick="applyFilter('natural')">Natural</button>
+<button data-f="hdr" onclick="applyFilter('hdr')">HDR</button>
+<button data-f="rosto" onclick="applyFilter('rosto')">Qualidade do rosto</button>
+<button data-f="riscos" onclick="applyFilter('riscos')">Remover riscos</button>
+<button data-f="2k" onclick="applyFilter('2k')">2K</button>
+</div>
+<div class="gcamRow" style="padding:0 18px">
+<button class="btn" onclick="discardPhoto()">Descartar</button>
+<button class="btn" onclick="savePhotoDevice()">Salvar no celular</button>
+<button class="btn primary" onclick="savePhotoInternal()">Guardar no X1</button>
+</div></div></div>
+
+<!-- UPGRADE / PLANOS -->
+<section id="upgrade" class="panel">
+<div class="panelHead"><h2>Upgrade</h2><button class="btn" onclick="closePanels()">Fechar</button></div>
+<div class="panelBody" id="upgradeBody"></div>
+</section>
+
+<!-- PADRÃO DE BLOQUEIO -->
+<div id="patternPad">
+<div style="letter-spacing:.3em;font-size:13px;color:#cbd5e1" id="patternTitle">DESENHE SEU PADRÃO</div>
+<div id="patternGrid"></div>
+<button class="btn" onclick="closePattern()">Cancelar</button>
+</div>
 
 <div id="banner"></div>
 <div id="toast"></div><div class="homebar"></div>
@@ -451,8 +642,8 @@ const I18N={pt:{tag:'Seu celular virtual',email:'E-mail',pass:'Senha',enter:'Ent
 en:{tag:'Your virtual phone',email:'Email',pass:'Password',enter:'Sign in',note:'Direct sign-in on this device, no confirmation. Your creations stay saved in your virtual machine.',welcome:'Welcome to AETHER X1',fill:'Enter email and password to sign in.'},
 es:{tag:'Tu celular virtual',email:'Correo',pass:'Contraseña',enter:'Entrar',note:'Inicio directo en el aparelho, sin confirmación. Tus creaciones quedan guardadas en tu máquina virtual.',welcome:'Bienvenido a AETHER X1',fill:'Completa correo y contraseña para entrar.'}};
 const LANG={BR:'pt',PT:'pt',US:'en',ES:'es',MX:'es',AR:'es'};
-function setCountry(c){store.set('x1_country',c);$('country').value=c;$('country2').value=c;const t=I18N[LANG[c]||'pt'];
-$('loginTag').textContent=t.tag;$('email').placeholder=t.email;$('pass').placeholder=t.pass;$('loginBtn').textContent=t.enter;$('loginNote').textContent=t.note}
+function setCountry(c){store.set('x1_country',c);try{if(COUNTRY_LANG[c])store.set('x1_lang',COUNTRY_LANG[c])}catch(e){}$('country').value=c;$('country2').value=c;const t=I18N[LANG[c]||'pt']||I18N.pt;
+$('loginTag').textContent=t.tag;$('email').placeholder=t.email;$('pass').placeholder=t.pass;$('loginBtn').textContent=t.enter;$('loginNote').textContent=t.note;try{applyI18n()}catch(e){}}
 setCountry(store.get('x1_country','BR'));
 /* ---------- sessão / telas ---------- */
 function session(){return store.get('x1_session',null)}
@@ -461,7 +652,7 @@ function showLogin(){show('login');setTimeout(()=>$('email').focus(),300)}
 function doLogin(){const e=$('email').value.trim(),p=$('pass').value;const t=I18N[LANG[store.get('x1_country','BR')]||'pt'];
 if(!e||!p){toast(t.fill);return}
 store.set('x1_session',{email:e,at:Date.now()});show(null);refreshSettings();toast(t.welcome);
-notify('AURA','Eu sou a AURA. Estou viva aqui dentro. Me pede uma tarefa, lembrete, nota ou e-mail que eu deixo tudo pronto.',null)}
+setTimeout(()=>v9Onboard(),450)}
 function logout(){localStorage.removeItem('x1_session');closePanels();closeMenu();goHome();show('splash')}
 function boot(){applyWall();renderCreated();renderNotifs();refreshSettings();
 if(!session()){show('splash');return}
@@ -516,13 +707,13 @@ function toast(t){const el=$('toast');el.textContent=t;el.style.display='block';
 function openMenu(){setMascot('calm');$('menu').classList.add('open')}
 function closeMenu(){$('menu').classList.remove('open')}
 function activate(){setMascot('live');if(!store.get('x1_aura_intro',false)){store.set('x1_aura_intro',true);setTimeout(()=>speakAura('Eu sou a AURA, a agente do seu AETHER X1.'),350)}closeMenu();closePanels();document.body.classList.remove('talking');$('reply').style.display='none';$('mini').classList.remove('on');$('composer').classList.remove('on');$('orbWrap').classList.add('on')}
-function goHome(){setMascot('calm');closeMenu();$('orbWrap').classList.remove('on');$('mini').classList.remove('on');$('composer').classList.remove('on');$('chat').classList.remove('on');$('reply').style.display='none';document.body.classList.remove('talking');stopCam();renderCreated()}
+function goHome(){setMascot('calm');closeMenu();closePanels();closeGcam&&closeGcam();const gp=$('gcamPreview');if(gp)gp.classList.remove('on');$('orbWrap').classList.remove('on');$('mini').classList.remove('on');$('composer').classList.remove('on');$('chat').classList.remove('on');$('reply').style.display='none';document.body.classList.remove('talking');stopCam();renderCreated()}
 function startText(){setMascot('thinking');closeMenu();closePanels();$('orbWrap').classList.remove('on');document.body.classList.add('talking');$('mini').classList.add('on');$('composer').classList.add('on');setTimeout(()=>$('textInput').focus(),250)}
 function openChat(){$('chat').classList.add('on')}
 function closeChat(){$('chat').classList.remove('on')}
 function openSettings(){closeMenu();refreshSettings();$('settings').classList.add('on')}
 function openNotifs(){closeMenu();renderNotifs();$('notifs').classList.add('on')}
-function closePanels(){$('settings').classList.remove('on');$('notifs').classList.remove('on');const _iv=$('itemView');if(_iv)_iv.classList.remove('on')}
+function closePanels(){['settings','notifs','itemView','store','mailPanel','createMail','gallery','upgrade'].forEach(id=>{const e=$(id);if(e)e.classList.remove('on')});closeAppWin&&closeAppWin()}
 /* ---------- configurações ---------- */
 function settings(){return Object.assign({kivryn:false,notif:true,auto:true,voice:true},store.get('x1_settings',{}))}
 function toggleSetting(k){const s=settings();s[k]=!s[k];store.set('x1_settings',s);refreshSettings();
@@ -532,7 +723,7 @@ $('swKivryn').classList.toggle('on',!!s.kivryn);$('swNotif').classList.toggle('o
 $('accEmail').textContent=sess?sess.email:'Conta local';
 $('accMode').textContent=s.kivryn?'Conexão dupla Kivryn ligada · AURA no comando':'AURA nativa · direto no aparelho, sem integração';
 $('pinState').textContent=store.get('x1_pin',null)?'PIN ativo. Ao sair e voltar, cai na tela de bloqueio.':'Sem PIN. Ao sair e voltar, entra direto na Home.';
-const n=items().length;$('storageInfo').textContent=`Máquina virtual local · ${n} criaç${n===1?'ão':'ões'} guardada${n===1?'':'s'}`}
+if(typeof refreshV9Settings==='function')refreshV9Settings();const n=items().length;$('storageInfo').textContent=`Máquina virtual local · ${n} criaç${n===1?'ão':'ões'} guardada${n===1?'':'s'}`}
 function exportData(){const blob=new Blob([JSON.stringify({items:items(),notifs:notifs(),memory:auraMemory(),plan:plan()},null,2)],{type:'application/json'});
 const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='aether-x1-dados.json';a.click()}
 /* ---------- notificações vivas ---------- */
@@ -619,7 +810,7 @@ tick()}catch(e){/* sem WebAudio: animação talking segue */}}
 function speakLocal(text,force,seq){if(seq!==_voiceSeq)return;
 if(!('speechSynthesis' in window)){if(force)toast('Voz não disponível neste navegador.');setMascot('calm');return}
 try{const u=new SpeechSynthesisUtterance(text);
-u.lang='pt-BR';if(voiceChoice()==='masc'){u.pitch=0.55;u.rate=0.9}else{u.pitch=0.86;u.rate=0.93}u.volume=1;const v=auraVoice();if(v)u.voice=v;
+u.lang=(typeof locale==='function'?locale():'pt-BR');if(voiceChoice()==='masc'){u.pitch=0.55;u.rate=0.9}else{u.pitch=0.86;u.rate=0.93}u.volume=1;const v=auraVoice();if(v)u.voice=v;
 u.onstart=()=>{if(seq===_voiceSeq)setMascot('talking')};
 u.onend=()=>{if(seq===_voiceSeq)setMascot('calm')};
 u.onerror=()=>{if(seq===_voiceSeq)setMascot('calm')};
@@ -650,7 +841,7 @@ if('speechSynthesis' in window)speechSynthesis.onvoiceschanged=()=>auraVoice();
 async function auraBackend(text,kind){/* /api/aura serverless: chave só em env da Vercel, nunca aqui */
 try{const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),kind&&kind!=='chat'?25000:9000);
 const r=await fetch('/api/aura',{method:'POST',headers:{'Content-Type':'application/json'},signal:ctl.signal,
-body:JSON.stringify({message:text,kind:kind||'chat',plan:plan(),memory:{name:auraMemory().name,facts:auraMemory().facts.slice(-8)}})});
+body:JSON.stringify({message:text,kind:kind||'chat',plan:plan(),lang:(typeof currentLang==='function'?currentLang():'pt'),memory:{name:auraMemory().name,facts:auraMemory().facts.slice(-8)}})});
 clearTimeout(to);if(!r.ok)return null;const d=await r.json();return d&&d.reply?String(d.reply):null}catch(e){return null}}
 function localReply(text){const m=auraMemory(),t=text.toLowerCase();
 if(/quem (é|eh) você|seu nome|como você se chama/.test(t))return 'Eu sou a AURA, a agente própria do seu AETHER X1. Não sou a agente do Kivryn: nasci aqui dentro, com voz e memória próprias, e me viro sem integração.';
@@ -748,7 +939,7 @@ const v=buf.reduce((a,b)=>a+b,0)/buf.length/90;document.body.style.setProperty('
 requestAnimationFrame(lvl)})()}catch(e){}
 setTimeout(()=>s.getTracks().forEach(t=>t.stop()),120000);
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-if(SR){const r=new SR();r.lang='pt-BR';r.interimResults=false;$('orbLabel').textContent='AO VIVO · FALA COMIGO';
+if(SR){const r=new SR();r.lang=(typeof locale==='function'?locale():'pt-BR');r.interimResults=false;$('orbLabel').textContent='AO VIVO · FALA COMIGO';
 r.onresult=e=>{const t=e.results[0][0].transcript;$('orbLabel').textContent='VOCÊ DISSE: '+t.toUpperCase();startText();handle(t)};
 r.onerror=()=>toast('Não consegui ouvir agora. Tenta de novo ou usa texto.');r.start()}
 else toast('Microfone liberado. Reconhecimento de voz não disponível neste navegador; usa texto por enquanto.')}
@@ -809,6 +1000,7 @@ function askCreate(text){const u=usage(),L=PLANS[plan()];
  notify('Aprovação da AURA',`Posso criar ${type} “${pending.title}”?`,{type:'confirm',pending:{...pending}})}
 async function answer(ok){$('confirm').classList.remove('on');if(!pending)return;
  const p=pending;pending=null;
+ if(window.__v9Answer&&__v9Answer(p,ok))return;
  saveNotifs(notifs().filter(n=>!(n.action&&n.action.type==='confirm'&&n.action.pending&&n.action.pending.title===p.title)));
  if(!ok){setMascot('error',1400);say('Beleza, não criei nada.');return}
  if(p.type==='agendamento'||p.type==='lembrete'){const v=$('confirmWhen').value;if(v)p.due=new Date(v).getTime()}
@@ -868,17 +1060,448 @@ async function handle(text){if(!text.trim())return;
  const u=usage(),L=PLANS[plan()];
  if(u.msgs>=L.msgsDay){say(`Limite do plano ${plan()} atingido hoje (${L.msgsDay} conversas). Amanhã libera, ou sobe de plano nas Configurações.`);return}
  u.msgs++;store.set('x1_usage',u);const learned=learn(text);
+ if(window.__v9Handle&&await __v9Handle(text))return;
  if(/voz masculina|voz de homem|muda.*masculin/i.test(text)){setVoiceChoice('masc',true);say('Pronto. AURA Voz Masculina ativa.');return}
  if(/voz feminina|voz de mulher|muda.*feminin/i.test(text)){setVoiceChoice('fem',true);say('Pronto. AURA feminina ativa.');return}
  if(/papel de parede|fundo|wallpaper/i.test(text)){const style=text.replace(/.*(papel de parede|fundo|wallpaper)\s*(de|em|no estilo)?\s*/i,'')||'eclipse azul';
   $('wallStyle').value=style;wallFromStyle();say('Criei o papel de parede no estilo “'+style+'” e já troquei.');return}
  if(learned&&!/cria|criar|tarefa|nota|lista|site|arquivo|e-?mail|legenda|prompt|rascunho/i.test(text)){
   say('Guardei na minha memória local. '+(auraMemory().name?'Prazer, '+auraMemory().name+'.':''));refreshSettings();return}
- if(/cria|criar|crie|faz|fazer|faça|monta|montar|monte|agenda|agendar|agende|anota|anotar|anote|lembra|lembrar|lembre|avisa|avisar|lista|tarefa|nota|app|site|loja|arquivo|documento|personaliza|e-?mail|escreve|escrever|escreva|gera|gerar|gere|legenda|prompt|rascunho|create|make|write|schedule|remind|crea|haz|escribe/i.test(text)){
+ if(/cria|criar|crie|faz|fazer|faça|monta|montar|monte|agenda|agendar|agende|anota|anotar|anote|lembra|lembrar|lembre|avisa|avisar|lista|tarefa|nota|app|site|loja|arquivo|documento|personaliza|e-?mail|escreve|escrever|escreva|gera|gerar|gere|legenda|prompt|rascunho|create|make|write|schedule|remind|crea|haz|escribe|crée|créer|fais|planifie|rappelle|erstelle|machen|schreibe|erinnere|crea|scrivi|ricorda|作成|作って|予定|リマインド|만들어|일정|알림|创建|制作|日程|提醒|बनाओ|बनाएं|याद दिलाओ|أنشئ|اصنع|ذكّر|создай|сделай|напомни/i.test(text)){
   say('Entendi. Confirma para mim:');setTimeout(()=>askCreate(text),450);return}
  const remote=await auraBackend(text,'chat');say(remote||localReply(text))}
 refreshVoiceUI();
 
-boot();
+
+/* ================= v9: uso real completo + idiomas globais + boas-vindas AURA ================= */
+const LANGS={
+pt:{name:'Português',locale:'pt-BR',flag:'🇧🇷',country:'BR'},en:{name:'English',locale:'en-US',flag:'🇺🇸',country:'US'},
+es:{name:'Español',locale:'es-ES',flag:'🇪🇸',country:'ES'},fr:{name:'Français',locale:'fr-FR',flag:'🇫🇷',country:'FR'},
+de:{name:'Deutsch',locale:'de-DE',flag:'🇩🇪',country:'DE'},it:{name:'Italiano',locale:'it-IT',flag:'🇮🇹',country:'IT'},
+ja:{name:'日本語',locale:'ja-JP',flag:'🇯🇵',country:'JP'},ko:{name:'한국어',locale:'ko-KR',flag:'🇰🇷',country:'KR'},
+zh:{name:'中文',locale:'zh-CN',flag:'🇨🇳',country:'CN'},hi:{name:'हिन्दी',locale:'hi-IN',flag:'🇮🇳',country:'IN'},
+ar:{name:'العربية',locale:'ar-SA',flag:'🇸🇦',country:'SA'},ru:{name:'Русский',locale:'ru-RU',flag:'🇷🇺',country:'RU'}};
+const COUNTRY_LANG={BR:'pt',PT:'pt',US:'en',GB:'en',ES:'es',MX:'es',AR:'es',FR:'fr',DE:'de',IT:'it',JP:'ja',KR:'ko',CN:'zh',IN:'hi',SA:'ar',AE:'ar',RU:'ru'};
+function currentLang(){const l=store.get('x1_lang',null);if(l&&LANGS[l])return l;return COUNTRY_LANG[store.get('x1_country','BR')]||'pt'}
+function locale(){return LANGS[currentLang()].locale}
+const T={
+pt:{tag:'Seu celular virtual',enter:'Entrar',createMail:'Criar e-mail grátis',apps:'Apps',mail:'E-mail',gallery:'Galeria',camera:'Câmera',settings:'Configurações',notifs:'Notificações',chatPh:'Mensagem para a AURA...',talkPh:'Fale com a AURA...',help:'Como posso te ajudar agora?',talk:'Conversar',task:'Executar tarefa',sched:'Agendar',focus:'Foco',close:'Fechar',back:'Voltar',yes:'Sim',no:'Não',answer:'Responder',greet:n=>`Oi${n?', '+n:''}! Eu sou a AURA. Como você quer que eu te chame? E quer me contar um pouco sobre você, para eu te conhecer e trabalhar do seu jeito?`,savedName:n=>`Perfeito, ${n}. Guardei aqui. Me conta mais quando quiser — eu aprendo com você.`,profileSaved:'Guardei no seu perfil. Vou usar isso para te ajudar do seu jeito.',installed:'instalado na sua Home',installQ:a=>`Instalo o ${a} como atalho na sua Home?`,openOutside:'Este serviço bloqueia janela interna, então abro no app/navegador real para você fazer login com segurança.',where:'Onde estou',opps:'Oportunidades perto de mim'},
+en:{tag:'Your virtual phone',enter:'Sign in',createMail:'Create free email',apps:'Apps',mail:'Email',gallery:'Gallery',camera:'Camera',settings:'Settings',notifs:'Notifications',chatPh:'Message AURA...',talkPh:'Talk to AURA...',help:'How can I help you now?',talk:'Chat',task:'Run a task',sched:'Schedule',focus:'Focus',close:'Close',back:'Back',yes:'Yes',no:'No',answer:'Answer',greet:n=>`Hi${n?', '+n:''}! I am AURA. What should I call you? And would you like to tell me a little about yourself, so I can know you and work your way?`,savedName:n=>`Perfect, ${n}. Saved. Tell me more whenever you like — I learn with you.`,profileSaved:'Saved to your profile. I will use it to help you your way.',installed:'installed on your Home',installQ:a=>`Install ${a} as a shortcut on your Home?`,openOutside:'This service blocks internal windows, so I open it in the real app/browser for a safe sign-in.',where:'Where am I',opps:'Opportunities near me'},
+es:{tag:'Tu celular virtual',enter:'Entrar',createMail:'Crear correo gratis',apps:'Apps',mail:'Correo',gallery:'Galería',camera:'Cámara',settings:'Ajustes',notifs:'Notificaciones',chatPh:'Mensaje para AURA...',talkPh:'Habla con AURA...',help:'¿Cómo puedo ayudarte ahora?',talk:'Conversar',task:'Ejecutar tarea',sched:'Agendar',focus:'Enfoque',close:'Cerrar',back:'Volver',yes:'Sí',no:'No',answer:'Responder',greet:n=>`¡Hola${n?', '+n:''}! Soy AURA. ¿Cómo quieres que te llame? ¿Y quieres contarme un poco sobre ti para conocerte y trabajar a tu manera?`,savedName:n=>`Perfecto, ${n}. Guardado. Cuéntame más cuando quieras: aprendo contigo.`,profileSaved:'Guardado en tu perfil. Lo usaré para ayudarte a tu manera.',installed:'instalado en tu Home',installQ:a=>`¿Instalo ${a} como acceso en tu Home?`,openOutside:'Este servicio bloquea ventanas internas; lo abro en la app/navegador real para iniciar sesión seguro.',where:'Dónde estoy',opps:'Oportunidades cerca de mí'},
+fr:{tag:'Votre téléphone virtuel',enter:'Entrer',createMail:'Créer un e-mail gratuit',apps:'Apps',mail:'E-mail',gallery:'Galerie',camera:'Caméra',settings:'Réglages',notifs:'Notifications',chatPh:'Message à AURA...',talkPh:'Parlez à AURA...',help:'Comment puis-je vous aider ?',talk:'Discuter',task:'Exécuter une tâche',sched:'Planifier',focus:'Focus',close:'Fermer',back:'Retour',yes:'Oui',no:'Non',answer:'Répondre',greet:n=>`Salut${n?', '+n:''} ! Je suis AURA. Comment dois-je vous appeler ? Et voulez-vous me parler un peu de vous, pour que je vous connaisse et travaille à votre façon ?`,savedName:n=>`Parfait, ${n}. Enregistré. Dites-m'en plus quand vous voulez, j'apprends avec vous.`,profileSaved:'Enregistré dans votre profil.',installed:'installé sur votre accueil',installQ:a=>`Installer ${a} sur votre accueil ?`,openOutside:'Ce service bloque les fenêtres internes ; je l’ouvre dans l’app/le navigateur réel.',where:'Où suis-je',opps:'Opportunités près de moi'},
+de:{tag:'Dein virtuelles Handy',enter:'Anmelden',createMail:'Kostenlose E-Mail erstellen',apps:'Apps',mail:'E-Mail',gallery:'Galerie',camera:'Kamera',settings:'Einstellungen',notifs:'Benachrichtigungen',chatPh:'Nachricht an AURA...',talkPh:'Sprich mit AURA...',help:'Wie kann ich jetzt helfen?',talk:'Chatten',task:'Aufgabe ausführen',sched:'Planen',focus:'Fokus',close:'Schließen',back:'Zurück',yes:'Ja',no:'Nein',answer:'Antworten',greet:n=>`Hallo${n?', '+n:''}! Ich bin AURA. Wie soll ich dich nennen? Und magst du mir etwas über dich erzählen, damit ich dich kennenlerne und auf deine Art arbeite?`,savedName:n=>`Perfekt, ${n}. Gespeichert. Erzähl mir mehr, wann du willst — ich lerne mit dir.`,profileSaved:'In deinem Profil gespeichert.',installed:'auf deinem Startbildschirm installiert',installQ:a=>`${a} als Verknüpfung installieren?`,openOutside:'Dieser Dienst blockiert interne Fenster; ich öffne ihn in der echten App/im Browser.',where:'Wo bin ich',opps:'Chancen in meiner Nähe'},
+it:{tag:'Il tuo telefono virtuale',enter:'Entra',createMail:'Crea email gratis',apps:'Apps',mail:'Email',gallery:'Galleria',camera:'Fotocamera',settings:'Impostazioni',notifs:'Notifiche',chatPh:'Messaggio ad AURA...',talkPh:'Parla con AURA...',help:'Come posso aiutarti ora?',talk:'Chatta',task:'Esegui attività',sched:'Programma',focus:'Focus',close:'Chiudi',back:'Indietro',yes:'Sì',no:'No',answer:'Rispondi',greet:n=>`Ciao${n?', '+n:''}! Sono AURA. Come vuoi che ti chiami? E vuoi raccontarmi qualcosa di te, così ti conosco e lavoro a modo tuo?`,savedName:n=>`Perfetto, ${n}. Salvato. Raccontami altro quando vuoi: imparo con te.`,profileSaved:'Salvato nel tuo profilo.',installed:'installato sulla Home',installQ:a=>`Installo ${a} sulla Home?`,openOutside:'Questo servizio blocca le finestre interne; lo apro nell’app/browser reale.',where:'Dove sono',opps:'Opportunità vicino a me'},
+ja:{tag:'あなたの仮想スマートフォン',enter:'ログイン',createMail:'無料メールを作成',apps:'アプリ',mail:'メール',gallery:'ギャラリー',camera:'カメラ',settings:'設定',notifs:'通知',chatPh:'AURAへメッセージ...',talkPh:'AURAに話しかける...',help:'今、何をお手伝いしましょう？',talk:'チャット',task:'タスクを実行',sched:'予定',focus:'集中',close:'閉じる',back:'戻る',yes:'はい',no:'いいえ',answer:'答える',greet:n=>`こんにちは${n?'、'+n+'さん':''}！私はAURAです。何とお呼びすればいいですか？あなたのことも少し教えてくれますか？あなたに合った働き方をしたいのです。`,savedName:n=>`${n}さん、保存しました。いつでももっと教えてください。一緒に学びます。`,profileSaved:'プロフィールに保存しました。',installed:'ホームにインストールしました',installQ:a=>`${a}をホームにインストールしますか？`,openOutside:'このサービスは内部ウィンドウをブロックするため、実際のアプリ/ブラウザで開きます。',where:'私はどこ',opps:'近くのチャンス'},
+ko:{tag:'당신의 가상 휴대폰',enter:'로그인',createMail:'무료 이메일 만들기',apps:'앱',mail:'이메일',gallery:'갤러리',camera:'카메라',settings:'설정',notifs:'알림',chatPh:'AURA에게 메시지...',talkPh:'AURA에게 말하기...',help:'지금 무엇을 도와드릴까요?',talk:'채팅',task:'작업 실행',sched:'일정',focus:'집중',close:'닫기',back:'뒤로',yes:'예',no:'아니요',answer:'답하기',greet:n=>`안녕하세요${n?', '+n+'님':''}! 저는 AURA입니다. 어떻게 불러드릴까요? 그리고 당신에 대해 조금 알려주시겠어요? 당신 방식대로 일하고 싶어요.`,savedName:n=>`좋아요, ${n}님. 저장했어요. 언제든 더 알려주세요. 함께 배울게요.`,profileSaved:'프로필에 저장했어요.',installed:'홈에 설치됨',installQ:a=>`${a}를 홈에 설치할까요?`,openOutside:'이 서비스는 내부 창을 막아 실제 앱/브라우저에서 엽니다.',where:'나는 어디',opps:'내 주변 기회'},
+zh:{tag:'你的虚拟手机',enter:'登录',createMail:'创建免费邮箱',apps:'应用',mail:'邮箱',gallery:'相册',camera:'相机',settings:'设置',notifs:'通知',chatPh:'给 AURA 发消息...',talkPh:'和 AURA 说话...',help:'现在我能帮你什么？',talk:'聊天',task:'执行任务',sched:'日程',focus:'专注',close:'关闭',back:'返回',yes:'是',no:'否',answer:'回答',greet:n=>`你好${n?'，'+n:''}！我是 AURA。你希望我怎么称呼你？你愿意告诉我一些关于你的事吗？这样我能了解你，按你的方式工作。`,savedName:n=>`好的，${n}。已保存。随时告诉我更多，我会和你一起学习。`,profileSaved:'已保存到你的资料。',installed:'已安装到主屏幕',installQ:a=>`把 ${a} 安装到主屏幕吗？`,openOutside:'此服务阻止内部窗口，我会在真实应用/浏览器中打开。',where:'我在哪里',opps:'我附近的机会'},
+hi:{tag:'आपका वर्चुअल फोन',enter:'लॉग इन',createMail:'मुफ़्त ईमेल बनाएं',apps:'ऐप्स',mail:'ईमेल',gallery:'गैलरी',camera:'कैमरा',settings:'सेटिंग्स',notifs:'सूचनाएं',chatPh:'AURA को संदेश...',talkPh:'AURA से बात करें...',help:'अभी मैं आपकी क्या मदद करूं?',talk:'चैट',task:'कार्य चलाएं',sched:'शेड्यूल',focus:'फोकस',close:'बंद करें',back:'वापस',yes:'हाँ',no:'नहीं',answer:'जवाब दें',greet:n=>`नमस्ते${n?', '+n:''}! मैं AURA हूँ। मैं आपको क्या कहकर बुलाऊं? और क्या आप अपने बारे में कुछ बताएंगे, ताकि मैं आपको जानूं और आपके तरीके से काम करूं?`,savedName:n=>`बढ़िया, ${n}। सेव कर लिया। जब चाहें और बताएं — मैं आपके साथ सीखती हूँ।`,profileSaved:'आपकी प्रोफ़ाइल में सेव किया।',installed:'होम पर इंस्टॉल',installQ:a=>`${a} को होम पर इंस्टॉल करूं?`,openOutside:'यह सेवा आंतरिक विंडो रोकती है; असली ऐप/ब्राउज़र में खोलती हूँ।',where:'मैं कहाँ हूँ',opps:'मेरे पास अवसर'},
+ar:{tag:'هاتفك الافتراضي',enter:'تسجيل الدخول',createMail:'إنشاء بريد مجاني',apps:'التطبيقات',mail:'البريد',gallery:'المعرض',camera:'الكاميرا',settings:'الإعدادات',notifs:'الإشعارات',chatPh:'رسالة إلى AURA...',talkPh:'تحدث إلى AURA...',help:'كيف أساعدك الآن؟',talk:'محادثة',task:'تنفيذ مهمة',sched:'جدولة',focus:'تركيز',close:'إغلاق',back:'رجوع',yes:'نعم',no:'لا',answer:'رد',greet:n=>`مرحبًا${n?' '+n:''}! أنا AURA. ماذا تحب أن أناديك؟ وهل تخبرني قليلًا عن نفسك لأعرفك وأعمل بطريقتك؟`,savedName:n=>`ممتاز، ${n}. حفظت ذلك. أخبرني المزيد متى شئت — أتعلم معك.`,profileSaved:'حُفظ في ملفك.',installed:'مثبّت على الشاشة الرئيسية',installQ:a=>`أثبّت ${a} على الشاشة الرئيسية؟`,openOutside:'هذه الخدمة تحجب النوافذ الداخلية؛ أفتحها في التطبيق/المتصفح الحقيقي.',where:'أين أنا',opps:'فرص بالقرب مني'},
+ru:{tag:'Твой виртуальный телефон',enter:'Войти',createMail:'Создать бесплатную почту',apps:'Приложения',mail:'Почта',gallery:'Галерея',camera:'Камера',settings:'Настройки',notifs:'Уведомления',chatPh:'Сообщение AURA...',talkPh:'Поговори с AURA...',help:'Чем помочь сейчас?',talk:'Чат',task:'Выполнить задачу',sched:'Расписание',focus:'Фокус',close:'Закрыть',back:'Назад',yes:'Да',no:'Нет',answer:'Ответить',greet:n=>`Привет${n?', '+n:''}! Я AURA. Как мне тебя называть? И расскажешь немного о себе, чтобы я тебя узнала и работала по-твоему?`,savedName:n=>`Отлично, ${n}. Сохранила. Рассказывай ещё, когда захочешь — я учусь с тобой.`,profileSaved:'Сохранила в твой профиль.',installed:'установлено на главный экран',installQ:a=>`Установить ${a} на главный экран?`,openOutside:'Этот сервис блокирует внутренние окна; открою в настоящем приложении/браузере.',where:'Где я',opps:'Возможности рядом'}};
+function tr(){return T[currentLang()]||T.pt}
+function setLang(l){if(!LANGS[l])return;store.set('x1_lang',l);store.set('x1_country',LANGS[l].country);applyI18n();toast(LANGS[l].flag+' '+LANGS[l].name)}
+function applyI18n(){const t=tr(),l=currentLang();document.documentElement.lang=locale();document.documentElement.dir=l==='ar'?'rtl':'ltr';
+ const set=(sel,txt)=>{const e=document.querySelector(sel);if(e)e.textContent=txt};
+ set('#loginTag',t.tag);set('#loginBtn',t.enter);
+ const cm=$('createMailBtn');if(cm)cm.textContent='✉ '+t.createMail;
+ const ph=(id,v)=>{const e=$(id);if(e)e.placeholder=v};ph('chatInput',t.chatPh);ph('textInput',t.talkPh);ph('menuInput',t.talkPh);
+ document.querySelectorAll('#dock .dockBtn b')[0].textContent=t.gallery;document.querySelectorAll('#dock .dockBtn b')[1].textContent=t.camera;
+ const opts=document.querySelectorAll('#menu .opt');
+ if(opts[0])opts[0].firstChild.textContent='✦ '+t.help;
+ if(opts[1])opts[1].firstChild.textContent='💬 '+t.talk;
+ if(opts[2])opts[2].firstChild.textContent='▦ '+t.task;
+ if(opts[3])opts[3].firstChild.textContent='▣ '+t.sched;
+ const nb=$('menuAppsBtn');if(nb)nb.firstChild.textContent='▦ '+t.apps;
+ const mb=$('menuMailBtn');if(mb)mb.firstChild.textContent='✉ '+t.mail;
+ const ls=$('langSelect');if(ls)ls.value=l;const ls2=$('langSelect2');if(ls2)ls2.value=l;
+ const cc=$('country');if(cc&&[...cc.options].some(o=>o.value===LANGS[l].country))cc.value=LANGS[l].country;
+ renderStore();renderMail();refreshV9Settings()}
+/* boas-vindas: AURA ativa sozinha, pergunta nome/perfil, botão branco, some em 3 min */
+let _onboardTimer=null,_awaitingProfile=false;
+function v9Onboard(){if(!session())return;const m=auraMemory();const known=m.name||'';
+ activate();setMascot('talking');
+ const q=tr().greet(known);$('orbLabel').textContent=q.toUpperCase().slice(0,140);
+ const wrap=$('orbWrap');let btn=$('onboardBtn');
+ if(!btn){btn=document.createElement('button');btn.id='onboardBtn';
+  btn.style.cssText='margin-top:26px;background:#fff;color:#020617;border:0;border-radius:999px;padding:18px 44px;font-size:18px;font-weight:800;cursor:pointer;box-shadow:0 0 0 3px rgba(84,216,255,.85),0 18px 50px rgba(255,255,255,.45)';
+  btn.onclick=()=>{clearTimeout(_onboardTimer);btn.remove();_awaitingProfile=true;startText();openChat()};
+  wrap.appendChild(btn)}
+ btn.textContent=tr().answer;btn.style.display='block';
+ say(q);speakAura(q,true);
+ clearTimeout(_onboardTimer);_onboardTimer=setTimeout(()=>{if(btn)btn.remove();if($('orbWrap').classList.contains('on'))goHome()},180000)}
+function saveProfileAnswer(text){const m=auraMemory();const t=text.trim();
+ const nm=t.match(/(?:me chama de|pode me chamar de|meu nome é|call me|my name is|llámame|me llamo|appelez-moi|je m'appelle|nenn mich|ich heiße|chiamami|mi chiamo|呼んで|불러|叫我|मुझे|نادني|зови меня|меня зовут)\s+([^\s,.!?;]{2,30})/i);
+ const name=nm?nm[1]:(t.split(/\s+/).length<=3&&t.length<=30?t.replace(/[.!]/g,''):'');
+ if(name){m.name=name.charAt(0).toUpperCase()+name.slice(1)}
+ if(t.length>12){m.facts.push(t.slice(0,220));m.facts=m.facts.slice(-30)}
+ m.profile={...(m.profile||{}),about:t.slice(0,500),updatedAt:Date.now()};saveMemory(m);refreshSettings();
+ say(name?tr().savedName(m.name):tr().profileSaved);return true}
+/* ---------- loja de atalhos ---------- */
+const APPS=[
+{id:'whatsapp',name:'WhatsApp',icon:'💬',bg:'linear-gradient(160deg,#22c55e,#128c4a)',url:'https://web.whatsapp.com',frame:false},
+{id:'instagram',name:'Instagram',icon:'◎',bg:'linear-gradient(160deg,#f59e0b,#ec4899 55%,#8b5cf6)',url:'https://www.instagram.com',frame:false},
+{id:'youtube',name:'YouTube',icon:'▶',bg:'linear-gradient(160deg,#ef4444,#991b1b)',url:'https://www.youtube.com',frame:false},
+{id:'gmail',name:'Gmail',icon:'✉',bg:'linear-gradient(160deg,#f8fafc,#cbd5e1)',url:'https://mail.google.com',frame:false},
+{id:'google',name:'Google',icon:'G',bg:'linear-gradient(160deg,#3b82f6,#1d4ed8)',url:'https://www.google.com',frame:false},
+{id:'tiktok',name:'TikTok',icon:'♪',bg:'linear-gradient(160deg,#111827,#000)',url:'https://www.tiktok.com',frame:false},
+{id:'spotify',name:'Spotify',icon:'♫',bg:'linear-gradient(160deg,#22c55e,#14532d)',url:'https://open.spotify.com',frame:true},
+{id:'telegram',name:'Telegram',icon:'✈',bg:'linear-gradient(160deg,#38bdf8,#0369a1)',url:'https://web.telegram.org',frame:true},
+{id:'maps',name:'Maps',icon:'📍',bg:'linear-gradient(160deg,#34d399,#065f46)',url:'https://maps.google.com/maps?q=&output=embed',frame:true},
+{id:'wikipedia',name:'Wikipedia',icon:'W',bg:'linear-gradient(160deg,#e5e7eb,#9ca3af)',url:'https://pt.wikipedia.org',frame:true},
+{id:'x',name:'X',icon:'𝕏',bg:'linear-gradient(160deg,#1f2937,#000)',url:'https://x.com',frame:false},
+{id:'facebook',name:'Facebook',icon:'f',bg:'linear-gradient(160deg,#2563eb,#1e3a8a)',url:'https://www.facebook.com',frame:false},
+{id:'netflix',name:'Netflix',icon:'N',bg:'linear-gradient(160deg,#7f1d1d,#000)',url:'https://www.netflix.com',frame:false},
+{id:'drive',name:'Drive',icon:'△',bg:'linear-gradient(160deg,#facc15,#16a34a)',url:'https://drive.google.com',frame:false},
+{id:'nubank',name:'Nubank',icon:'nu',bg:'linear-gradient(160deg,#a855f7,#581c87)',url:'https://nubank.com.br',frame:false},
+{id:'inter',name:'Inter',icon:'in',bg:'linear-gradient(160deg,#fb923c,#ea580c)',url:'https://www.bancointer.com.br',frame:false},
+{id:'itau',name:'Itaú',icon:'itaú',bg:'linear-gradient(160deg,#f97316,#1e3a8a)',url:'https://www.itau.com.br',frame:false},
+{id:'bradesco',name:'Bradesco',icon:'B',bg:'linear-gradient(160deg,#dc2626,#7f1d1d)',url:'https://banco.bradesco',frame:false}];
+function installedApps(){return store.get('x1_installed_apps',[])}
+function appById(id){return APPS.find(a=>a.id===id)}
+function openStore(){closeMenu();closePanels();renderStore();$('store').classList.add('on')}
+function renderStore(){const g=$('storeGrid');if(!g)return;g.innerHTML='';const inst=installedApps();
+ APPS.forEach(a=>{const b=document.createElement('button');b.className='appCell';
+  b.innerHTML=`<span class="ic" style="background:${a.bg}">${a.icon}${inst.includes(a.id)?'<span class="inst">✓</span>':''}</span><b>${a.name}</b><small>${inst.includes(a.id)?'instalado':(a.frame?'janela interna':'abre fora')}</small>`;
+  b.onclick=()=>inst.includes(a.id)?openApp(a.id):askInstall(a.id);g.appendChild(b)});
+ const list=$('installedList');list.innerHTML=inst.length?'':'<div class="empty">Nenhum app instalado ainda. Toca num app acima e confirma com Sim.</div>';
+ inst.forEach(id=>{const a=appById(id);if(!a)return;const d=document.createElement('div');d.className='card';
+  d.innerHTML=`<div class="cardRow"><div><h3>${a.icon} ${a.name}</h3><p>Atalho vivo na sua Home, hospedado aqui dentro.</p></div><span style="display:flex;gap:8px"><button class="miniBtn">Abrir</button><button class="miniBtn danger">Remover</button></span></div>`;
+  d.querySelectorAll('button')[0].onclick=()=>openApp(id);
+  d.querySelectorAll('button')[1].onclick=()=>{store.set('x1_installed_apps',installedApps().filter(x=>x!==id));renderStore();renderCreated();toast(a.name+' removido da Home.')};
+  list.appendChild(d)})}
+function askInstall(id){const a=appById(id);if(!a)return;pending={type:'atalho',appId:id,title:a.name};
+ $('confirmWhen').style.display='none';$('confirmText').textContent=tr().installQ(a.name)+' '+(a.frame?'Abre em janela própria aqui dentro, sem URL aparente.':tr().openOutside);
+ $('confirm').classList.add('on');setMascot('waiting')}
+let _openAppId=null;
+function openApp(id){const a=appById(id);if(!a)return;_openAppId=id;closeMenu();closePanels();
+ if(!a.frame){notify(a.name,tr().openOutside,null);window.open(a.url,'_blank','noopener');return}
+ $('appWinIcon').textContent=a.icon;$('appWinIcon').style.background=a.bg;$('appWinTitle').textContent=a.name;
+ $('appWinNote').style.display='none';$('appFrame').src=a.url;$('appWin').classList.add('on');
+ setTimeout(()=>{try{const d=$('appFrame').contentDocument;if(!d||!d.body||!d.body.innerHTML){
+  $('appWinNote').style.display='block';$('appWinNote').textContent='Se a janela ficar branca, este serviço bloqueou a janela interna. Toca em “Abrir fora” para entrar com seu login.'}}catch(e){}},3500)}
+function closeAppWin(){$('appWin').classList.remove('on');$('appFrame').src='about:blank'}
+function appWinExternal(){const a=appById(_openAppId);if(a)window.open(a.url,'_blank','noopener')}
+/* ---------- Home em páginas deslizando ---------- */
+function renderCreated(){const box=$('created');if(!box)return;box.innerHTML='';
+ const cells=[];
+ installedApps().forEach(id=>{const a=appById(id);if(a)cells.push({icon:a.icon,bg:a.bg,label:a.name,sub:'app',fn:()=>openApp(id)})});
+ [...items()].reverse().forEach(it=>cells.push({icon:ICONS[it.type]||'✦',label:it.title,sub:it.type,done:it.done,fn:()=>openItem(it.id)}));
+ const per=8,pages=Math.max(1,Math.ceil(cells.length/per));
+ box.classList.toggle('on',cells.length>0&&!document.body.classList.contains('talking'));
+ for(let p=0;p<pages;p++){const pg=document.createElement('div');pg.className='page';
+  cells.slice(p*per,p*per+per).forEach(c=>{const b=document.createElement('button');
+   b.className='shortcut'+(c.done?' doneItem':'');
+   b.innerHTML=`<div class="ic" ${c.bg?`style="background:${c.bg}"`:''}>${c.icon}</div><small>${c.sub}</small><b></b>`;
+   b.querySelector('b').textContent=c.label;b.onclick=c.fn;pg.appendChild(b)});
+  box.appendChild(pg)}
+ const dots=$('pageDots');dots.innerHTML='';dots.style.display=pages>1&&cells.length?'flex':'none';
+ for(let p=0;p<pages;p++){const i=document.createElement('i');if(p===0)i.className='on';dots.appendChild(i)}
+ box.onscroll=()=>{const p=Math.round(box.scrollLeft/box.clientWidth);
+  [...dots.children].forEach((d,i)=>d.classList.toggle('on',i===p))}}
+/* ---------- e-mail nativo grátis ---------- */
+function nativeEmail(){return store.get('x1_native_email',null)}
+function slugify(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'.').replace(/^\.+|\.+$/g,'').slice(0,32)||'usuario'}
+function hashPw(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return 'x'+h.toString(36)}
+function openCreateMail(){closeMenu();closePanels();$('createMail').classList.add('on');
+ const upd=()=>{$('cmPreview').textContent=$('cmName').value?'Seu e-mail: '+slugify($('cmName').value)+'@aetherx1.com':''};
+ $('cmName').oninput=upd;upd()}
+function createNativeEmail(){const name=$('cmName').value.trim(),age=parseInt($('cmAge').value,10),pass=$('cmPass').value;
+ if(!name||!age||age<13||pass.length<4){toast('Preenche nome, idade (13+) e senha de 4+ caracteres.');return}
+ const addr=slugify(name)+'@aetherx1.com';
+ const code=Array.from({length:8},()=>'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*31)]).join('');
+ store.set('x1_native_email',{name,age,addr,passHash:hashPw(pass),recovery:hashPw(code),createdAt:Date.now()});
+ const m=auraMemory();m.name=m.name||name.split(/[.\s]/)[0];saveMemory(m);
+ store.set('x1_session',{email:addr,at:Date.now(),native:true});
+ $('cmRecovery').innerHTML='✅ <b>'+addr+'</b> criado e já é seu acesso único.<br>Código de recuperação (guarda bem): <b style="color:#54d8ff;font-size:18px;letter-spacing:.15em">'+code+'</b>';
+ notify('E-mail criado',addr+' é seu acesso único ao X1. Caixa dentro do app, grátis.',null);
+ setTimeout(()=>{closePanels();show(null);refreshSettings();v9Onboard()},1600)}
+function recoverNativeEmail(){const e=nativeEmail();if(!e){toast('Nenhum e-mail nativo neste aparelho ainda.');return}
+ if($('rcAddr').value.trim().toLowerCase()!==e.addr||hashPw($('rcCode').value.trim().toUpperCase())!==e.recovery){toast('E-mail ou código não confere.');return}
+ if($('rcPass').value.length<4){toast('Nova senha precisa de 4+ caracteres.');return}
+ e.passHash=hashPw($('rcPass').value);store.set('x1_native_email',e);toast('Senha redefinida. Entra com '+e.addr)}
+function inbox(){return store.get('x1_inbox',[])}
+function openMail(){closeMenu();closePanels();renderMail();$('mailPanel').classList.add('on')}
+function renderMail(){const box=$('mailBody');if(!box)return;const e=nativeEmail();
+ if(!e){box.innerHTML=`<div class="card"><h3>Seu e-mail nativo, grátis</h3><p>Cria nome@aetherx1.com como acesso único, com caixa aqui dentro do app.</p><button class="big" style="background:#2563eb;color:#fff" onclick="openCreateMail()">Criar e-mail grátis</button></div>`;return}
+ const msgs=inbox();const sent=items().filter(i=>i.type==='email');
+ box.innerHTML=`<div class="card"><div class="cardRow"><div><h3>${e.addr}</h3><p>Acesso único · caixa dentro do X1 · grátis.<br>Receber/enviar reais ligam com domínio + provedor (Cloudflare/Resend, sem custo no início). Até lá, envio sai preparado com um clique.</p></div><button class="miniBtn" onclick="composeMail()">✎ Novo</button></div></div>
+ <div class="sec">Caixa de entrada</div><div id="inboxList"></div>
+ <div class="sec">Preparados / enviados por clique</div><div id="sentList"></div>`;
+ const il=$('inboxList');
+ if(!msgs.length)il.innerHTML='<div class="empty">Nenhum e-mail recebido ainda.<br>Quando o domínio ligar, o que chegar para '+e.addr+' aparece aqui e a AURA te notifica.</div>';
+ [...msgs].reverse().forEach((mm,idx)=>{const b=document.createElement('button');b.className='mailRow';
+  b.innerHTML=`<span class="avatar">${(mm.from||'A')[0].toUpperCase()}</span><span style="flex:1"><b></b><small></small></span>${mm.read?'':'<span class="unread"></span>'}`;
+  b.querySelector('b').textContent=mm.subject||'(sem assunto)';
+  b.querySelector('small').textContent=(mm.from||'')+' · '+(mm.body||'').slice(0,80);
+  b.onclick=()=>{const l=inbox();const real=l[l.length-1-idx];if(real)real.read=true;store.set('x1_inbox',l);
+   say((mm.subject||'')+' — '+(mm.body||''));renderMail()};il.appendChild(b)});
+ const sl=$('sentList');
+ if(!sent.length)sl.innerHTML='<div class="empty">Nenhum e-mail preparado. Pede para a AURA ou toca em Novo.</div>';
+ [...sent].reverse().forEach(it=>{const b=document.createElement('button');b.className='mailRow';
+  b.innerHTML=`<span class="avatar">✉</span><span style="flex:1"><b></b><small></small></span>`;
+  b.querySelector('b').textContent=it.title;b.querySelector('small').textContent=(it.body||'').slice(0,90);
+  b.onclick=()=>openItem(it.id);sl.appendChild(b)})}
+function composeMail(){const box=$('mailBody');const e=nativeEmail();
+ box.innerHTML=`<div class="card"><h3>Novo e-mail</h3><p>De: ${e?e.addr:'seu e-mail X1'} · a AURA deixa pronto, você confirma com Sim e envia com um clique.</p>
+ <input type="email" id="nmTo" placeholder="Para (e-mail de quem recebe)">
+ <input type="text" id="nmSubject" placeholder="Assunto">
+ <textarea id="nmBody" placeholder="Escreve aqui, ou pede para a AURA escrever..."></textarea>
+ <div class="row" style="justify-content:flex-start;padding:0"><button class="miniBtn" onclick="renderMail()">Voltar</button>
+ <button class="miniBtn" onclick="auraWriteMail()">AURA escreve</button>
+ <button class="miniBtn" style="background:#2563eb" onclick="askSendMail()">Enviar</button></div></div>`}
+async function auraWriteMail(){const subj=$('nmSubject').value||'mensagem';setMascot('working');
+ const remote=await auraBackend('Escreve um e-mail sobre: '+subj,'email');
+ $('nmBody').value=remote||localContent('email',subj);setMascot('success',1400)}
+function askSendMail(){const to=$('nmTo').value.trim(),subj=$('nmSubject').value.trim()||'Mensagem',body=$('nmBody').value;
+ pending={type:'emailnativo',title:subj,to,body};$('confirmWhen').style.display='none';
+ $('confirmText').textContent=`Deixo pronto e abro para você enviar${to?' para '+to:''}? “${subj}”`;
+ $('confirm').classList.add('on');setMascot('waiting')}
+/* ---------- galeria + Gcam (IndexedDB, custo zero) ---------- */
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('aether-x1',1);
+ r.onupgradeneeded=()=>r.result.createObjectStore('photos',{keyPath:'id'});
+ r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function photoPut(p){const db=await idb();return new Promise((res,rej)=>{const tx=db.transaction('photos','readwrite');
+ tx.objectStore('photos').put(p);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})}
+async function photoAll(){const db=await idb();return new Promise((res,rej)=>{const rq=db.transaction('photos').objectStore('photos').getAll();
+ rq.onsuccess=()=>res((rq.result||[]).sort((a,b)=>b.at-a.at));rq.onerror=()=>rej(rq.error)})}
+async function photoDel(id){const db=await idb();return new Promise(res=>{const tx=db.transaction('photos','readwrite');
+ tx.objectStore('photos').delete(id);tx.oncomplete=res})}
+function downscale(img,max,q){const c=document.createElement('canvas');const s=Math.min(1,max/Math.max(img.width,img.height));
+ c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+ return c.toDataURL('image/jpeg',q||.86)}
+async function openGallery(){closeMenu();closePanels();$('gallery').classList.add('on');$('photoView').style.display='none';renderGallery()}
+async function renderGallery(){const g=$('galGrid');g.innerHTML='<div class="empty">Carregando...</div>';
+ try{const photos=await photoAll();g.innerHTML=photos.length?'':'<div class="empty" style="grid-column:1/-1">Nenhuma foto ainda.<br>Traz do aparelho ou tira com a Gcam X1.</div>';
+  photos.forEach(p=>{const b=document.createElement('button');const img=document.createElement('img');img.src=p.data;img.alt=p.name||'Foto';
+   b.appendChild(img);b.onclick=()=>viewPhoto(p);g.appendChild(b)})}
+ catch(e){g.innerHTML='<div class="empty" style="grid-column:1/-1">Galeria indisponível neste navegador.</div>'}}
+function importPhotos(){toast('Permite e escolhe na galeria nativa do seu aparelho.');$('galFile').click()}
+function galFromFiles(input){[...input.files].forEach(f=>{const img=new Image();
+ img.onload=async()=>{await photoPut({id:Date.now()+Math.random(),data:downscale(img,1600),name:f.name,at:Date.now(),src:'aparelho'});renderGallery();toast('Guardada na galeria do X1.')};
+ img.src=URL.createObjectURL(f)});input.value=''}
+function viewPhoto(p){const v=$('photoView');v.style.display='block';
+ v.innerHTML=`<img src="${p.data}" alt=""><p style="color:#93a3bb;font-size:13px">${p.name||'Foto'} · ${new Date(p.at).toLocaleString(locale())} · guardada no X1</p>
+ <div class="itemActions"><button class="miniBtn" id="pvWall">Papel de parede</button>
+ <button class="miniBtn" id="pvDevice">Salvar no celular</button>
+ <button class="miniBtn" id="pvShare">Compartilhar</button>
+ <button class="miniBtn danger" id="pvDel">Excluir</button></div>`;
+ v.scrollIntoView({behavior:'smooth'});
+ $('pvWall').onclick=()=>{store.set('x1_wall',p.data);applyWall();toast('Papel de parede trocado.')};
+ $('pvDevice').onclick=()=>downloadData(p.data,(p.name||'aura-foto')+'.jpg');
+ $('pvShare').onclick=async()=>{try{const blob=await(await fetch(p.data)).blob();
+  await navigator.share({files:[new File([blob],'foto-x1.jpg',{type:'image/jpeg'})]})}catch(e){toast('Compartilhar não disponível aqui.')}};
+ $('pvDel').onclick=async()=>{await photoDel(p.id);v.style.display='none';renderGallery();toast('Excluída do X1.')}}
+function downloadData(data,name){const a=document.createElement('a');a.href=data;a.download=name;a.click();
+ toast('Baixando para a galeria do celular (seu Sim).')}
+let _gcamStream=null,_gcamFacing='environment',_shot=null,_filter='natural';
+async function openGcam(){closeMenu();closePanels();$('gcam').classList.add('on');startGcam()}
+async function startGcam(){stopGcamStream();
+ try{_gcamStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:_gcamFacing,width:{ideal:1920},height:{ideal:1080}},audio:false});
+  $('gcamVideo').srcObject=_gcamStream;
+  $('gcamHint').textContent=(_gcamFacing==='user'?'Frontal':'Traseira')+' do seu aparelho · Gcam X1. A foto fica no X1; só vai pra galeria do celular com seu Sim.'}
+ catch(e){toast('Câmera não liberada. Sem permissão, não ligo nada.');closeGcam()}}
+function stopGcamStream(){if(_gcamStream){_gcamStream.getTracks().forEach(t=>t.stop());_gcamStream=null}}
+function closeGcam(){stopGcamStream();$('gcam').classList.remove('on')}
+function flipGcam(){_gcamFacing=_gcamFacing==='user'?'environment':'user';startGcam()}
+async function toggleTorch(){const trk=_gcamStream&&_gcamStream.getVideoTracks()[0];
+ if(!trk||!trk.getCapabilities||!trk.getCapabilities().torch){toast('Lanterna da câmera não disponível neste aparelho.');return}
+ const cur=trk.getSettings().torch;try{await trk.applyConstraints({advanced:[{torch:!cur}]});toast(!cur?'Lanterna ligada.':'Lanterna desligada.')}catch(e){toast('Lanterna não ligou aqui.')}}
+function snapPhoto(){const v=$('gcamVideo');if(!v.videoWidth){toast('Câmera ainda abrindo...');return}
+ const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;
+ const x=c.getContext('2d');if(_gcamFacing==='user'){x.translate(c.width,0);x.scale(-1,1)}
+ x.drawImage(v,0,0);_shot=c;closeGcam();$('gcamPreview').classList.add('on');applyFilter('natural');
+ setMascot('working',900)}
+function sharpen(canvas,amount){const x=canvas.getContext('2d');const w=canvas.width,h=canvas.height;
+ if(w*h>4200000)return;const src=x.getImageData(0,0,w,h),out=x.createImageData(w,h);
+ const d=src.data,o=out.data,k=[0,-amount,0,-amount,1+4*amount,-amount,0,-amount,0];
+ for(let yy=1;yy<h-1;yy++)for(let xx=1;xx<w-1;xx++){const i=(yy*w+xx)*4;
+  for(let ch=0;ch<3;ch++){let v=0,ki=0;
+   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)v+=d[((yy+dy)*w+xx+dx)*4+ch]*k[ki++];
+   o[i+ch]=Math.max(0,Math.min(255,v))}o[i+3]=255}
+ x.putImageData(out,0,0)}
+function applyFilter(f){if(!_shot)return;_filter=f;
+ document.querySelectorAll('#filterRow button').forEach(b=>b.classList.toggle('on',b.dataset.f===f));
+ const out=$('gcamCanvas');let w=_shot.width,h=_shot.height;
+ if(f==='2k'){const s=2048/Math.max(w,h);if(s>1){w=Math.round(w*s);h=Math.round(h*s)}}
+ out.width=w;out.height=h;const x=out.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+ x.filter=f==='hdr'?'contrast(1.22) saturate(1.28) brightness(1.05)':
+  f==='rosto'?'brightness(1.1) contrast(1.05) saturate(1.14)':
+  f==='riscos'?'brightness(1.06) contrast(.96) saturate(1.05) blur(.6px)':
+  f==='2k'?'contrast(1.08) saturate(1.1)':'none';
+ x.drawImage(_shot,0,0,w,h);x.filter='none';
+ if(f==='hdr')sharpen(out,.55);if(f==='2k')sharpen(out,.8);if(f==='rosto')sharpen(out,.3);
+ toast({natural:'Natural, como saiu.',hdr:'HDR local aplicado.',rosto:'Rosto realçado localmente.',riscos:'Riscos e ruído suavizados.', '2k':'Ampliada para 2K com nitidez local.'}[f])}
+function discardPhoto(){$('gcamPreview').classList.remove('on');_shot=null;openGcam()}
+async function savePhotoInternal(){if(!_shot)return;const data=$('gcamCanvas').toDataURL('image/jpeg',.9);
+ await photoPut({id:Date.now()+Math.random(),data,name:'Gcam X1 '+_filter,at:Date.now(),src:'gcam'});
+ $('gcamPreview').classList.remove('on');_shot=null;setMascot('success',1600);
+ notify('Foto guardada','Sua foto da Gcam X1 está na galeria interna. Não foi para a galeria do celular.',null);
+ openGallery()}
+function savePhotoDevice(){if(!_shot)return;downloadData($('gcamCanvas').toDataURL('image/jpeg',.92),'gcam-x1-'+_filter+'.jpg')}
+/* ---------- localização + oportunidades ---------- */
+function myLocation(){return store.get('x1_location',null)}
+function askLocation(cb){if(!navigator.geolocation){toast('Localização não disponível neste aparelho.');return}
+ toast('Permite a localização para a AURA saber onde você está.');
+ navigator.geolocation.getCurrentPosition(async pos=>{const{latitude:lat,longitude:lon}=pos.coords;
+  let place='';try{const r=await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=${currentLang()}`);
+   const d=await r.json();place=[d.city||d.locality,d.principalSubdivision,d.countryName].filter(Boolean).join(', ')}catch(e){}
+  const loc={lat,lon,place,at:Date.now()};store.set('x1_location',loc);refreshV9Settings();
+  notify('Localização salva','Você está em '+(place||lat.toFixed(3)+', '+lon.toFixed(3))+'. Uso para agenda, lembretes e oportunidades do seu lugar.',null);
+  if(cb)cb(loc);else say('Pronto. Você está em '+(place||'sua localização salva')+'. Posso pesquisar oportunidades perto de você quando quiser.')},
+  ()=>toast('Localização não permitida. Sem permissão, não salvo nada.'),{enableHighAccuracy:true,timeout:12000})}
+async function opportunities(){const loc=myLocation();
+ if(!loc){askLocation(()=>opportunities());return}
+ setMascot('working');say('Pesquisando oportunidades perto de '+(loc.place||'você')+'...');
+ const remote=await auraBackend(`Estou em ${loc.place||loc.lat+','+loc.lon}. Liste oportunidades práticas perto de mim hoje: trabalho, vendas, serviços, eventos e ideias de renda, direto e curto.`,'chat');
+ const fallback=`Perto de ${loc.place||'você'}, caminhos práticos:\n1. Vender produto/serviço local com página criada aqui no X1 e WhatsApp.\n2. Oferecer serviço rápido no bairro (divulgação, design, entrega).\n3. Feiras e comércios locais para parceria.\n4. Vagas e bicos da cidade nos apps instalados.\nMe diz seu ramo que eu monto o plano e a página.`;
+ say(remote||fallback);
+ notify('Oportunidades','Pesquisei perto de '+(loc.place||'você')+'. Abre o chat para ver.',null)}
+/* ---------- bloqueio: padrão + digital WebAuthn + papel de bloqueio ---------- */
+let _patternMode='unlock',_patternSeq=[];
+function buildPattern(){$('patternGrid').innerHTML='';_patternSeq=[];
+ for(let i=0;i<9;i++){const b=document.createElement('button');b.setAttribute('aria-label','ponto '+(i+1));
+  const hit=()=>{if(_patternSeq.includes(i))return;_patternSeq.push(i);b.classList.add('hit');
+   if(_patternSeq.length>=4&&_patternMode==='unlock')checkPattern()};
+  b.onpointerdown=hit;b.onpointerenter=e=>{if(e.buttons)hit()};$('patternGrid').appendChild(b)}}
+function openPattern(mode){_patternMode=mode;$('patternTitle').textContent=mode==='set'?'DESENHE O NOVO PADRÃO (4+ PONTOS)':'DESENHE SEU PADRÃO';
+ buildPattern();$('patternPad').classList.add('on');
+ if(mode==='set'){const done=document.createElement('button');done.className='btn primary';done.textContent='Salvar padrão';done.id='patternSave';
+  done.onclick=()=>{if(_patternSeq.length<4){toast('Padrão precisa de 4+ pontos.');return}
+   store.set('x1_pattern',_patternSeq.join('-'));closePattern();refreshV9Settings();toast('Padrão salvo. Bloqueio do X1 ativo.')};
+  $('patternPad').appendChild(done)}}
+function closePattern(){$('patternPad').classList.remove('on');const s=$('patternSave');if(s)s.remove()}
+function checkPattern(){const saved=store.get('x1_pattern',null);
+ if(_patternSeq.join('-')===saved){closePattern();unlock()}
+ else if(_patternSeq.length>=6){$('patternGrid').classList.add('shake');
+  setTimeout(()=>{$('patternGrid').classList.remove('shake');buildPattern()},450)}}
+async function webauthnRegister(){if(!window.PublicKeyCredential){toast('Digital nativa não suportada neste navegador. No APK ela entra.');return}
+ try{const cred=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),
+  rp:{name:'AETHER X1'},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:(session()||{}).email||'x1',displayName:'AETHER X1'},
+  pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
+  authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'},timeout:60000}});
+  store.set('x1_webauthn',btoa(String.fromCharCode(...new Uint8Array(cred.rawId))));
+  refreshV9Settings();toast('Digital nativa registrada neste aparelho.')}catch(e){toast('Digital não registrada: '+(e.name||'cancelado'))}}
+async function webauthnUnlock(){const id=store.get('x1_webauthn',null);
+ if(!id||!window.PublicKeyCredential){tryUnlock();return}
+ try{const raw=Uint8Array.from(atob(id),c=>c.charCodeAt(0));
+  await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),
+   allowCredentials:[{type:'public-key',id:raw}],userVerification:'required',timeout:60000}});
+  unlock()}catch(e){toast('Digital não confirmada. Usa PIN ou padrão.');tryUnlock()}}
+function applyWall(){const w=store.get('x1_wall',null),lw=store.get('x1_wall_lock',null)||w;
+ $('wall').style.backgroundImage=w?`url(${w})`:'';
+ $('lockWall').style.backgroundImage=lw?`url(${lw})`:'';
+ $('lockBg').style.opacity=lw?.25:1}
+function wallLockFromFile(input){const f=input.files[0];if(!f)return;const img=new Image();
+ img.onload=()=>{try{store.set('x1_wall_lock',downscale(img,1080,.82));applyWall();toast('Papel da tela de bloqueio trocado.')}catch(e){toast('Imagem grande demais.')}};
+ img.src=URL.createObjectURL(f)}
+/* ---------- upgrade ---------- */
+function openUpgrade(){closeMenu();closePanels();const p=plan();
+ const cards=[['X1','grátis',['Agente AURA viva','20 conversas/dia','10 criações/mês','Apps, galeria, câmera e e-mail nativo']],
+ ['X2','US$12/mês',['300 conversas/dia','100 criações/mês','Voz premium ampliada','Atualização mensal']],
+ ['X3','US$24/mês',['1000 conversas/dia','500 criações/mês','Prioridade total','Atualização mensal forte']],
+ ['X4','US$249/ano',['5000 conversas/dia','2000 criações/mês','Tudo no máximo','Edição anual completa']]];
+ $('upgradeBody').innerHTML='<p style="color:#aeb8c9;line-height:1.55">Planos prontos e limites ativos. Cobrança entra depois; escolher aqui ativa o plano neste aparelho para uso/teste, sem cobrar nada agora.</p>'+
+  cards.map(([k,price,feats])=>`<div class="planCard ${k===p?'hot':''}"><div class="cardRow"><div><h3 style="margin:0">${k}</h3><div class="price">${price}</div></div>
+  <button class="miniBtn" ${k===p?'disabled style="opacity:.5"':''} onclick="askUpgrade('${k}')">${k===p?'Atual':'Upgrade'}</button></div>
+  <ul>${feats.map(f=>'<li>'+f+'</li>').join('')}</ul></div>`).join('');
+ $('upgrade').classList.add('on')}
+function askUpgrade(k){pending={type:'upgrade',title:k};$('confirmWhen').style.display='none';
+ $('confirmText').textContent=`Ativo o plano ${k} (${PLANS[k].price}) neste aparelho? Sem cobrança agora; assinatura real entra depois.`;
+ $('confirm').classList.add('on');setMascot('waiting')}
+/* ---------- comandos v9 + memória contextual ---------- */
+function shoppingList(){return items().find(i=>i.type==='lista'&&/compra|mercado|shopping/i.test(i.title+' '+(i.body||'')))}
+async function __v9Handle(text){const t=text.toLowerCase();
+ if(_awaitingProfile){_awaitingProfile=false;return saveProfileAnswer(text)}
+ if(/onde (eu )?estou|where am i|dónde estoy|où suis-je|wo bin ich|dove sono/.test(t)){
+  const loc=myLocation();if(loc)say('Você está em '+(loc.place||loc.lat.toFixed(3)+', '+loc.lon.toFixed(3))+'. Guardei com sua permissão.');
+  else askLocation();return true}
+ if(/oportunidade|opportunit|oportunidad|chance.*perto|ganhar dinheiro.*perto/.test(t)){opportunities();return true}
+ if(/localiza|localização|location|ubicación/.test(t)&&/permite|ativa|salva|liga|enable|allow/.test(t)){askLocation();return true}
+ const inst=t.match(/(?:instala|instalar|install|instala el|installe|installiere)\s+(?:o\s+|a\s+|el\s+|the\s+)?([a-zà-ÿ ]{3,20})/i);
+ if(inst){const a=APPS.find(x=>inst[1].trim().startsWith(x.name.toLowerCase())||x.name.toLowerCase().startsWith(inst[1].trim().split(' ')[0]));
+  if(a){installedApps().includes(a.id)?openApp(a.id):askInstall(a.id);return true}}
+ const openM=t.match(/^(?:abre|abrir|open|abre el|ouvre|öffne|apri)\s+(?:o\s+|a\s+|el\s+|the\s+)?([a-zà-ÿ ]{3,20})$/i);
+ if(openM){const a=APPS.find(x=>openM[1].trim().startsWith(x.name.toLowerCase()));
+  if(a){installedApps().includes(a.id)?openApp(a.id):askInstall(a.id);return true}
+  if(/galeria|gallery|galería/.test(openM[1])){openGallery();return true}
+  if(/câmera|camera|cámara/.test(openM[1])){openGcam();return true}
+  if(/e-?mail|correio/.test(openM[1])){openMail();return true}
+  if(/apps|aplicativos/.test(openM[1])){openStore();return true}}
+ if(/lista de compras|shopping list|lista de la compra/.test(t)){
+  if(/o que|quais|mostra|show|qué hay/.test(t)){const l=shoppingList();
+   say(l?'Sua lista de compras:\n'+(l.body||l.title):'Sua lista de compras está vazia. Me diz “adiciona leite na lista de compras”.');return true}
+  const add=t.match(/adiciona\s+(.+?)\s+(?:na|à|a)\s+lista/);
+  if(add){let l=shoppingList();const list=items();
+   if(l){l.body=(l.body||'')+'\n• '+add[1];store.set('x1_items',list)}
+   else{list.push({id:Date.now()+Math.random(),type:'lista',title:'Lista de compras',body:'• '+add[1],at:Date.now(),done:false});store.set('x1_items',list)}
+   renderCreated();say('Adicionei '+add[1]+' na lista de compras. No mercado é só perguntar.');return true}}
+ if(/chama (um )?(táxi|taxi|uber)|call a taxi/.test(t)){const loc=myLocation();
+  say('Deixo pronto: '+(loc?'você está em '+(loc.place||'sua localização')+'. ':'')+'Toca para abrir o Maps e chamar. Não chamo sem seu Sim.');
+  setTimeout(()=>{const r=$('reply');const b=document.createElement('button');b.className='btn primary mailbtn';b.textContent='📍 Abrir Maps';
+   b.onclick=()=>{if(!installedApps().includes('maps')){const i=installedApps();i.push('maps');store.set('x1_installed_apps',i)}openApp('maps')};
+   r.appendChild(document.createElement('br'));r.appendChild(b)},700);return true}
+ return false}
+function __v9Answer(p,ok){if(!['atalho','emailnativo','upgrade'].includes(p.type))return false;
+ if(!ok){setMascot('error',1400);say('Beleza, não fiz nada.');return true}
+ if(p.type==='atalho'){const inst=installedApps();if(!inst.includes(p.appId))inst.push(p.appId);
+  store.set('x1_installed_apps',inst);renderCreated();renderStore();setMascot('success',1600);
+  const a=appById(p.appId);notify(a.name+' instalado',a.name+' '+tr().installed+'. Toca no atalho para abrir; login é seu.',null);
+  say(a.name+' '+tr().installed+'.');return true}
+ if(p.type==='upgrade'){setPlan(p.title);openUpgrade();say('Plano '+p.title+' ativo neste aparelho, sem cobrança agora.');return true}
+ if(p.type==='emailnativo'){const list=items();list.push({id:Date.now()+Math.random(),type:'email',title:p.title,body:p.body,at:Date.now(),done:false});
+  store.set('x1_items',list);renderCreated();
+  const href='mailto:'+encodeURIComponent(p.to||'')+'?subject='+encodeURIComponent(p.title)+'&body='+encodeURIComponent(p.body||'');
+  sayMail('E-mail pronto e guardado na caixa do X1. Um clique e você envia.',href);
+  notify('E-mail pronto','“'+p.title+'” montado. Um clique e você envia.',{type:'mailto',href});return true}
+ return false}
+/* chat completo: arquivo, câmera, galeria, áudio */
+function chatAttach(){const inp=document.createElement('input');inp.type='file';inp.accept='image/*,.txt,.md,.pdf,.doc,.docx';
+ inp.onchange=()=>{const f=inp.files[0];if(!f)return;
+  if(f.type.startsWith('image/')){const img=new Image();img.onload=async()=>{
+    const data=downscale(img,1400);await photoPut({id:Date.now()+Math.random(),data,name:f.name,at:Date.now(),src:'chat'});
+    const m=document.createElement('div');m.className='msg me';m.innerHTML='🖼 '+escHtml(f.name)+'<img class="attachPrev" src="'+data+'">';
+    $('msgs').appendChild(m);say('Recebi e guardei na galeria do X1. Quer que eu crie uma legenda, melhore ou use de papel de parede?')};
+   img.src=URL.createObjectURL(f)}
+  else{const m=document.createElement('div');m.className='msg me';m.textContent='📎 '+f.name;$('msgs').appendChild(m);
+   const list=items();list.push({id:Date.now()+Math.random(),type:'arquivo',title:f.name,body:'Arquivo anexado no chat e guardado na máquina virtual.',at:Date.now(),done:false});
+   store.set('x1_items',list);renderCreated();say('Arquivo guardado aqui dentro: '+f.name)}};
+ inp.click()}
+let _rec=null,_recChunks=[];
+async function chatAudio(btn){if(_rec&&_rec.state==='recording'){_rec.stop();return}
+ try{const s=await navigator.mediaDevices.getUserMedia({audio:true});
+  _rec=new MediaRecorder(s);_recChunks=[];btn.classList.add('recDot');btn.textContent='⏹';
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let heard='';
+  if(SR){const r=new SR();r.lang=locale();r.onresult=e=>{heard=e.results[0][0].transcript};try{r.start()}catch(e){}}
+  _rec.ondataavailable=e=>_recChunks.push(e.data);
+  _rec.onstop=()=>{s.getTracks().forEach(t=>t.stop());btn.classList.remove('recDot');btn.textContent='🎙';
+   if(heard){const m=document.createElement('div');m.className='msg me';m.textContent='🎙 '+heard;$('msgs').appendChild(m);handle(heard)}
+   else say('Ouvi seu áudio, mas este aparelho não transcreveu. Escreve ou tenta a Live.')};
+  _rec.start();toast('Gravando... toca de novo para enviar.')}
+ catch(e){toast('Microfone não liberado. Sem permissão, não gravo.')}}
+/* notificações do dia a dia + agente sempre ativo */
+function dailyBriefing(){if(!session())return;const today=new Date().toISOString().slice(0,10);
+ if(store.get('x1_briefing_day',null)===today)return;store.set('x1_briefing_day',today);
+ const list=items();const due=list.filter(i=>i.due&&new Date(i.due).toDateString()===new Date().toDateString()&&!i.done);
+ const open=list.filter(i=>i.type==='tarefa'&&!i.done);const shop=shoppingList();
+ const parts=[];if(due.length)parts.push(due.length+' compromisso(s) hoje: '+due.map(i=>i.title).join(', '));
+ if(open.length)parts.push(open.length+' tarefa(s) aberta(s)');
+ if(shop)parts.push('lista de compras ativa');
+ notify('Bom dia da AURA',parts.length?parts.join(' · ')+'. Estou ativa aqui dentro.':'Dia limpo por aqui. Estou ativa: me pede tarefa, agenda, site, legenda ou e-mail.',null)}
+setInterval(()=>{checkDue();dailyBriefing()},60000);
+/* configurações v9 */
+function refreshV9Settings(){const loc=myLocation();const e=nativeEmail();
+ const li=$('locInfo');if(li)li.innerHTML=loc?('📍 '+(loc.place||loc.lat.toFixed(3)+', '+loc.lon.toFixed(3))+'<br><span class="locChip">salva com sua permissão</span>'):'Sem localização salva. Permite e a AURA conversa sobre seu lugar e pesquisa oportunidades.';
+ const mi=$('mailInfo');if(mi)mi.textContent=e?e.addr+' · acesso único · caixa dentro do app':'Nenhum e-mail nativo ainda. Cria grátis: nome@aetherx1.com.';
+ const ai=$('appsInfo');if(ai)ai.textContent=installedApps().length+' app(s) instalado(s) na Home: '+(installedApps().map(id=>(appById(id)||{}).name).filter(Boolean).join(', ')||'nenhum');
+ const bi=$('lockInfo');if(bi)bi.textContent='PIN '+(store.get('x1_pin',null)?'ativo':'desligado')+' · Padrão '+(store.get('x1_pattern',null)?'ativo':'desligado')+' · Digital '+(store.get('x1_webauthn',null)?'registrada':'não registrada neste aparelho')}
+/* boot v9 */
+function v9Boot(){applyI18n();renderCreated();renderStore();renderMail();refreshV9Settings();dailyBriefing();
+ const open=new URLSearchParams(location.search).get('open');
+ if(session()&&open==='galeria')openGallery();if(session()&&open==='camera')openGcam();
+ if(session()&&open==='apps')openStore();if(session()&&open==='email')openMail()}
+
+(function(){const opts=Object.entries(LANGS).map(([k,v])=>`<option value="${k}">${v.flag} ${v.name}</option>`).join('');
+ const a=$('langSelect2');if(a)a.innerHTML=opts;})();
+
+boot();v9Boot();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>

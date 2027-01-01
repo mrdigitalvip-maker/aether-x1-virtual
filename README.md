@@ -28,3 +28,14 @@ Backend opcional leve: `api/aura.js` (Vercel Serverless). Para ligar a inteligê
 - Vozes: feminina AURA elegante/atraente (`coral`) e AURA Voz Masculina grave/forte/de presença (`onyx`, escolhida sobre ash/ballad por peso e autoridade). Seleção em Configurações, menu e Live, troca imediata, botão Ouvir cada uma, comando por voz/texto ("voz masculina"/"voz feminina"). Backend aceita `voiceChoice: fem|masc` com allowlist; fallback local com pitch distinto (fem 0.86, masc 0.55). Env opcionais: `AURA_VOICE`, `AURA_VOICE_MASC`.
 - Comandos naturais PT/EN/ES por texto/voz, Sim/Não em criação: tarefas, agendamento, lembretes, site/loja para vender (conteúdo, preço, WhatsApp, prévia dentro do app, editar, exportar HTML), rascunhos, legendas com hashtags, prompts prontos, notas, listas, e-mail pronto, personalização. Itens abrem de verdade, editam, copiam, concluem/reabrem, excluem e notificam.
 - Cérebro: `/api/aura` OpenAI já configurada gera conversa e conteúdo por tipo (`kind`: legenda/prompt/rascunho/site/email/nota/lista/tarefa) com fallback local honesto de templates; action layer local executa e guarda tudo na máquina virtual, sem plugins/conexões. Limites por plano X1/X2/X3/X4 mantidos no app e backend.
+
+
+## v9 — uso real completo (antes do APK)
+- Loja de atalhos: WhatsApp, Instagram, YouTube, Gmail, Google, TikTok, Spotify, Telegram, Maps, Wikipedia, X, Facebook, Netflix, Drive e bancos. Sim instala na Home; janela interna quando o serviço permite, senão abre fora com aviso honesto. Login sempre do usuário.
+- E-mail nativo grátis: botão Criar e-mail na entrada, nome/idade, nome@aetherx1.com como acesso único, recuperação por código, caixa dentro do app, envio preparado com um clique. Recebimento/envio reais: ligar domínio na Cloudflare (roteamento grátis) + Resend (`RESEND_API_KEY`, `EMAIL_FROM` nas envs da Vercel) via `api/email.js`; sem isso, 501 honesto.
+- Galeria e Câmera Gcam X1 nativas na Home: importar com permissão, fotos internas (IndexedDB), frontal/traseira, lanterna, foto só vai à galeria do celular com Sim, filtros locais HDR/natural/rosto/riscos/2K custo zero.
+- Home em páginas deslizando, localização com permissão + oportunidades, lista de compras contextual, briefing diário, chat único com anexo/câmera/galeria/áudio.
+- Bloqueio: PIN, padrão 3x3, digital WebAuthn quando suportado, papel de parede Home e bloqueio separados.
+- Idiomas globais: pt, en, es, fr, de, it, ja, ko, zh, hi, ar, ru — interface, AURA, comandos e voz no idioma selecionado desde o país inicial.
+- Boas-vindas: ao entrar, AURA ativa no centro, pergunta como quer ser chamado e se quer contar sobre si, botão branco destacado, some em 3 minutos sem resposta; nome/perfil salvos na memória.
+- Planos X1 grátis / X2 US$12/mês / X3 US$24/mês / X4 US$249/ano com botão Upgrade e limites; cobrança depois.
