@@ -1,9 +1,16 @@
-const CACHE = 'aether-x1-v17';
-const ASSETS = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'];
-self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting())); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
-self.addEventListener('fetch', e => {
-  if (e.request.method !== 'GET') return;
-  e.respondWith(fetch(e.request).then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); return r; }).catch(() => caches.match(e.request)));
-});
-self.addEventListener('notificationclick', e => { e.notification.close(); e.waitUntil(clients.openWindow('./')); });
+const CACHE='aether-x1-v18';
+const ASSETS=['./','./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/icon-maskable-512.png'];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;
+ e.respondWith(fetch(e.request).then(r=>{const c=r.clone();caches.open(CACHE).then(x=>x.put(e.request,c));return r}).catch(()=>caches.match(e.request)))});
+self.addEventListener('push',e=>{let d={title:'AURA',body:'Você tem um aviso no X1.'};
+ try{d=Object.assign(d,e.data?e.data.json():{})}catch(_){if(e.data)d.body=e.data.text()}
+ e.waitUntil(self.registration.showNotification('AURA · '+d.title,{body:d.body,icon:'icons/icon-192.png',badge:'icons/icon-192.png',vibrate:[80,40,80],data:{url:d.url||'./?open=notificacoes'},actions:[{action:'open',title:'Abrir'}]}))});
+self.addEventListener('notificationclick',e=>{e.notification.close();
+ const url=(e.notification.data&&e.notification.data.url)||'./?open=notificacoes';
+ e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(list=>{
+  for(const c of list){if('focus' in c){c.navigate(url).catch(()=>{});return c.focus()}}
+  return clients.openWindow(url)}))});
+self.addEventListener('message',e=>{const d=e.data||{};
+ if(d.type==='notify')self.registration.showNotification('AURA · '+(d.title||'Aviso'),{body:d.body||'',icon:'icons/icon-192.png',badge:'icons/icon-192.png',data:{url:'./?open=notificacoes'}})});

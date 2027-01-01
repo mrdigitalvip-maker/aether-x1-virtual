@@ -84,3 +84,8 @@ Beleza forte natural (pele suave só onde há tom de pele, luz no rosto, cor sau
 - Botão + na Home abre a loja de atalhos com busca e atalho personalizado (nome + endereço, instala com Sim). Pedir à AURA por texto/voz (“instala o WhatsApp”, “cria atalho para site.com”, “nova área”, “move o Spotify para a área 2”) executa ou deixa pronto com Sim.
 - Motores/memória: card em Configurações com cérebro AURA, armazenamento, proteção contra limpeza, criações/apps/áreas e notificações; memória persistente pedida na abertura.
 - Navegação ida/volta da v15 mantida.
+
+## v18 — notificações reais, voz em 2º plano, login/e-mail
+- Notificações do aparelho via Service Worker `showNotification` com ícone/badge do X1, vibração, ações Sim/Não e `notificationclick` abrindo/focando o app em `?open=notificacoes`; folha Permitir/Não permitir estilo nativo após login; agenda/lembretes/criações notificam.
+- Voz em segundo plano: áudio premium tocando continua ao minimizar, MediaSession (controles do sistema), retomada da síntese local e WakeLock quando visível. Limite honesto: navegador/PWA não garante escuta contínua com app fechado nem push sem servidor; isso é da APK nativa (serviço em 2º plano + FCM).
+- Login valida e-mail/senha, confere senha do e-mail nativo, Gmail entra local e caixa abre no atalho Gmail com login do usuário; criar e-mail nativo exige 16+. Envio/recebimento reais do @aetherx1.com seguem dependentes de domínio+provedor (501 honesto sem env).

@@ -660,7 +660,7 @@ body:not(.agent-on) .status,body:not(.agent-on) .date,body:not(.agent-on) .clock
 <button class="miniBtn" onclick="testNotif()">Testar</button></div></div>
 
 <div class="sec">Agente e versão</div>
-<div class="card"><div class="cardRow"><div><h3>AURA · Versão 16</h3><p>Agente nova e própria do AETHER X1, com voz única dela. Kivryn fora do produto; ponte opcional só por login/conexões. Evolui nas próximas versões dentro do mesmo aparelho.</p></div>
+<div class="card"><div class="cardRow"><div><h3>AURA · Versão 18</h3><p>Agente nova e própria do AETHER X1, com voz única dela. Kivryn fora do produto; ponte opcional só por login/conexões. Evolui nas próximas versões dentro do mesmo aparelho.</p></div>
 <button class="miniBtn" onclick="closePanels();startLive()">Abrir</button><button class="miniBtn" onclick="speakAura('Oi... eu sou a AURA. Estou aqui, viva dentro do seu aparelho, pra criar, organizar e trabalhar por você.',true)">Ouvir a AURA</button></div></div>
 <div class="card"><div class="cardRow"><div><h3>Voz da AURA</h3><p>Duas vozes super fortes para chamar atenção pela voz. Troca imediata; com backend ligado fala premium, sem ele usa voz local deste aparelho.</p></div><button class="switch on" id="swVoice" onclick="toggleSetting('voice')"></button></div>
 <div class="voiceRow"><button class="voiceBtn" id="setVoiceFem" onclick="setVoiceChoice('fem')"><b>♀ AURA</b><small>Feminina · elegante, calorosa e viva</small></button><button class="voiceBtn" id="setVoiceMasc" onclick="setVoiceChoice('masc')"><b>♂ AURA Voz Masculina</b><small>Masculina · grave, firme e humana</small></button></div>
@@ -691,7 +691,7 @@ body:not(.agent-on) .status,body:not(.agent-on) .date,body:not(.agent-on) .clock
 <button class="miniBtn" onclick="exportData()">Exportar meus dados</button></div></div>
 
 <div class="sec">Sobre</div>
-<div class="card"><h3>AETHER X1</h3><p>Your personal AI operating system.<br><b style="color:#fff">AETHER Systems</b> · Edição virtual v17 · AURA</p></div>
+<div class="card"><h3>AETHER X1</h3><p>Your personal AI operating system.<br><b style="color:#fff">AETHER Systems</b> · Edição virtual v18 · AURA</p></div>
 </div>
 </section>
 
@@ -2786,6 +2786,100 @@ try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}
 try{if(window.speechSynthesis)speechSynthesis.getVoices()}catch(e){}
 renderCreated();
 window.__x1Home={layout,homeCells,newHomeArea,engineStatus};
+})();
+
+
+/* ===== v18: notificações reais, voz em 2º plano, login/e-mail revisados ===== */
+(function(){
+ const $id=id=>document.getElementById(id);
+ const ICON='icons/icon-192.png', BADGE='icons/icon-192.png';
+ async function swReg(){try{return await navigator.serviceWorker.ready}catch(e){return null}}
+ async function deviceNotify(title,body,action){
+  if(!('Notification' in window)||Notification.permission!=='granted')return false;
+  const data={url:'./?open=notificacoes',action:action&&action.type||''};
+  const opts={body,icon:ICON,badge:BADGE,tag:'aether-x1-'+Date.now(),renotify:true,
+   vibrate:[80,40,80],data,actions:action&&action.type==='confirm'?[{action:'yes',title:'Sim'},{action:'no',title:'Não'}]:[{action:'open',title:'Abrir'}]};
+  try{const reg=await swReg();if(reg&&reg.showNotification){await reg.showNotification('AURA · '+title,opts);return true}}catch(e){}
+  try{new Notification('AURA · '+title,{body,icon:ICON});return true}catch(e){return false}
+ }
+ const _notify=window.notify;
+ window.notify=function(title,body,action){
+  if(!settings().notif)return;
+  const n=notifs();const item={id:Date.now()+Math.random(),title,body,action:action||null,at:Date.now(),read:false};
+  n.push(item);saveNotifs(n);showBanner(item);
+  if(document.hidden||!document.hasFocus())deviceNotify(title,body,action);
+  else deviceNotify(title,body,action);
+ };
+ window.askNotifPermission=async function(){
+  if(!('Notification' in window)){toast('Este navegador não expõe notificações. Instala o X1 na tela inicial ou usa a APK para notificação nativa. As internas seguem vivas.');return 'unsupported'}
+  try{const perm=await Notification.requestPermission();
+   const st=settings();st.notif=(perm==='granted');store.set('x1_settings',st);refreshSettings();
+   if(perm==='granted'){await deviceNotify('Notificações ativadas','Agenda, lembretes e aprovações da AURA chegam aqui, com o ícone do X1.',null);
+    toast('Notificações reais ativadas neste aparelho.')}
+   else toast('Não permitido. Ativa nas configurações do navegador/app quando quiser; as internas seguem vivas.');
+   return perm}catch(e){toast('Permissão não concluída neste navegador.');return 'error'}
+ };
+ window.denyNotifPermission=function(){const st=settings();st.notif=false;store.set('x1_settings',st);
+  store.set('x1_notif_asked',true);refreshSettings();toast('Notificações não permitidas.')};
+ /* folha Permitir / Não permitir, estilo nativo */
+ function permSheet(){
+  if($id('permSheet')||!session())return;
+  if(!('Notification' in window)||Notification.permission!=='default')return;
+  if(store.get('x1_notif_asked',false))return;
+  const d=document.createElement('div');d.id='permSheet';
+  d.style.cssText='position:fixed;inset:auto 14px calc(env(safe-area-inset-bottom) + 18px) 14px;z-index:999;background:rgba(4,12,26,.97);border:1px solid rgba(84,216,255,.45);border-radius:26px;padding:20px;box-shadow:0 24px 70px rgba(0,0,0,.65)';
+  d.innerHTML='<div style="display:flex;gap:14px;align-items:center"><img src="'+ICON+'" style="width:54px;height:54px;border-radius:15px"><div><b style="font-size:18px">AETHER X1 quer te avisar</b><p style="margin:4px 0 0;color:#a9bcd6">Agenda, lembretes e aprovações da AURA, com Sim/Não.</p></div></div>'+
+   '<div class="permRow" style="margin-top:16px"><button class="permYes" id="permYes">Permitir</button><button class="permNo" id="permNo">Não permitir</button></div>';
+  document.body.appendChild(d);
+  $id('permYes').onclick=async()=>{store.set('x1_notif_asked',true);d.remove();await askNotifPermission()};
+  $id('permNo').onclick=()=>{d.remove();denyNotifPermission()};
+ }
+ /* voz em segundo plano: MediaSession + manter áudio vivo ao minimizar */
+ let wakeLock=null;
+ async function keepAwake(){try{if('wakeLock' in navigator&&document.visibilityState==='visible')
+   wakeLock=await navigator.wakeLock.request('screen')}catch(e){}}
+ function mediaSession(){
+  if(!('mediaSession' in navigator))return;
+  try{navigator.mediaSession.metadata=new MediaMetadata({title:'AURA · AETHER X1',artist:'AURA',
+   album:'Seu celular virtual',artwork:[{src:ICON,sizes:'192x192',type:'image/png'}]});
+   navigator.mediaSession.setActionHandler('pause',()=>stopAuraVoice());
+   navigator.mediaSession.setActionHandler('stop',()=>stopAuraVoice());
+  }catch(e){}
+ }
+ document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){mediaSession();
+   /* áudio premium já tocando continua; síntese local é retomada se pausar */
+   if('speechSynthesis' in window&&speechSynthesis.speaking){try{speechSynthesis.resume()}catch(e){}}
+  }else{keepAwake();if(typeof checkDue==='function')checkDue();if(typeof dailyBriefing==='function')dailyBriefing()}
+ });
+ setInterval(()=>{if('speechSynthesis' in window&&speechSynthesis.speaking&&speechSynthesis.paused){
+   try{speechSynthesis.resume()}catch(e){}}},4000);
+ /* login revisado: valida e-mail, confere senha do e-mail nativo, Gmail honesto */
+ const _doLogin=window.doLogin;
+ window.doLogin=function(){
+  const e=$id('email').value.trim().toLowerCase(),pw=$id('pass').value;
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)){toast('Digita um e-mail válido para entrar.');return}
+  if(pw.length<4){toast('Senha precisa de 4+ caracteres.');return}
+  const nat=(typeof nativeEmail==='function')?nativeEmail():null;
+  if(nat&&e===nat.addr&&typeof hashPw==='function'&&hashPw(pw)!==nat.passHash){
+   toast('Senha do seu e-mail X1 não confere. Recupera em Criar e-mail.');return}
+  store.set('x1_session',{email:e,at:Date.now(),native:!!(nat&&e===nat.addr)});
+  show(null);refreshSettings();
+  toast(/@(gmail|googlemail)\.com$/.test(e)?'Entrou com seu Gmail neste aparelho. A caixa Gmail abre no atalho Gmail com login seu.':'Bem-vindo ao seu X1.');
+  setTimeout(()=>{if(typeof v9Onboard==='function')v9Onboard();permSheet()},500);
+ };
+ /* criação e-mail: 16+ conforme regra do produto */
+ const _create=window.createNativeEmail;
+ window.createNativeEmail=function(){
+  const age=parseInt($id('cmAge').value,10);
+  if(!age||age<16){toast('O AETHER X1 é 16+. Confirma tua idade para criar o e-mail.');return}
+  return _create.apply(this,arguments);
+ };
+ /* abrir pela notificação */
+ const open=new URLSearchParams(location.search).get('open');
+ if(session()&&open==='notificacoes')setTimeout(()=>openNotifs(),600);
+ setTimeout(permSheet,1200);mediaSession();
+ window.__x1v18={deviceNotify,permSheet};
 })();
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
