@@ -1070,7 +1070,7 @@ function askNotifPermission(){if(!('Notification' in window)){toast('Este navega
 Notification.requestPermission().then(p=>toast(p==='granted'?'Notificações do aparelho permitidas.':'Permissão não concedida. As notificações internas seguem vivas.'))}
 function testNotif(){notify('Teste da AURA','Notificação viva do seu sistema virtual. Aprova eu guardar um lembrete de teste?',{type:'confirm',pending:{type:'lembrete',title:'Lembrete de teste da AURA'}})}
 /* ---------- AURA: agente própria, voz única, planos, memória, backend ---------- */
-const PLANS={X1:{price:'grátis',msgsDay:20,createsMonth:10,voiceDay:20,voiceChars:280},X2:{price:'US$12/mês',msgsDay:300,createsMonth:100,voiceDay:300,voiceChars:600},X3:{price:'US$24/mês',msgsDay:1000,createsMonth:500,voiceDay:1000,voiceChars:900},X4:{price:'US$249/ano',msgsDay:5000,createsMonth:2000,voiceDay:5000,voiceChars:1200}};
+const PLANS={X1:{price:'grátis',msgsDay:30,createsMonth:15,voiceDay:40,voiceChars:400},X2:{price:'US$12/mês',msgsDay:600,createsMonth:250,voiceDay:800,voiceChars:900},X3:{price:'US$24/mês',msgsDay:2000,createsMonth:1000,voiceDay:3000,voiceChars:1500},X4:{price:'US$249/ano',msgsDay:10000,createsMonth:5000,voiceDay:15000,voiceChars:2500}};
 function plan(){const p=store.get('x1_plan','X1');return PLANS[p]?p:'X1'}
 function setPlan(p){if(!PLANS[p])return;store.set('x1_plan',p);refreshSettings();toast('Plano '+p+' ativo neste aparelho ('+PLANS[p].price+').')}
 function usage(){const now=new Date(),day=now.toISOString().slice(0,10),month=day.slice(0,7);let u=store.get('x1_usage',{day,month,msgs:0,creates:0,voice:0});
@@ -1353,7 +1353,14 @@ function parseSite(text){
 function siteHTML(it){
  const d=it.site||parseSite(it.title),body=escHtml(it.body||'');
  const wa=d.whats?`https://wa.me/${d.whats}?text=${encodeURIComponent('Olá! Quero saber mais sobre '+d.name)}`:'#';
- return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escHtml(d.name)}</title><style>body{margin:0;font-family:system-ui;background:#050816;color:#fff}main{max-width:720px;margin:auto;padding:48px 22px}h1{font-size:44px;line-height:1.05}.price{font-size:30px;color:#54d8ff;font-weight:800}a{display:inline-block;margin-top:26px;background:#22c55e;color:#04120a;padding:16px 24px;border-radius:999px;font-weight:800;text-decoration:none}pre{white-space:pre-wrap;font:inherit;line-height:1.6;color:#dbeafe}</style></head><body><main><p style="letter-spacing:.25em;color:#54d8ff">AETHER X1</p><h1>${escHtml(d.name)}</h1>${d.price?`<div class="price">${escHtml(d.price)}</div>`:''}<pre>${body}</pre><a href="${wa}">Comprar pelo WhatsApp</a></main></body></html>`}
+ return `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escHtml(d.name)}</title><style>body{margin:0;font-family:system-ui;background:#050816;color:#fff}main{max-width:720px;margin:auto;padding:48px 22px}h1{font-size:44px;line-height:1.05}.price{font-size:30px;color:#54d8ff;font-weight:800}a{display:inline-block;margin-top:26px;background:#22c55e;color:#04120a;padding:16px 24px;border-radius:999px;font-weight:800;text-decoration:none}pre{white-space:pre-wrap;font:inherit;line-height:1.6;color:#dbeafe}.planGrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:6px 2px}
+.planBtn{position:relative;border:1px solid rgba(84,216,255,.28);border-radius:26px;padding:30px 14px 26px;background:linear-gradient(165deg,rgba(37,99,235,.28),rgba(2,6,23,.92) 65%);color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:0 18px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.14);transition:transform .18s,border-color .18s}
+.planBtn:active{transform:scale(.97)}
+.planBtn.hot{border-color:#54d8ff;background:linear-gradient(165deg,rgba(14,165,233,.5),rgba(2,6,23,.95) 70%);box-shadow:0 0 0 1px #54d8ff,0 22px 48px rgba(14,165,233,.35)}
+.planName{font-size:34px;font-weight:800;letter-spacing:.14em}
+.planPrice{font-size:16px;color:#9fd8ff;letter-spacing:.06em}
+.planNow{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#54d8ff}
+</style></head><body><main><p style="letter-spacing:.25em;color:#54d8ff">AETHER X1</p><h1>${escHtml(d.name)}</h1>${d.price?`<div class="price">${escHtml(d.price)}</div>`:''}<pre>${body}</pre><a href="${wa}">Comprar pelo WhatsApp</a></main></body></html>`}
 function localContent(type,text){
  const t=cleanTitle(text);
  if(type==='legenda')return `1) ${t} ✨\nFeito para quem quer resultado de verdade. Comenta EU QUERO que eu te mando os detalhes.\n#${t.split(/\s+/).slice(0,3).join('')} #oferta #brasil\n\n2) Chegou: ${t} 🔥\nQualidade, preço justo e atendimento rápido. Chama no direct.\n#novidade #promocao #loja\n\n3) Você pediu, eu trouxe: ${t} 💎\nGaranta o seu antes que acabe.\n#imperdivel #vendas #dica`;
@@ -1816,14 +1823,9 @@ function wallLockFromFile(input){const f=input.files[0];if(!f)return;const img=n
  img.src=URL.createObjectURL(f)}
 /* ---------- upgrade ---------- */
 function openUpgrade(){closeMenu();closePanels();const p=plan();
- const cards=[['X1','grátis',['Agente AURA viva','20 conversas/dia','10 criações/mês','Apps, galeria, câmera e e-mail nativo']],
- ['X2','US$12/mês',['300 conversas/dia','100 criações/mês','Voz premium ampliada','Atualização mensal']],
- ['X3','US$24/mês',['1000 conversas/dia','500 criações/mês','Prioridade total','Atualização mensal forte']],
- ['X4','US$249/ano',['5000 conversas/dia','2000 criações/mês','Tudo no máximo','Edição anual completa']]];
- $('upgradeBody').innerHTML='<p style="color:#aeb8c9;line-height:1.55">Planos prontos e limites ativos. Cobrança entra depois; escolher aqui ativa o plano neste aparelho para uso/teste, sem cobrar nada agora.</p>'+
-  cards.map(([k,price,feats])=>`<div class="planCard ${k===p?'hot':''}"><div class="cardRow"><div><h3 style="margin:0">${k}</h3><div class="price">${price}</div></div>
-  <button class="miniBtn" ${k===p?'disabled style="opacity:.5"':''} onclick="askUpgrade('${k}')">${k===p?'Atual':'Upgrade'}</button></div>
-  <ul>${feats.map(f=>'<li>'+f+'</li>').join('')}</ul></div>`).join('');
+ const cards=[['X1','grátis'],['X2','US$12/mês'],['X3','US$24/mês'],['X4','US$249/ano']];
+ $('upgradeBody').innerHTML='<div class="planGrid">'+cards.map(([k,price])=>
+  `<button class="planBtn ${k===p?'hot':''}" ${k===p?'disabled':''} onclick="askUpgrade('${k}')"><span class="planName">${k}</span><span class="planPrice">${price}</span>${k===p?'<span class="planNow">Atual</span>':''}</button>`).join('')+'</div>';
  $('upgrade').classList.add('on')}
 function askUpgrade(k){pending={type:'upgrade',title:k};$('confirmWhen').style.display='none';
  $('confirmText').textContent=`Ativo o plano ${k} (${PLANS[k].price}) neste aparelho? Sem cobrança agora; assinatura real entra depois.`;
@@ -1928,6 +1930,7 @@ boot();v9Boot();
 /* ===== v11: navegacao ida/volta, tela inteira, clima, personalizacao ===== */
 (function(){
 const $id=id=>document.getElementById(id);
+window.$id=$id;
 const PANELS=['settings','notifs','itemView','store','mailPanel','createMail','gallery','upgrade'];
 let stack=['home'],_navLock=false;
 function hideLayer(id){
@@ -1941,6 +1944,11 @@ function hideLayer(id){
  else if(id==='talking'){document.body.classList.remove('talking','agent-on');$id('mini').classList.remove('on');$id('composer').classList.remove('on');$id('reply').style.display='none'}
  else if(id==='confirm'){$id('confirm').classList.remove('on')}
  else if(id==='pinpad')closePin();
+ else if(id==='setPage')showSetHome();
+ else if(id==='photoView'){$id('photoView').style.display='none'}
+ else if(id==='nameSheet')closeDeviceName();
+ else if(id==='patternPad')closePattern();
+ else if(id==='compose')renderMail();
  else if(id==='patternPad')closePattern();
  else if(id==='login'||id==='splash'||id==='lock')show(null);
 }
@@ -1953,6 +1961,12 @@ function showLayer(id){
  else if(id==='gcamPreview')$id('gcamPreview').classList.add('on');
  else if(id==='live'){document.body.classList.add('live-on','agent-on');$id('orbWrap').classList.add('on')}
  else if(id==='talking'){document.body.classList.add('talking','agent-on');$id('mini').classList.add('on');$id('composer').classList.add('on')}
+ else if(id==='setPage'){}
+ else if(id==='photoView'){$id('photoView').style.display='block'}
+ else if(id==='nameSheet')openDeviceNameRaw();
+ else if(id==='patternPad')$id('patternPad').classList.add('on');
+ else if(id==='pinpad')$id('pinpad').classList.add('on');
+ else if(id==='compose')composeMailRaw();
  else if(id==='login')show('login');
  else if(id==='splash')show('splash');
  else if(id==='lock')show('lock');
@@ -1965,14 +1979,10 @@ function navPush(id){
 }
 function navReset(id){
  stack=[id||'home'];
- try{history.replaceState({x1depth:0,x1:stack[0]},'')}catch(e){}
+ try{history.replaceState({x1depth:0,x1:stack[0]},'');history.pushState({x1depth:0,x1:stack[0],guard:1},'')}catch(e){}
 }
 function navBackInternal(){
  /* subpagina de configuracoes volta primeiro */
- const sp=document.querySelector('#settings.on .setPage.on');
- if(sp){showSetHome();return true}
- const pv=$id('photoView');
- if($id('gallery').classList.contains('on')&&pv&&pv.style.display==='block'){pv.style.display='none';return true}
  if(stack.length<=1){
    /* nada empilhado: fecha o que estiver aberto e fica na Home, nunca sai tudo */
    PANELS.forEach(p=>$id(p).classList.remove('on'));closeMenu();$id('chat').classList.remove('on');
@@ -1991,10 +2001,10 @@ window.navBack=function(){
  navBackInternal();
 };
 window.addEventListener('popstate',e=>{
- const d=(e.state&&typeof e.state.x1depth==='number')?e.state.x1depth:0;
- while(stack.length-1>d){if(!navBackInternal())break}
+ if(stack.length>1){navBackInternal()}
+ else{navBackInternal();try{history.pushState({x1depth:0,x1:stack[0],guard:1},'')}catch(err){}}
 });
-try{history.replaceState({x1depth:0,x1:'home'},'')}catch(e){}
+try{history.replaceState({x1depth:0,x1:'home'},'');history.pushState({x1depth:0,x1:'home',guard:1},'')}catch(e){}
 /* embrulha aberturas para empilhar */
 function wrap(name,id,before){
  const orig=window[name];if(typeof orig!=='function')return null;
@@ -2018,6 +2028,13 @@ wrap('openChat','chat');
 wrap('startLive','live');
 wrap('startText','talking');
 wrap('showLogin','login');
+wrap('snapPhoto','gcamPreview');
+wrap('viewPhoto','photoView');
+wrap('openPattern','patternPad');
+const openDeviceNameRaw=window.openDeviceName;window.openDeviceNameRaw=openDeviceNameRaw;
+wrap('openDeviceName','nameSheet');
+const composeMailRaw=window.composeMail;window.composeMailRaw=composeMailRaw;
+wrap('composeMail','compose');
 /* confirmacao Sim/Nao tambem entra na pilha */
 const _askCreate=window.askCreate,_askInstall=window.askInstall,_askSend=window.askSendMail,_askUp=window.askUpgrade;
 if(_askCreate)window.askCreate=function(){const r=_askCreate.apply(this,arguments);if($id('confirm').classList.contains('on'))navPush('confirm');return r};
@@ -2025,7 +2042,26 @@ if(_askInstall)window.askInstall=function(){const r=_askInstall.apply(this,argum
 if(_askSend)window.askSendMail=function(){const r=_askSend.apply(this,arguments);if($id('confirm').classList.contains('on'))navPush('confirm');return r};
 if(_askUp)window.askUpgrade=function(){const r=_askUp.apply(this,arguments);navPush('confirm');return r};
 const _answer=window.answer;
-if(_answer)window.answer=function(ok){if(stack[stack.length-1]==='confirm')stack.pop();return _answer.apply(this,arguments)};
+if(_answer)window.answer=function(ok){const i=stack.lastIndexOf('confirm');if(i>0)stack.splice(i,1);return _answer.apply(this,arguments)};
+/* fechamento direto sincroniza a pilha (adiado: fechar+abrir mantem a tela anterior) */
+function syncClose(name,ids,immediate){
+ const orig=window[name];if(typeof orig!=='function')return;
+ window[name]=function(){const topBefore=stack[stack.length-1];const r=orig.apply(this,arguments);
+  const drop=()=>{if(stack[stack.length-1]!==topBefore)return;ids.forEach(id=>{const i=stack.lastIndexOf(id);if(i>0&&id===topBefore)stack.splice(i,1)})};
+  if(immediate)drop();else setTimeout(drop,0);
+  return r};
+}
+syncClose('closeMenu',['menu']);
+syncClose('closeChat',['chat']);
+syncClose('closeGcam',['gcam']);
+syncClose('closeAppWin',['appWin']);
+syncClose('closePanels',PANELS);
+syncClose('closeDeviceName',['nameSheet']);
+syncClose('closePattern',['patternPad']);
+syncClose('closePin',['pinpad']);
+syncClose('discardPhoto',['gcamPreview'],true);
+syncClose('savePhotoInternal',['gcamPreview'],true);
+window._navStack=()=>stack.slice();window.navPush=navPush;window.navDrop=id=>{const i=stack.lastIndexOf(id);if(i>0)stack.splice(i,1)};
 /* agente ativa: hora e resto somem; some: voltam */
 const _activate=window.activate;
 if(_activate)window.activate=function(){const r=_activate.apply(this,arguments);document.body.classList.add('agent-on');return r};
@@ -2116,7 +2152,7 @@ function buildSettingsPages(){
   const title=sec.textContent.trim();const meta=SET_META[title]||['✦',title];
   const tile=document.createElement('button');tile.className='setTile';
   tile.innerHTML=`<span class="si">${meta[0]}</span><b>${title}</b><small>${meta[1]}</small>`;
-  tile.onclick=()=>{home.style.display='none';document.querySelectorAll('.setPage').forEach(p=>p.classList.remove('on'));page.classList.add('on');page.scrollTop=0};
+  tile.onclick=()=>{home.style.display='none';document.querySelectorAll('.setPage').forEach(p=>p.classList.remove('on'));page.classList.add('on');page.scrollTop=0;navPush('setPage')};
   home.appendChild(tile);
  });
  body.insertBefore(home,body.firstChild);
@@ -2270,11 +2306,12 @@ renderChips();filterChat();
   document.title=n;
  };
  window.openDeviceName=function(){
+  if(window.navPush)navPush('nameSheet');
   const i=$id('deviceNameInput');if(i)i.value=deviceName()===DEF?'':deviceName();
   $id('nameSheet').classList.add('on');
   setTimeout(()=>{if(i){i.focus();i.select()}},180);
  };
- window.closeDeviceName=function(){$id('nameSheet').classList.remove('on')};
+ window.closeDeviceName=function(){$id('nameSheet').classList.remove('on');if(window.navDrop)navDrop('nameSheet')};window.openDeviceNameRaw=window.openDeviceName;
  window.saveDeviceName=function(){
   const i=$id('deviceNameInput');const n=String(i?i.value:'').trim().replace(/\s+/g,' ').slice(0,32);
   if(!n){toast('Escreve um nome para o aparelho.');return}
