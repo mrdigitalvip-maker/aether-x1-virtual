@@ -446,6 +446,31 @@ body.panel-on #addShortcutBtn{display:none!important}
 .agendaItem .when{background:#1d4ed8;color:#fff;border-radius:12px;padding:8px 10px;font-weight:700;text-align:center;min-width:64px}
 #settings .card{background:#101016;border:1px solid #23232c;border-radius:20px}
 #settings .sec{letter-spacing:.16em;text-transform:uppercase;font-size:12px;color:#93c5fd;margin:18px 2px 8px}
+
+/* v25 icones reais retina */
+.appCell .ic,.created .ic{display:flex;align-items:center;justify-content:center}
+.brandIc{width:62%;height:62%;display:block;filter:drop-shadow(0 2px 6px rgba(0,0,0,.35))}
+.brandTile{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.wordTile{font-weight:900;letter-spacing:-.02em;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.35);font-size:clamp(11px,3.4vw,15px)}
+.x1svg{width:20px;height:20px;vertical-align:-4px;flex:none}
+.opt .x1svg{margin-right:9px;color:#7dd3fc}
+.mcIcon .x1svg{width:24px;height:24px}
+.setTile .si .x1svg{width:26px;height:26px;color:#7dd3fc}
+.plugIc{display:flex!important;align-items:center;justify-content:center;width:46px;height:46px;border-radius:14px;background:linear-gradient(160deg,#1e3a8a,#0b1226);border:1px solid #2b3a5f;color:#7dd3fc;flex:none}
+.plugIc .x1svg{width:24px;height:24px}
+.plugIc .brandIc{width:26px;height:26px;filter:none}
+.h3ic{display:inline-flex;width:30px;height:30px;border-radius:9px;align-items:center;justify-content:center;vertical-align:-8px;margin-right:8px;overflow:hidden}
+.h3ic .brandIc{width:19px;height:19px}
+.h3ic .wordTile{font-size:8px}
+#weatherChip .x1svg{width:18px;height:18px;color:#fbbf24}
+.lockIcon .x1svg{width:34px;height:34px}
+.finger .x1svg,.lockRound .x1svg{width:26px;height:26px}
+.gear .x1svg{width:22px;height:22px}
+.ask button .x1svg{width:19px;height:19px}
+.created .ic .x1svg{width:55%;height:55%;color:#bae6fd}
+#appWinIcon{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px;overflow:hidden}
+#appWinIcon .brandIc{width:21px;height:21px}
+#appWinIcon .wordTile{font-size:9px}
 </style>
 </head><body>
 <div id="app">
@@ -458,21 +483,21 @@ body.panel-on #addShortcutBtn{display:none!important}
 
 <section id="menu">
 <button class="x" onclick="closeMenu()">×</button>
-<button class="gear" onclick="openSettings()" title="Configurações">⚙</button>
+<button class="gear" onclick="openSettings()" title="Configurações"><svg class="x1svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
 <span class="mascot-slot" id="menuMascot"></span><div class="agentname">AURA<span>◠</span></div>
 <div class="sub">Eu sou a AURA<br>sua agente no <span data-device-name>AETHER X1</span></div>
 <div class="wave" id="wave"></div>
-<button class="opt optHelp" onclick="menuHelp()">✦ Como posso te ajudar agora?<small>Live com a AURA, só ela e Encerrar</small></button>
-<button id="menuChatBtn" onclick="openMainChat()"><span class="mcIcon">💬</span><span><b>Chat principal</b><small>Um único chat, organizado por assunto</small></span><span class="mcArrow">›</span></button>
-<button class="opt" onclick="openMainChat()">💬 Conversar<small>Pergunte, planeje, execute</small></button>
-<button class="opt" onclick="menuQuick('tarefas','criar uma tarefa para hoje: ')">▦ Executar tarefa<small>Crie, organize, acompanhe</small></button>
-<button class="opt" onclick="openAgenda()">▣ Agendar<small>Reuniões, lembretes, rotinas</small></button>
-<button class="opt" id="menuAppsBtn" onclick="openStore()">▦ Apps<small>WhatsApp, Instagram e mais, instalados na Home</small></button>
-<button class="opt" id="menuDualBtn" onclick="openDual()">⧉ Espaço Dual<small>Cópias com outra conta: pessoal e trabalho separados</small></button>
-<button class="opt" id="menuMailBtn" onclick="openMail()">✉ E-mail<small>Seu e-mail nativo grátis, caixa aqui dentro</small></button>
-<button class="opt" onclick="openNotifs()">🔔 Notificações<small id="notifSub">Agenda, lembretes e aprovações</small></button>
-<button class="opt" onclick="menuFocus()">⚡ Foco<small>Ativar modo de execução</small></button>
-<div class="ask menuAsk"><button class="askPlus" onclick="openMainChat()" title="Abrir chat principal">＋</button><input id="menuInput" placeholder="Fale com a AURA..."><button onclick="sendFrom('menuInput')" title="Enviar para o chat principal">➤</button></div>
+<button class="opt optHelp" onclick="menuHelp()"><svg class="x1svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4L12 3z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/></svg> Como posso te ajudar agora?<small>Live com a AURA, só ela e Encerrar</small></button>
+<button id="menuChatBtn" onclick="openMainChat()"><span class="mcIcon"><svg class="x1svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span><span><b>Chat principal</b><small>Um único chat, organizado por assunto</small></span><span class="mcArrow">›</span></button>
+<button class="opt" onclick="openMainChat()"><svg class="x1svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg> Conversar<small>Pergunte, planeje, execute</small></button>
+<button class="opt" onclick="menuQuick('tarefas','criar uma tarefa para hoje: ')"><svg class="x1svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 11 3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg> Executar tarefa<small>Crie, organize, acompanhe</small></button>
+<button class="opt" onclick="openAgenda()"><svg class="x1svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg> Agendar<small>Reuniões, lembretes, rotinas</small></button>
+<button class="opt" id="menuAppsBtn" onclick="openStore()"><svg class="x1svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg> Apps<small>WhatsApp, Instagram e mais, instalados na Home</small></button>
+<button class="opt" id="menuDualBtn" onclick="openDual()"><svg class="x1svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg> Espaço Dual<small>Cópias com outra conta: pessoal e trabalho separados</small></button>
+<button class="opt" id="menuMailBtn" onclick="openMail()"><svg class="x1svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg> E-mail<small>Seu e-mail nativo grátis, caixa aqui dentro</small></button>
+<button class="opt" onclick="openNotifs()"><svg class="x1svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg> Notificações<small id="notifSub">Agenda, lembretes e aprovações</small></button>
+<button class="opt" onclick="menuFocus()"><svg class="x1svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg> Foco<small>Ativar modo de execução</small></button>
+<div class="ask menuAsk"><button class="askPlus" onclick="openMainChat()" title="Abrir chat principal">＋</button><input id="menuInput" placeholder="Fale com a AURA..."><button onclick="sendFrom('menuInput')" title="Enviar para o chat principal"><svg class="x1svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4 20-7z"/><path d="M22 2 11 13"/></svg></button></div>
 </section>
 
 <div id="orbWrap"><div id="orb" onclick="orbTap()" title="AURA" aria-label="AURA ao vivo"><span class="mascot-slot"></span></div><button id="liveEnd" onclick="endLive()">Encerrar</button></div>
@@ -480,7 +505,7 @@ body.panel-on #addShortcutBtn{display:none!important}
 <div id="mini"><div id="typing"><i></i><i></i><i></i></div><div id="miniOrb"><span class="mascot-slot"></span></div></div>
 <div id="reply"></div>
 <div id="composer"><div class="row" style="margin:0 0 10px"><button class="btn" onclick="openChat()">Abrir chat</button><button class="btn" onclick="goHome()">Fechar</button></div>
-<div class="ask"><span>＋</span><input id="textInput" placeholder="Fale com a AURA..."><button onclick="sendFrom('textInput')">➤</button></div></div>
+<div class="ask"><span>＋</span><input id="textInput" placeholder="Fale com a AURA..."><button onclick="sendFrom('textInput')"><svg class="x1svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4 20-7z"/><path d="M22 2 11 13"/></svg></button></div></div>
 
 <div id="confirm"><span class="mascot-slot" id="confirmMascot"></span><p id="confirmText"></p><input id="confirmWhen" type="datetime-local" style="display:none">
 <div class="yesno"><button id="no" onclick="answer(false)">Não</button><button id="yes" onclick="answer(true)">Sim</button></div></div>
@@ -535,7 +560,7 @@ body.panel-on #addShortcutBtn{display:none!important}
   <path d="M14 78l18-22 12 13 11-17 27 26" fill="none" stroke="#bae6fd" stroke-width="2.4" stroke-linejoin="round"/>
   <path d="M18 84h60" stroke="#22d3ee" stroke-width="2.6" stroke-linecap="round" opacity=".85"/>
   <circle cx="30" cy="27" r="2" fill="#bae6fd"/><circle cx="78" cy="52" r="1.7" fill="#7dd3fc"/>
-</svg></button></span><input id="chatInput" placeholder="Mensagem para a AURA..."><button onclick="chatAudio(this)" title="Áudio">🎙</button><button onclick="sendFrom('chatInput')">➤</button></div></section>
+</svg></button></span><input id="chatInput" placeholder="Mensagem para a AURA..."><button onclick="chatAudio(this)" title="Áudio"><svg class="x1svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg></button><button onclick="sendFrom('chatInput')"><svg class="x1svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4 20-7z"/><path d="M22 2 11 13"/></svg></button></div></section>
 
 <!-- TELA DE INÍCIO -->
 <section id="splash" class="screen">
@@ -571,11 +596,11 @@ body.panel-on #addShortcutBtn{display:none!important}
 <!-- BLOQUEIO -->
 <section id="lock" class="screen">
 <div id="lockWall"></div><div class="eclipseBg" id="lockBg"></div>
-<div class="lockTop"><span>✦ <span data-device-name>AETHER X1</span></span><span><span id="lockBat">--%</span> 🔋</span></div>
-<div class="lockMid"><div class="lockIcon">🔒</div><div class="lockTime" id="lockTime">--:--</div><div class="lockDate" id="lockDate"></div></div>
+<div class="lockTop"><span>✦ <span data-device-name>AETHER X1</span></span><span><span id="lockBat">--%</span> <svg class="x1svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="8" width="17" height="9" rx="2.5"/><path d="M22 11v3M6 11.5v2M10 11.5v2M14 11.5v2"/></svg></span></div>
+<div class="lockMid"><div class="lockIcon"><svg class="x1svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><div class="lockTime" id="lockTime">--:--</div><div class="lockDate" id="lockDate"></div></div>
 <div class="lockEclipse"><span data-device-name>AETHER X1</span></div>
-<button class="finger" onclick="webauthnUnlock()" title="Digital / desbloquear">🖐</button>
-<div class="lockBottom"><button class="lockRound" onclick="toast('Lanterna: ligue pela central do seu aparelho nesta versão.')" title="Lanterna">🔦</button>
+<button class="finger" onclick="webauthnUnlock()" title="Digital / desbloquear"><svg class="x1svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 11a3 3 0 0 1 3 3c0 2.5-.5 4.5-1.5 6.5M12 8a6 6 0 0 1 6 6c0 3-.7 5.5-2 7.5M12 5a9 9 0 0 1 9 9c0 2-.2 3.8-.8 5.5M6 14c0 3-.7 5.5-2 7M9 11a3 3 0 0 0-3 3v1M5.6 5.6A9 9 0 0 1 12 3"/></svg></button>
+<div class="lockBottom"><button class="lockRound" onclick="toast('Lanterna: ligue pela central do seu aparelho nesta versão.')" title="Lanterna"><svg class="x1svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2h6l1 5H8L9 2z"/><path d="M8 7h8l-1.2 3v10a2.8 2.8 0 0 1-5.6 0V10L8 7z"/><path d="M12 14v3"/></svg></button>
 <span class="lockHint">Deslize para desbloquear</span>
 <button class="lockRound" onclick="tryUnlock(true)" title="Câmera"><svg class="x1ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Câmera AETHER X1">
   <defs>
@@ -683,7 +708,7 @@ body.panel-on #addShortcutBtn{display:none!important}
 <div class="voiceRow"><button class="voiceBtn" id="setVoiceFem" onclick="setVoiceChoice('fem')"><b>♀ AURA</b><small>Feminina · elegante, calorosa e viva</small></button><button class="voiceBtn" id="setVoiceMasc" onclick="setVoiceChoice('masc')"><b>♂ AURA Voz Masculina</b><small>Masculina · grave, firme e humana</small></button></div>
 <div class="row" style="justify-content:flex-start;padding:0;margin-top:12px"><button class="miniBtn" onclick="hearVoice('fem')">Ouvir feminina</button><button class="miniBtn" onclick="hearVoice('masc')">Ouvir masculina</button></div></div>
 <div class="card"><h3>Memória da AURA</h3><p id="memoryInfo">Memória local da sua conta, neste aparelho.</p><div class="row" style="justify-content:flex-start;padding:0;margin-top:12px"><button class="miniBtn danger" onclick="clearMemory()">Apagar memória</button></div></div>
-<div class="card"><h3>Planos AETHER</h3><p id="planInfo"></p><div class="row" style="justify-content:flex-start;padding:0;margin-top:12px"><button class="miniBtn" onclick="setPlan('X1')">X1 grátis</button><button class="miniBtn" onclick="setPlan('X2')">X2 US$12/mês</button><button class="miniBtn" onclick="setPlan('X3')">X3 US$24/mês</button><button class="miniBtn" onclick="setPlan('X4')">X4 US$249/ano</button><button class="miniBtn" style="border-color:#fbbf24;color:#fde68a;font-weight:800" onclick="openCustomPlan()">✦ Personalizado US$499/ano</button></div><p>Limites aplicados aqui no aparelho. Assinatura paga entra depois; trocar aqui só simula o plano para testar os limites.</p><div class="row" style="justify-content:flex-start;padding:0;margin-top:12px"><button class="miniBtn" style="background:#2563eb;font-weight:700" onclick="openUpgrade()">⬆ Upgrade de plano</button></div></div>
+<div class="card"><h3>Planos AETHER</h3><p id="planInfo"></p><div class="row" style="justify-content:flex-start;padding:0;margin-top:12px"><button class="miniBtn" onclick="setPlan('X1')">X1 grátis</button><button class="miniBtn" onclick="setPlan('X2')">X2 US$12/mês</button><button class="miniBtn" onclick="setPlan('X3')">X3 US$24/mês</button><button class="miniBtn" onclick="setPlan('X4')">X4 US$249/ano</button><button class="miniBtn" style="border-color:#fbbf24;color:#fde68a;font-weight:800" onclick="openCustomPlan()">✦ Personalizado US$499/ano</button></div><p>Limites aplicados aqui no aparelho. Assinatura paga entra depois; trocar aqui só simula o plano para testar os limites.</p><div class="row" style="justify-content:flex-start;padding:0;margin-top:12px"><button class="miniBtn" style="background:#2563eb;font-weight:700" onclick="openUpgrade()"><svg class="x1svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg> Upgrade de plano</button></div></div>
 <div class="card"><div class="cardRow"><div><h3>Trabalhar sozinha</h3><p>A máquina de IA organiza agenda, lembretes e criações em segundo plano e te chama quando precisar.</p></div>
 <button class="switch on" id="swAuto" onclick="toggleSetting('auto')"></button></div></div>
 
@@ -773,7 +798,7 @@ body.panel-on #addShortcutBtn{display:none!important}
 <section id="agendaPanel" class="panel"><div class="panelHead"><h2>▣ Agenda</h2><button class="navBack" onclick="navBack()">‹ Voltar</button></div>
 <div class="panelBody"><div id="agendaList"></div>
 <button class="miniBtn" style="width:100%;padding:16px;background:#2563eb;font-weight:800" onclick="closePanels();openMainChat('agendar um compromisso: ','agenda')">＋ Novo compromisso</button>
-<button class="miniBtn" style="width:100%;padding:14px;margin-top:10px" onclick="closePanels();openMainChat('me lembra de ','agenda')">⏰ Novo lembrete</button></div></section>
+<button class="miniBtn" style="width:100%;padding:14px;margin-top:10px" onclick="closePanels();openMainChat('me lembra de ','agenda')"><svg class="x1svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Novo lembrete</button></div></section>
 <section id="store" class="panel">
 <div class="panelHead"><h2>Apps</h2><button class="navBack" onclick="navBack()">‹ Voltar</button></div>
 <div class="panelBody">
@@ -884,7 +909,7 @@ body.panel-on #addShortcutBtn{display:none!important}
 <!-- GCAM X1 -->
 <div id="gcam">
 <video id="gcamVideo" autoplay playsinline muted></video>
-<div id="gcamTop"><button class="roundBtn" onclick="navBack()" aria-label="Voltar">‹</button><span class="brand2">GCAM · X1</span><button class="roundBtn" id="torchBtn" onclick="toggleTorch()">🔦</button></div>
+<div id="gcamTop"><button class="roundBtn" onclick="navBack()" aria-label="Voltar">‹</button><span class="brand2">GCAM · X1</span><button class="roundBtn" id="torchBtn" onclick="toggleTorch()"><svg class="x1svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 2h6l1 5H8L9 2z"/><path d="M8 7h8l-1.2 3v10a2.8 2.8 0 0 1-5.6 0V10L8 7z"/><path d="M12 14v3"/></svg></button></div>
 <div id="gcamBar"><div class="gcamRow">
 <button class="roundBtn" onclick="closeGcam();openGallery()"><svg class="x1ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Galeria AETHER X1">
   <defs>
@@ -1352,11 +1377,11 @@ return 'Estou aqui, viva dentro do seu celular virtual — o segundo celular, o 
 /* ---------- criações / máquina virtual local ---------- */
 let pending=null;
 function items(){return store.get('x1_items',[])}
-const ICONS={tarefa:'▦',agendamento:'▣',lembrete:'⏰',nota:'✎',lista:'☰','app criado':'✦',email:'✉',site:'◎',arquivo:'▤','personalização':'◐'};
+const ICONS={tarefa:'task',agendamento:'calendar',lembrete:'clock',nota:'note',lista:'list','app criado':'spark',email:'mail',site:'globe',arquivo:'file','personalização':'palette'};
 function renderCreated(){const list=items(),box=$('created');box.innerHTML='';
 box.classList.toggle('on',list.length>0&&!document.body.classList.contains('talking'));
 list.slice(-10).forEach(it=>{const c=document.createElement('button');c.className='shortcut';
-c.innerHTML=`<div class="ic">${ICONS[it.type]||'✦'}</div><small>${it.type}</small><b></b>`;
+c.innerHTML=`<div class="ic">${x1Icon(ICONS[it.type]||'spark')}</div><small>${it.type}</small><b></b>`;
 c.querySelector('b').textContent=it.title;
 c.onclick=()=>{startText();say(it.due?`${it.title} — ${new Date(it.due).toLocaleString('pt-BR')}. Está guardado aqui e eu te notifico.`:`${it.title} — guardado aqui na sua máquina virtual.`)};
 box.appendChild(c)})}
@@ -1398,7 +1423,7 @@ else if(p.due){say(`Pronto. ${p.type==='lembrete'?'Lembrete':'Agendamento'} guar
 else say(`Pronto. Criei e guardei aqui: ${p.title}`)}
 function checkDue(){if(!settings().auto||!session())return;const list=items();let changed=false;
 list.forEach(it=>{if(it.due&&!it.fired&&Date.now()>=it.due){it.fired=true;changed=true;
-notify(it.type==='lembrete'?'⏰ Lembrete':'▣ Agenda',it.title+' — chegou a hora.',null)}});
+notify(it.type==='lembrete'?'Lembrete':'Agenda',it.title+' — chegou a hora.',null)}});
 if(changed)store.set('x1_items',list)}
 function say(t){setMascot('thinking');document.body.classList.add('talking');$('mini').classList.add('on');$('typing').style.display='block';$('reply').style.display='none';
 const m=document.createElement('div');m.className='msg';m.textContent=t;$('msgs').appendChild(m);$('msgs').scrollTop=1e9;
@@ -1552,12 +1577,12 @@ function renderCreated(){const list=items(),box=$('created');box.innerHTML='';
  box.classList.toggle('on',list.length>0&&!document.body.classList.contains('talking'));
  [...list].slice(-12).reverse().forEach(it=>{const c=document.createElement('button');
   c.className='shortcut'+(it.done?' doneItem':'');
-  c.innerHTML=`<div class="ic">${ICONS[it.type]||'✦'}</div><small>${it.type}</small><b></b>`;
+  c.innerHTML=`<div class="ic">${x1Icon(ICONS[it.type]||'spark')}</div><small>${it.type}</small><b></b>`;
   c.querySelector('b').textContent=it.title;c.onclick=()=>openItem(it.id);box.appendChild(c)})}
 let _openItemId=null;
 function findItem(id){return items().find(x=>String(x.id)===String(id))}
 function openItem(id){const it=findItem(id);if(!it)return;_openItemId=it.id;
- $('itemTitle').textContent=(ICONS[it.type]||'✦')+' '+it.title;
+ $('itemTitle').innerHTML=x1Icon(ICONS[it.type]||'spark')+' '+it.title;
  $('itemMeta').textContent=it.type+(it.due?' · '+new Date(it.due).toLocaleString('pt-BR'):'')+(it.done?' · concluído':'')+' · guardado na sua máquina virtual';
  $('itemBody').value=it.body||it.title;
  const isSite=it.type==='site';
@@ -1636,12 +1661,12 @@ function applyI18n(){const t=tr(),l=currentLang();document.documentElement.lang=
  const ph=(id,v)=>{const e=$(id);if(e)e.placeholder=v};ph('chatInput',t.chatPh);ph('textInput',t.talkPh);ph('menuInput',t.talkPh);
  document.querySelectorAll('#dock .dockBtn b')[0].textContent=t.gallery;document.querySelectorAll('#dock .dockBtn b')[1].textContent=t.camera;
  const opts=document.querySelectorAll('#menu .opt');
- if(opts[0])opts[0].firstChild.textContent='✦ '+t.help;
- if(opts[1])opts[1].firstChild.textContent='💬 '+t.talk;
- if(opts[2])opts[2].firstChild.textContent='▦ '+t.task;
- if(opts[3])opts[3].firstChild.textContent='▣ '+t.sched;
- const nb=$('menuAppsBtn');if(nb)nb.firstChild.textContent='▦ '+t.apps;
- const mb=$('menuMailBtn');if(mb)mb.firstChild.textContent='✉ '+t.mail;
+ if(opts[0])opts[0].childNodes[1].textContent=' '+t.help;
+ if(opts[1])opts[1].childNodes[1].textContent=' '+t.talk;
+ if(opts[2])opts[2].childNodes[1].textContent=' '+t.task;
+ if(opts[3])opts[3].childNodes[1].textContent=' '+t.sched;
+ const nb=$('menuAppsBtn');if(nb)nb.childNodes[1].textContent=' '+t.apps;
+ const mb=$('menuMailBtn');if(mb)mb.childNodes[1].textContent=' '+t.mail;
  const ls=$('langSelect');if(ls)ls.value=l;const ls2=$('langSelect2');if(ls2)ls2.value=l;
  const cc=$('country');if(cc&&[...cc.options].some(o=>o.value===LANGS[l].country))cc.value=LANGS[l].country;
  renderStore();renderMail();refreshV9Settings()}
@@ -1667,7 +1692,7 @@ const APPS=[
 {id:'instagram',name:'Instagram',icon:'◎',bg:'linear-gradient(160deg,#f59e0b,#ec4899 55%,#8b5cf6)',url:'https://www.instagram.com',frame:false},
 {id:'youtube',name:'YouTube',icon:'▶',bg:'linear-gradient(160deg,#ef4444,#991b1b)',url:'https://www.youtube.com',frame:false},
 {id:'gmail',name:'Gmail',icon:'✉',bg:'linear-gradient(160deg,#f8fafc,#cbd5e1)',url:'https://mail.google.com',frame:false},
-{id:'google',name:'Google',icon:'G',bg:'linear-gradient(160deg,#3b82f6,#1d4ed8)',url:'https://www.google.com',frame:false},
+{id:'google',name:'Google',icon:'G',bg:'linear-gradient(160deg,#ffffff,#e2e8f0)',url:'https://www.google.com',frame:false},
 {id:'tiktok',name:'TikTok',icon:'♪',bg:'linear-gradient(160deg,#111827,#000)',url:'https://www.tiktok.com',frame:false},
 {id:'spotify',name:'Spotify',icon:'♫',bg:'linear-gradient(160deg,#22c55e,#14532d)',url:'https://open.spotify.com',frame:true},
 {id:'telegram',name:'Telegram',icon:'✈',bg:'linear-gradient(160deg,#38bdf8,#0369a1)',url:'https://web.telegram.org',frame:true},
@@ -1683,9 +1708,25 @@ const APPS=[
 {id:'bradesco',name:'Bradesco',icon:'B',bg:'linear-gradient(160deg,#dc2626,#7f1d1d)',url:'https://banco.bradesco',frame:false}];
 
 const APP_DOMAINS={whatsapp:'whatsapp.com',instagram:'instagram.com',youtube:'youtube.com',gmail:'mail.google.com',google:'google.com',tiktok:'tiktok.com',spotify:'spotify.com',telegram:'telegram.org',maps:'maps.google.com',wikipedia:'wikipedia.org',x:'x.com',facebook:'facebook.com',netflix:'netflix.com',drive:'drive.google.com',nubank:'nubank.com.br',inter:'bancointer.com.br',itau:'itau.com.br',bradesco:'banco.bradesco',github:'github.com',notion:'notion.so',todoist:'todoist.com'};
-function appIconHTML(a){let d=APP_DOMAINS[a.id];if(!d&&a.url){try{d=new URL(a.url).hostname}catch(e){}}
- if(!d)return a.icon;
- return `<img alt="${a.name}" loading="lazy" src="https://www.google.com/s2/favicons?domain=${d}&sz=128" onerror="this.outerHTML='${String(a.icon).replace(/'/g,'')}">`}
+/* v25: icones oficiais vetoriais (retina) + icones internos premium */
+const BRAND_PATHS={"whatsapp": "M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z", "instagram": "M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077", "youtube": "M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z", "gmail": "M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L12 16.64l-6.545-4.91v9.273H1.636A1.636 1.636 0 0 1 0 19.366V5.457c0-2.023 2.309-3.178 3.927-1.964L5.455 4.64 12 9.548l6.545-4.91 1.528-1.145C21.69 2.28 24 3.434 24 5.457z", "google": "M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z", "tiktok": "M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z", "spotify": "M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z", "telegram": "M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z", "maps": "M19.527 4.799c1.212 2.608.937 5.678-.405 8.173-1.101 2.047-2.744 3.74-4.098 5.614-.619.858-1.244 1.75-1.669 2.727-.141.325-.263.658-.383.992-.121.333-.224.673-.34 1.008-.109.314-.236.684-.627.687h-.007c-.466-.001-.579-.53-.695-.887-.284-.874-.581-1.713-1.019-2.525-.51-.944-1.145-1.817-1.79-2.671L19.527 4.799zM8.545 7.705l-3.959 4.707c.724 1.54 1.821 2.863 2.871 4.18.247.31.494.622.737.936l4.984-5.925-.029.01c-1.741.601-3.691-.291-4.392-1.987a3.377 3.377 0 0 1-.209-.716c-.063-.437-.077-.761-.004-1.198l.001-.007zM5.492 3.149l-.003.004c-1.947 2.466-2.281 5.88-1.117 8.77l4.785-5.689-.058-.05-3.607-3.035zM14.661.436l-3.838 4.563a.295.295 0 0 1 .027-.01c1.6-.551 3.403.15 4.22 1.626.176.319.323.683.377 1.045.068.446.085.773.012 1.22l-.003.016 3.836-4.561A8.382 8.382 0 0 0 14.67.439l-.009-.003zM9.466 5.868L14.162.285l-.047-.012A8.31 8.31 0 0 0 11.986 0a8.439 8.439 0 0 0-6.169 2.766l-.016.018 3.665 3.084z", "wikipedia": "M12.09 13.119c-.936 1.932-2.217 4.548-2.853 5.728-.616 1.074-1.127.931-1.532.029-1.406-3.321-4.293-9.144-5.651-12.409-.251-.601-.441-.987-.619-1.139-.181-.15-.554-.24-1.122-.271C.103 5.033 0 4.982 0 4.898v-.455l.052-.045c.924-.005 5.401 0 5.401 0l.051.045v.434c0 .119-.075.176-.225.176l-.564.031c-.485.029-.727.164-.727.436 0 .135.053.33.166.601 1.082 2.646 4.818 10.521 4.818 10.521l.136.046 2.411-4.81-.482-1.067-1.658-3.264s-.318-.654-.428-.872c-.728-1.443-.712-1.518-1.447-1.617-.207-.023-.313-.05-.313-.149v-.468l.06-.045h4.292l.113.037v.451c0 .105-.076.15-.227.15l-.308.047c-.792.061-.661.381-.136 1.422l1.582 3.252 1.758-3.504c.293-.64.233-.801.111-.947-.07-.084-.305-.22-.812-.24l-.201-.021c-.052 0-.098-.015-.145-.051-.045-.031-.067-.076-.067-.129v-.427l.061-.045c1.247-.008 4.043 0 4.043 0l.059.045v.436c0 .121-.059.178-.193.178-.646.03-.782.095-1.023.439-.12.186-.375.589-.646 1.039l-2.301 4.273-.065.135 2.792 5.712.17.048 4.396-10.438c.154-.422.129-.722-.064-.895-.197-.172-.346-.273-.857-.295l-.42-.016c-.061 0-.105-.014-.152-.045-.043-.029-.072-.075-.072-.119v-.436l.059-.045h4.961l.041.045v.437c0 .119-.074.18-.209.18-.648.03-1.127.18-1.443.421-.314.255-.557.616-.736 1.067 0 0-4.043 9.258-5.426 12.339-.525 1.007-1.053.917-1.503-.031-.571-1.171-1.773-3.786-2.646-5.71l.053-.036z", "x": "M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z", "facebook": "M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z", "netflix": "m5.398 0 8.348 23.602c2.346.059 4.856.398 4.856.398L10.113 0H5.398zm8.489 0v9.172l4.715 13.33V0h-4.715zM5.398 1.5V24c1.873-.225 2.81-.312 4.715-.398V14.83L5.398 1.5z", "drive": "M12.01 1.485c-2.082 0-3.754.02-3.743.047.01.02 1.708 3.001 3.774 6.62l3.76 6.574h3.76c2.081 0 3.753-.02 3.742-.047-.005-.02-1.708-3.001-3.775-6.62l-3.76-6.574zm-4.76 1.73a789.828 789.861 0 0 0-3.63 6.319L0 15.868l1.89 3.298 1.885 3.297 3.62-6.335 3.618-6.33-1.88-3.287C8.1 4.704 7.255 3.22 7.25 3.214zm2.259 12.653-.203.348c-.114.198-.96 1.672-1.88 3.287a423.93 423.948 0 0 1-1.698 2.97c-.01.026 3.24.042 7.222.042h7.244l1.796-3.157c.992-1.734 1.85-3.23 1.906-3.323l.104-.167h-7.249z", "nubank": "M7.2795 5.4336c-1.1815 0-2.1846.4628-2.9432 1.252h-.002c-.0541-.0022-.1074-.002-.162-.002-1.5436 0-2.9925.8835-3.699 2.2559-.3088.5996-.4234 1.2442-.459 1.9003-.0321.589 0 1.1863 0 1.7696v5.6523H3.184s.0022-2.784 0-5.1777c-.0014-1.6112-.0118-3.0471 0-3.3418.056-1.3937.4372-2.3053 1.1484-3.0508 2.3585.0018 3.8852 1.6091 3.9705 4.168.0196.5874.0254 3.7304.0254 3.7304v3.672h3.1678v-4.965c0-1.5007.0127-2.8006-.0918-3.6952-.292-2.5-1.821-4.168-4.1248-4.168zm8.3903.3008l-3.166.0039v4.9648c0 1.5009-.0127 2.8007.0919 3.6953.2921 2.5001 1.821 4.168 4.1248 4.168 1.1815 0 2.1846-.4628 2.9432-1.252.0003-.0003.0016.0004.002 0 .0542.0023.1093.002.164.002 1.5435 0 2.9905-.8835 3.6971-2.2558.3088-.5997.4233-1.2442.459-1.9004.032-.5889 0-1.1862 0-1.7695V5.7383H20.816s-.0022 2.784 0 5.1777c.0015 1.6113.0119 3.047 0 3.3418-.056 1.3935-.4372 2.3053-1.1483 3.0508-2.3586-.0018-3.8853-1.6091-3.9706-4.168-.0196-.5874-.0273-2.0437-.0273-3.7324Z", "github": "M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12", "notion": "M4.459 4.208c.746.606 1.026.56 2.428.466l13.215-.793c.28 0 .047-.28-.046-.326L17.86 1.968c-.42-.326-.981-.7-2.055-.607L3.01 2.295c-.466.046-.56.28-.374.466zm.793 3.08v13.904c0 .747.373 1.027 1.214.98l14.523-.84c.841-.046.935-.56.935-1.167V6.354c0-.606-.233-.933-.748-.887l-15.177.887c-.56.047-.747.327-.747.933zm14.337.745c.093.42 0 .84-.42.888l-.7.14v10.264c-.608.327-1.168.514-1.635.514-.748 0-.935-.234-1.495-.933l-4.577-7.186v6.952L12.21 19s0 .84-1.168.84l-3.222.186c-.093-.186 0-.653.327-.746l.84-.233V9.854L7.822 9.76c-.094-.42.14-1.026.793-1.073l3.456-.233 4.764 7.279v-6.44l-1.215-.139c-.093-.514.28-.887.747-.933zM1.936 1.035l13.31-.98c1.634-.14 2.055-.047 3.082.7l4.249 2.986c.7.513.934.653.934 1.213v16.378c0 1.026-.373 1.634-1.68 1.726l-15.458.934c-.98.047-1.448-.093-1.962-.747l-3.129-4.06c-.56-.747-.793-1.306-.793-1.96V2.667c0-.839.374-1.54 1.447-1.632z", "todoist": "M21 0H3C1.35 0 0 1.35 0 3v3.858s3.854 2.24 4.098 2.38c.31.18.694.177 1.004 0 .26-.147 8.02-4.608 8.136-4.675.279-.161.58-.107.748-.01.164.097.606.348.84.48.232.134.221.502.013.622l-9.712 5.59c-.346.2-.69.204-1.048.002C3.478 10.907.998 9.463 0 8.882v2.02l4.098 2.38c.31.18.694.177 1.004 0 .26-.147 8.02-4.609 8.136-4.676.279-.16.58-.106.748-.008.164.096.606.347.84.48.232.133.221.5.013.62-.208.121-9.288 5.346-9.712 5.59-.346.2-.69.205-1.048.002C3.478 14.951.998 13.506 0 12.926v2.02l4.098 2.38c.31.18.694.177 1.004 0 .26-.147 8.02-4.609 8.136-4.676.279-.16.58-.106.748-.009.164.097.606.348.84.48.232.133.221.502.013.622l-9.712 5.59c-.346.199-.69.204-1.048.001C3.478 18.994.998 17.55 0 16.97V21c0 1.65 1.35 3 3 3h18c1.65 0 3-1.35 3-3V3c0-1.65-1.35-3-3-3z", "openstreetmap": "M2.672 23.969c-.352-.089-.534-.234-1.471-1.168C.085 21.688.014 21.579.018 20.999c0-.645-.196-.414 3.368-3.986 3.6-3.608 3.415-3.451 4.064-3.449.302 0 .378.016.62.14l.277.14 1.744-1.744-.218-.343c-.425-.662-.825-1.629-1.006-2.429a7.657 7.657 0 0 1 1.479-6.44c2.49-3.12 6.959-3.812 10.26-1.588 1.812 1.218 2.99 3.099 3.328 5.314.07.467.07 1.579 0 2.074a7.554 7.554 0 0 1-2.205 4.402 6.712 6.712 0 0 1-1.943 1.401c-.959.483-1.775.71-2.881.803-1.573.131-3.32-.305-4.656-1.163l-.343-.218-1.744 1.744.14.28c.125.241.14.316.14.617.003.651.156.467-3.426 4.049-2.761 2.756-3.186 3.164-3.398 3.261-.271.125-.69.171-.945.106zM17.485 13.95a6.425 6.425 0 0 0 4.603-3.51c1.391-2.899.455-6.306-2.227-8.108-.638-.43-1.529-.794-2.367-.962-.581-.117-1.809-.104-2.414.025a6.593 6.593 0 0 0-2.452 1.064c-.444.315-1.177 1.048-1.487 1.487a6.384 6.384 0 0 0 .38 7.907 6.406 6.406 0 0 0 3.901 2.136c.509.078 1.542.058 2.065-.037zm-3.738 7.376a80.97 80.97 0 0 1-2.196-.651c-.025-.028 1.207-4.396 1.257-4.449.023-.026 4.242 1.152 4.414 1.236.062.026-.003.288-.525 2.102a398.513 398.513 0 0 0-.635 2.236c-.025.087-.069.156-.097.156-.028-.003-1.028-.287-2.219-.631zm2.912.524c0-.053 1.227-4.333 1.246-4.347.047-.034 4.324-1.23 4.341-1.211.019.019-1.199 4.337-1.23 4.36-.02.019-4.126 1.191-4.259 1.218-.054.011-.098 0-.098-.019zm-7.105-1.911c.846-.852 1.599-1.627 1.674-1.728.171-.218.405-.732.472-1.015.026-.118.053-.352.058-.522l.011-.307.182-.051c.103-.028.193-.044.202-.034.023.025-1.207 4.321-1.246 4.36-.02.016-.677.213-1.464.436l-1.425.405 1.537-1.542zm8.289-3.06a1.371 1.371 0 0 1-.059-.187l-.044-.156.156-.028c1.339-.227 2.776-.856 3.908-1.713.16-.125.252-.171.265-.134.054.165.272.95.265.959-.034.034-4.48 1.282-4.492 1.261zm-15.083-1.3c-.05-.039-1.179-3.866-1.264-4.29-.016-.084.146-.044 2.174.536 2.121.604 2.192.629 2.222.74.028.098.011.129-.125.223-.084.059-.769.724-1.523 1.479a63.877 63.877 0 0 1-1.39 1.367c-.016 0-.056-.025-.093-.054zm.821-4.378c-1.188-.343-2.164-.623-2.167-.626-.016-.012 1.261-4.433 1.285-4.46.022-.022 4.422 1.211 4.469 1.252.009.009-.269 1.017-.618 2.239-.576 2.02-.643 2.224-.723 2.22-.05-.003-1.059-.285-2.247-.626zm2.959.538c.012-.031.212-.723.444-1.534l.42-1.476.056.321c.093.556.265 1.188.464 1.741.106.296.187.539.181.545-.008.006-.332.101-.719.212-.389.109-.741.21-.786.224-.058.016-.075.006-.059-.034zM4.905 6.112c-1.187-.339-2.167-.635-2.18-.654-.04-.062-1.246-4.321-1.23-4.338.026-.025 4.31 1.204 4.351 1.246.047.051 1.28 4.379 1.246 4.376L4.91 6.113zm2.148-1.713l-.519-1.806-.078-.28 1.693-.483c.934-.265 1.724-.495 1.76-.508.034-.016-.083.14-.26.336A8.729 8.729 0 0 0 7.69 5.23a4.348 4.348 0 0 0-.132.561c0 .293-.115-.025-.505-1.39z"};
+const X1_PATHS={"chat": "<path d=\"M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z\"/>", "task": "<path d=\"m9 11 3 3L22 4\"/><path d=\"M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11\"/>", "calendar": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"18\" rx=\"2\"/><path d=\"M16 2v4M8 2v4M3 10h18\"/>", "grid": "<rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"1.5\"/>", "dual": "<rect x=\"8\" y=\"8\" width=\"13\" height=\"13\" rx=\"2.5\"/><path d=\"M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3\"/>", "mail": "<rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\"/><path d=\"m22 7-10 6L2 7\"/>", "bell": "<path d=\"M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9\"/><path d=\"M10.3 21a1.94 1.94 0 0 0 3.4 0\"/>", "zap": "<path d=\"M13 2 3 14h7l-1 8 10-12h-7l1-8z\"/>", "gear": "<circle cx=\"12\" cy=\"12\" r=\"3.2\"/><path d=\"M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z\"/>", "spark": "<path d=\"M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4L12 3z\"/><path d=\"M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z\"/>", "send": "<path d=\"m22 2-7 20-4-9-9-4 20-7z\"/><path d=\"M22 2 11 13\"/>", "mic": "<path d=\"M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z\"/><path d=\"M19 10v2a7 7 0 0 1-14 0v-2M12 19v3\"/>", "clip": "<path d=\"m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48\"/>", "lock": "<rect x=\"4\" y=\"11\" width=\"16\" height=\"10\" rx=\"2\"/><path d=\"M8 11V7a4 4 0 0 1 8 0v4\"/>", "finger": "<path d=\"M12 11a3 3 0 0 1 3 3c0 2.5-.5 4.5-1.5 6.5M12 8a6 6 0 0 1 6 6c0 3-.7 5.5-2 7.5M12 5a9 9 0 0 1 9 9c0 2-.2 3.8-.8 5.5M6 14c0 3-.7 5.5-2 7M9 11a3 3 0 0 0-3 3v1M5.6 5.6A9 9 0 0 1 12 3\"/>", "torch": "<path d=\"M9 2h6l1 5H8L9 2z\"/><path d=\"M8 7h8l-1.2 3v10a2.8 2.8 0 0 1-5.6 0V10L8 7z\"/><path d=\"M12 14v3\"/>", "battery": "<rect x=\"2\" y=\"8\" width=\"17\" height=\"9\" rx=\"2.5\"/><path d=\"M22 11v3M6 11.5v2M10 11.5v2M14 11.5v2\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7v5l3 2\"/>", "sun": "<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4\"/>", "cloud": "<path d=\"M17.5 19a4.5 4.5 0 0 0 0-9 7 7 0 0 0-13.3 1.6A4 4 0 0 0 6 19h11.5z\"/>", "rain": "<path d=\"M17.5 15a4.5 4.5 0 0 0 0-9 7 7 0 0 0-13.3 1.6A4 4 0 0 0 6 15h11.5z\"/><path d=\"m8 18-1 3M12.5 18l-1 3M17 18l-1 3\"/>", "snow": "<path d=\"M17.5 15a4.5 4.5 0 0 0 0-9 7 7 0 0 0-13.3 1.6A4 4 0 0 0 6 15h11.5z\"/><path d=\"M8 19h.01M12 20h.01M16 19h.01\"/>", "storm": "<path d=\"M17.5 15a4.5 4.5 0 0 0 0-9 7 7 0 0 0-13.3 1.6A4 4 0 0 0 6 15h11.5z\"/><path d=\"m12.5 15-2 4h3l-2 4\"/>", "fog": "<path d=\"M17.5 14a4.5 4.5 0 0 0 0-9 7 7 0 0 0-13.3 1.6A4 4 0 0 0 6 14h11.5z\"/><path d=\"M5 18h14M7 21h10\"/>", "map": "<path d=\"M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z\"/><path d=\"M9 4v14M15 6v14\"/>", "pin": "<path d=\"M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/>", "currency": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M15 9.5c-.6-1-1.7-1.5-3-1.5-1.7 0-3 .9-3 2.2 0 3 6 1.6 6 4.1 0 1.3-1.3 2.2-3 2.2-1.4 0-2.6-.6-3.2-1.7M12 5v2M12 17v2\"/>", "languages": "<path d=\"m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6\"/>", "news": "<path d=\"M4 22h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0V9\"/><path d=\"M18 14h-8M15 18h-5M10 6h8v4h-8V6z\"/>", "user": "<circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c0-4 3.6-6 8-6s8 2 8 6\"/>", "globe": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M3 12h18M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18z\"/>", "palette": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><circle cx=\"8.5\" cy=\"10\" r=\"1\" fill=\"currentColor\"/><circle cx=\"12\" cy=\"7.5\" r=\"1\" fill=\"currentColor\"/><circle cx=\"15.5\" cy=\"10\" r=\"1\" fill=\"currentColor\"/><path d=\"M12 21c-1 0-1.5-.8-1.5-1.7 0-1.2 1-1.8 2.3-1.8H17a4 4 0 0 0 4-4\"/>", "shield": "<path d=\"M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10z\"/>", "database": "<ellipse cx=\"12\" cy=\"5\" rx=\"8\" ry=\"3\"/><path d=\"M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5\"/><path d=\"M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3\"/>", "info": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 16v-5M12 8h.01\"/>", "note": "<path d=\"M12 20h9\"/><path d=\"M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z\"/>", "list": "<path d=\"M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01\"/>", "file": "<path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6z\"/><path d=\"M14 2v6h6\"/>", "brain": "<path d=\"M12 4a3 3 0 0 0-3-2 3 3 0 0 0-3 3 3.5 3.5 0 0 0-2 3.2c0 .6.2 1.2.5 1.7A3.5 3.5 0 0 0 6 16.5V18a3 3 0 0 0 3 3c.6 0 1-.2 1.4-.5L12 19V4z\"/><path d=\"M12 4a3 3 0 0 1 3-2 3 3 0 0 1 3 3 3.5 3.5 0 0 1 2 3.2c0 .6-.2 1.2-.5 1.7A3.5 3.5 0 0 1 18 16.5V18a3 3 0 0 1-3 3c-.6 0-1-.2-1.4-.5L12 19\"/>", "check": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"m8.5 12.5 2.5 2.5 4.5-5\"/>", "up": "<path d=\"M12 19V5M5 12l7-7 7 7\"/>", "plug": "<path d=\"M9 2v6M15 2v6M6 8h12v3a6 6 0 0 1-12 0V8zM12 17v5\"/>"};
+const INTER_PATH="M9 46.5167H29.7542L29.8647 45.9955L9.39784 42.147L9.79568 40.0824L30.2625 44.0913L30.4394 43.3697L11.0997 35.7528L11.9396 33.6481L31.3235 41.0445L31.7213 40.5234L14.5477 28.9577L16.3159 26.4321L33.379 37.9978L33.8873 37.3764L20.4491 21.902L23.7423 19.4766L37.0701 34.2294L37.6447 33.7684L29.8868 15.8686L34.5946 14.0646L41.9105 31.6036L42.4852 31.4432V12H50V48H9V46.5167Z";
+const BRAND_WHITE=new Set(['whatsapp','instagram','youtube','tiktok','spotify','telegram','x','facebook','drive','nubank','github','todoist','maps']);
+function brandSVG(id){const d=BRAND_PATHS[id];if(!d)return '';const fill=BRAND_WHITE.has(id)?'#fff':({netflix:'#e50914',gmail:'#ea4335',google:'#4285f4',wikipedia:'#111827',notion:'#111827'}[id]||'#e0f2fe');return `<svg class="brandIc" viewBox="0 0 24 24" fill="${fill}" aria-hidden="true"><path d="${d}"/></svg>`}
+function x1Icon(name){const d=X1_PATHS[name]||X1_PATHS.spark;return `<svg class="x1svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`}
+window.x1Icon=x1Icon;window.brandSVG=brandSVG;
+function appIconHTML(a){
+ if(a.id==='inter')return `<span class="brandTile" style="background:#ea7100"><svg class="brandIc" viewBox="0 0 60 60" fill="#fff" aria-hidden="true"><path d="${INTER_PATH}"/></svg></span>`;
+ if(a.id==='bradesco')return `<span class="brandTile"><span class="wordTile">bradesco</span></span>`;
+ if(a.id==='itau')return `<span class="brandTile"><span class="wordTile" style="font-size:clamp(14px,4.4vw,20px)">itaú</span></span>`;
+ if(BRAND_PATHS[a.id])return brandSVG(a.id);
+ let d=null;if(a.url){try{d=new URL(a.url).hostname}catch(e){}}
+ if(!d)return `<span class="wordTile">${String(a.name||'?').slice(0,1).toUpperCase()}</span>`;
+ return `<img alt="${a.name}" loading="lazy" src="https://www.google.com/s2/favicons?domain=${d}&sz=256" onerror="this.outerHTML='<span class=wordTile>${String(a.name||'?').slice(0,1).toUpperCase()}</span>'">`;
+}
+function h3Icon(a){return `<span class="h3ic" style="background:${a.bg||'#1e3a8a'}">${appIconHTML(a)}</span>`}
+window.h3Icon=h3Icon;
 function installedApps(){return store.get('x1_installed_apps',[])}
 function appById(id){return APPS.find(a=>a.id===id)}
 /* v24 Espaço Dual: cópias com perfil próprio (x1_dual_accounts) */
@@ -1708,20 +1749,20 @@ function renderStore(){const g=$('storeGrid');if(!g)return;g.innerHTML='';const 
  list.innerHTML=appIds.length?'':'<div class="empty">Nenhum app instalado ainda. Toca num app acima e confirma com Sim.</div>';
  appIds.forEach(id=>{const a=appById(id);if(!a)return;const duals=accountsOf(id);
   if(inst.includes(id)){const d=document.createElement('div');d.className='card';
-   d.innerHTML=`<div class="cardRow"><div><h3>${a.icon} ${a.name}</h3><p>${duals.length?'Conta principal · cópia Dual na Home com selo':'Atalho vivo na sua Home, hospedado aqui dentro.'}</p></div><span style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="miniBtn">Abrir</button><button class="miniBtn dualAddBtn">＋ Outra conta</button><button class="miniBtn danger">Remover</button></span></div>`;
+   d.innerHTML=`<div class="cardRow"><div><h3>${h3Icon(a)}${a.name}</h3><p>${duals.length?'Conta principal · cópia Dual na Home com selo':'Atalho vivo na sua Home, hospedado aqui dentro.'}</p></div><span style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="miniBtn">Abrir</button><button class="miniBtn dualAddBtn">＋ Outra conta</button><button class="miniBtn danger">Remover</button></span></div>`;
    const bs=d.querySelectorAll('button');
    bs[0].onclick=()=>openApp(id);
    bs[1].onclick=()=>askAddAccount(id);
    bs[2].onclick=()=>{store.set('x1_installed_apps',installedApps().filter(x=>x!==id));renderStore();if(window.renderDual)renderDual();renderCreated();toast(a.name+' principal removido.'+(duals.length?' A cópia Dual ficou.':''))};
    list.appendChild(d)}
   duals.forEach(dl=>{const d=document.createElement('div');d.className='card dualCard';
-   d.innerHTML=`<div class="cardRow"><div><h3>${a.icon} ${escHtml(dualLabel(dl))} <span class="dualTag">DUAL ${dl.badge||2}</span></h3><p>Perfil ${escHtml(dl.profile)} · ${a.frame?'janela interna isolada deste perfil':'abre fora: sessão do navegador pode ser compartilhada'}</p></div><span style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="miniBtn">Abrir</button><button class="miniBtn danger">Remover</button></span></div>`;
+   d.innerHTML=`<div class="cardRow"><div><h3>${h3Icon(a)}${escHtml(dualLabel(dl))} <span class="dualTag">DUAL ${dl.badge||2}</span></h3><p>Perfil ${escHtml(dl.profile)} · ${a.frame?'janela interna isolada deste perfil':'abre fora: sessão do navegador pode ser compartilhada'}</p></div><span style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="miniBtn">Abrir</button><button class="miniBtn danger">Remover</button></span></div>`;
    const bs=d.querySelectorAll('button');
    bs[0].onclick=()=>openApp(dl.key);
    bs[1].onclick=()=>removeDualAccount(dl.key);
    list.appendChild(d)});
   if(!inst.includes(id)&&duals.length){const d=document.createElement('div');d.className='card';
-   d.innerHTML=`<div class="cardRow"><div><h3>${a.icon} ${a.name}</h3><p>Só a cópia Dual está na Home.</p></div><span style="display:flex;gap:8px"><button class="miniBtn dualAddBtn">＋ Outra conta</button></span></div>`;
+   d.innerHTML=`<div class="cardRow"><div><h3>${h3Icon(a)}${a.name}</h3><p>Só a cópia Dual está na Home.</p></div><span style="display:flex;gap:8px"><button class="miniBtn dualAddBtn">＋ Outra conta</button></span></div>`;
    d.querySelector('button').onclick=()=>askAddAccount(id);list.appendChild(d)}
  })}
 function askInstall(id){const a=appById(id);if(!a)return;pending={type:'atalho',appId:id,title:a.name};
@@ -1793,7 +1834,7 @@ function openApp(key){const dl=dualByKey(key);const a=appById(dl?dl.appId:key);i
  if(dl)store.set('x1_dual_accounts',dualAccounts().map(x=>x.key===key?{...x,lastOpen:Date.now()}:x));
  if(!a.frame){notify(label,dl?'Cópia Dual abre fora do X1: a sessão é a do navegador/app real e pode ser a mesma da outra conta.':'Este serviço bloqueia janela interna, então abro no app/navegador real para você fazer login com segurança.',null);
   window.open(a.url,'_blank','noopener');return}
- $('appWinIcon').textContent=a.icon;$('appWinIcon').style.background=a.bg;
+ $('appWinIcon').innerHTML=appIconHTML(a);$('appWinIcon').style.background=a.bg;
  $('appWinTitle').textContent=label+(dl?' · Dual '+(dl.badge||2):'');
  const fr=$('appFrame');
  if(dl){/* perfil isolado: origem opaca, cookies/armazenamento separados da conta principal */
@@ -1811,7 +1852,7 @@ function appWinExternal(){const dl=dualByKey(_openAppId);const a=appById(dl?dl.a
 function renderCreated(){const box=$('created');if(!box)return;box.innerHTML='';
  const cells=[];
  installedApps().forEach(id=>{const a=appById(id);if(a)cells.push({icon:appIconHTML(a),bg:a.bg,label:a.name,sub:'app',fn:()=>openApp(id)})});
- [...items()].reverse().forEach(it=>cells.push({icon:ICONS[it.type]||'✦',label:it.title,sub:it.type,done:it.done,fn:()=>openItem(it.id)}));
+ [...items()].reverse().forEach(it=>cells.push({icon:x1Icon(ICONS[it.type]||'spark'),label:it.title,sub:it.type,done:it.done,fn:()=>openItem(it.id)}));
  const per=8,pages=Math.max(1,Math.ceil(cells.length/per));
  box.classList.toggle('on',cells.length>0&&!document.body.classList.contains('talking'));
  for(let p=0;p<pages;p++){const pg=document.createElement('div');pg.className='page';
@@ -1838,7 +1879,7 @@ function createNativeEmail(){const name=$('cmName').value.trim(),age=parseInt($(
  store.set('x1_native_email',{name,age,addr,passHash:hashPw(pass),recovery:hashPw(code),createdAt:Date.now()});
  const m=auraMemory();m.name=m.name||name.split(/[.\s]/)[0];saveMemory(m);
  store.set('x1_session',{email:addr,at:Date.now(),native:true});
- $('cmRecovery').innerHTML='✅ <b>'+addr+'</b> criado e já é seu acesso único.<br>Código de recuperação (guarda bem): <b style="color:#54d8ff;font-size:18px;letter-spacing:.15em">'+code+'</b>';
+ $('cmRecovery').innerHTML=x1Icon('check')+' <b>'+addr+'</b> criado e já é seu acesso único.<br>Código de recuperação (guarda bem): <b style="color:#54d8ff;font-size:18px;letter-spacing:.15em">'+code+'</b>';
  notify('E-mail criado',addr+' é seu acesso único ao X1. Caixa dentro do app, grátis.',null);
  setTimeout(()=>{closePanels();show(null);refreshSettings();v9Onboard()},1600)}
 function recoverNativeEmail(){const e=nativeEmail();if(!e){toast('Nenhum e-mail nativo neste aparelho ainda.');return}
@@ -2101,7 +2142,7 @@ async function __v9Handle(text){const t=text.toLowerCase();
    renderCreated();say('Adicionei '+add[1]+' na lista de compras. No mercado é só perguntar.');return true}}
  if(/chama (um )?(táxi|taxi|uber)|call a taxi/.test(t)){const loc=myLocation();
   say('Deixo pronto: '+(loc?'você está em '+(loc.place||'sua localização')+'. ':'')+'Toca para abrir o Maps e chamar. Não chamo sem seu Sim.');
-  setTimeout(()=>{const r=$('reply');const b=document.createElement('button');b.className='btn primary mailbtn';b.textContent='📍 Abrir Maps';
+  setTimeout(()=>{const r=$('reply');const b=document.createElement('button');b.className='btn primary mailbtn';b.innerHTML=x1Icon('pin')+' Abrir Maps';
    b.onclick=()=>{if(!installedApps().includes('maps')){const i=installedApps();i.push('maps');store.set('x1_installed_apps',i)}openApp('maps')};
    r.appendChild(document.createElement('br'));r.appendChild(b)},700);return true}
  return false}
@@ -2136,7 +2177,7 @@ function chatAttach(){const inp=document.createElement('input');inp.type='file';
     const m=document.createElement('div');m.className='msg me';m.innerHTML=escHtml(f.name)+'<img class="attachPrev" src="'+data+'">';
     $('msgs').appendChild(m);say('Recebi e guardei na galeria do X1. Quer que eu crie uma legenda, melhore ou use de papel de parede?')};
    img.src=URL.createObjectURL(f)}
-  else{const m=document.createElement('div');m.className='msg me';m.textContent='📎 '+f.name;$('msgs').appendChild(m);
+  else{const m=document.createElement('div');m.className='msg me';m.innerHTML=x1Icon('clip')+' '+f.name;$('msgs').appendChild(m);
    const list=items();list.push({id:Date.now()+Math.random(),type:'arquivo',title:f.name,body:'Arquivo anexado no chat e guardado na máquina virtual.',at:Date.now(),done:false});
    store.set('x1_items',list);renderCreated();say('Arquivo guardado aqui dentro: '+f.name)}};
  inp.click()}
@@ -2147,8 +2188,8 @@ async function chatAudio(btn){if(_rec&&_rec.state==='recording'){_rec.stop();ret
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let heard='';
   if(SR){const r=new SR();r.lang=locale();r.onresult=e=>{heard=e.results[0][0].transcript};try{r.start()}catch(e){}}
   _rec.ondataavailable=e=>_recChunks.push(e.data);
-  _rec.onstop=()=>{s.getTracks().forEach(t=>t.stop());btn.classList.remove('recDot');btn.textContent='🎙';
-   if(heard){const m=document.createElement('div');m.className='msg me';m.textContent='🎙 '+heard;$('msgs').appendChild(m);handle(heard)}
+  _rec.onstop=()=>{s.getTracks().forEach(t=>t.stop());btn.classList.remove('recDot');btn.innerHTML=x1Icon('mic');
+   if(heard){const m=document.createElement('div');m.className='msg me';m.innerHTML=x1Icon('mic')+' '+heard;$('msgs').appendChild(m);handle(heard)}
    else say('Ouvi seu áudio, mas este aparelho não transcreveu. Escreve ou tenta a Live.')};
   _rec.start();toast('Gravando... toca de novo para enviar.')}
  catch(e){toast('Microfone não liberado. Sem permissão, não gravo.')}}
@@ -2164,7 +2205,7 @@ function dailyBriefing(){if(!session())return;const today=new Date().toISOString
 setInterval(()=>{checkDue();dailyBriefing()},60000);
 /* configurações v9 */
 function refreshV9Settings(){const loc=myLocation();const e=nativeEmail();
- const li=$('locInfo');if(li)li.innerHTML=loc?('📍 '+(loc.place||loc.lat.toFixed(3)+', '+loc.lon.toFixed(3))+'<br><span class="locChip">salva com sua permissão</span>'):'Sem localização salva. Permite e a AURA conversa sobre seu lugar e pesquisa oportunidades.';
+ const li=$('locInfo');if(li)li.innerHTML=loc?(x1Icon('pin')+' '+(loc.place||loc.lat.toFixed(3)+', '+loc.lon.toFixed(3))+'<br><span class="locChip">salva com sua permissão</span>'):'Sem localização salva. Permite e a AURA conversa sobre seu lugar e pesquisa oportunidades.';
  const mi=$('mailInfo');if(mi)mi.textContent=e?e.addr+' · acesso único · caixa dentro do app':'Nenhum e-mail nativo ainda. Cria grátis: nome@aetherx1.com.';
  const ai=$('appsInfo');if(ai){const duals=dualAccounts();ai.textContent=(installedApps().length+duals.length)+' conta(s) na Home: '+([...installedApps().map(id=>(appById(id)||{}).name),...duals.map(d=>dualLabel(d)+' (Dual '+(d.badge||2)+')')].filter(Boolean).join(', ')||'nenhuma')}
  const bi=$('lockInfo');if(bi)bi.textContent='PIN '+(store.get('x1_pin',null)?'ativo':'desligado')+' · Padrão '+(store.get('x1_pattern',null)?'ativo':'desligado')+' · Digital '+(store.get('x1_webauthn',null)?'registrada':'não registrada neste aparelho')}
@@ -2388,10 +2429,10 @@ function strengthenPermissions(){
 }
 /* ===== configuracoes em telas curtas ===== */
 const SET_META={
- 'Conta':['◉','Conta e conexão dupla'],'País e idioma':['◎','País e idioma'],'Design':['✦','Personalização e papel de parede'],
- 'Bloqueio':['⬢','PIN e bloqueio'],'Notificações':['◔','Avisos e permissões'],'Agente e versão':['◠','AURA, vozes e planos'],
- 'Idioma':['文','Idioma do sistema'],'Apps e e-mail':['▦','Apps e e-mail nativo'],'Localização':['◎','Cidade, clima e oportunidades'],
- 'Bloqueio avançado':['⬢','Padrão e digital'],'Armazenamento':['▤','Dados da máquina virtual'],'Sobre':['✦','AETHER X1']};
+ 'Conta':['user','Conta e conexão dupla'],'País e idioma':['globe','País e idioma'],'Design':['palette','Personalização e papel de parede'],
+ 'Bloqueio':['lock','PIN e bloqueio'],'Notificações':['bell','Avisos e permissões'],'Agente e versão':['spark','AURA, vozes e planos'],
+ 'Idioma':['languages','Idioma do sistema'],'Apps e e-mail':['grid','Apps e e-mail nativo'],'Localização':['pin','Cidade, clima e oportunidades'],
+ 'Bloqueio avançado':['shield','Padrão e digital'],'Armazenamento':['database','Dados da máquina virtual'],'Sobre':['info','AETHER X1']};
 function buildSettingsPages(){
  const body=document.querySelector('#settings .panelBody');
  if(!body||body.dataset.v11)return;body.dataset.v11='1';
@@ -2402,9 +2443,9 @@ function buildSettingsPages(){
   let n=sec;const nodes=[];
   while(n&&!(n!==sec&&n.classList&&n.classList.contains('sec'))){const next=n.nextElementSibling;nodes.push(n);n=next}
   nodes.forEach(x=>page.appendChild(x));body.appendChild(page);
-  const title=sec.textContent.trim();const meta=SET_META[title]||['✦',title];
+  const title=sec.textContent.trim();const meta=SET_META[title]||['spark',title];
   const tile=document.createElement('button');tile.className='setTile';
-  tile.innerHTML=`<span class="si">${meta[0]}</span><b>${title}</b><small>${meta[1]}</small>`;
+  tile.innerHTML=`<span class="si">${x1Icon(meta[0])}</span><b>${title}</b><small>${meta[1]}</small>`;
   tile.onclick=()=>{home.style.display='none';document.querySelectorAll('.setPage').forEach(p=>p.classList.remove('on'));page.classList.add('on');page.scrollTop=0;navPush('setPage')};
   home.appendChild(tile);
  });
@@ -2417,14 +2458,14 @@ window.showSetHome=function(){
 const _openSettings=window.openSettings;
 window.openSettings=function(){const r=_openSettings.apply(this,arguments);showSetHome();return r};
 /* ===== cidade + clima real (Open-Meteo, gratis sem chave) ===== */
-const WMO={0:['☀️','limpo'],1:['🌤️','quase limpo'],2:['⛅','parcialmente nublado'],3:['☁️','nublado'],45:['🌫️','neblina'],48:['🌫️','neblina'],51:['🌦️','garoa'],53:['🌦️','garoa'],55:['🌦️','garoa forte'],56:['🌧️','chuva gelada'],57:['🌧️','chuva gelada'],61:['🌧️','chuva leve'],63:['🌧️','chuva'],65:['🌧️','chuva forte'],66:['🌧️','chuva gelada'],67:['🌧️','chuva gelada'],71:['🌨️','neve leve'],73:['🌨️','neve'],75:['❄️','neve forte'],77:['🌨️','neve'],80:['🌦️','pancadas leves'],81:['🌦️','pancadas'],82:['⛈️','pancadas fortes'],85:['🌨️','neve'],86:['🌨️','neve'],95:['⛈️','tempestade'],96:['⛈️','tempestade com granizo'],99:['⛈️','tempestade com granizo']};
+const WMO={0:['sun','limpo'],1:['sun','quase limpo'],2:['cloud','parcialmente nublado'],3:['cloud','nublado'],45:['fog','neblina'],48:['fog','neblina'],51:['rain','garoa'],53:['rain','garoa'],55:['rain','garoa forte'],56:['rain','chuva gelada'],57:['rain','chuva gelada'],61:['rain','chuva leve'],63:['rain','chuva'],65:['rain','chuva forte'],66:['rain','chuva gelada'],67:['rain','chuva gelada'],71:['snow','neve leve'],73:['snow','neve'],75:['snow','neve forte'],77:['snow','neve'],80:['rain','pancadas leves'],81:['rain','pancadas'],82:['storm','pancadas fortes'],85:['snow','neve'],86:['snow','neve'],95:['storm','tempestade'],96:['storm','tempestade com granizo'],99:['storm','tempestade com granizo']};
 function renderWeather(){
  const chip=$id('weatherChip');if(!chip)return;
  const loc=myLocation(),w=store.get('x1_weather',null);
  if(!loc||!w){chip.classList.remove('on');return}
  const city=(loc.place||'').split(',')[0].trim()||'Sua cidade';
- const info=WMO[w.code]||['🌡️','clima'];
- chip.innerHTML=`<span>${info[0]}</span><span>${city}</span><b>${Math.round(w.temp)}°</b><span style="color:#9db4d8">${info[1]}</span>`;
+ const info=WMO[w.code]||['sun','clima'];
+ chip.innerHTML=`<span>${x1Icon(info[0])}</span><span>${city}</span><b>${Math.round(w.temp)}°</b><span style="color:#9db4d8">${info[1]}</span>`;
  chip.classList.add('on');
 }
 window.refreshWeather=async function(force){
@@ -2630,7 +2671,7 @@ function homeCells(){
  const cells=[];
  installedApps().forEach(id=>{const a=appById(id);if(a)cells.push({key:'app:'+id,icon:appIconHTML(a),bg:a.bg,label:a.name,sub:'app',fn:()=>openApp(id)})});
  dualAccounts().forEach(d=>{const a=appById(d.appId);if(a)cells.push({key:'app:'+d.key,icon:appIconHTML(a)+'<span class="dualBadge">'+(d.badge||2)+'</span>',bg:a.bg,label:dualLabel(d),sub:'dual · '+d.profile,fn:()=>openApp(d.key)})});
- [...items()].reverse().forEach(it=>cells.push({key:'item:'+it.id,icon:ICONS[it.type]||'✦',label:it.title,sub:it.type,done:it.done,fn:()=>openItem(it.id)}));
+ [...items()].reverse().forEach(it=>cells.push({key:'item:'+it.id,icon:x1Icon(ICONS[it.type]||'spark'),label:it.title,sub:it.type,done:it.done,fn:()=>openItem(it.id)}));
  return cells;
 }
 function ensurePos(cells){
@@ -2864,9 +2905,9 @@ window.engineStatus=engineStatus;
  <button class="miniBtn" id="engineExport">Exportar tudo</button></div>`;
  body.appendChild(card);
  const show=async()=>{const s=await engineStatus();
-  $id('engineInfo').innerHTML='🧠 '+s.backend+'<br>💾 '+s.storage+' · '+s.persist+
-  '<br>▦ '+s.items+' criação(ões) · '+s.apps+' app(s) · '+s.pages+' área(s) na Home'+
-  '<br>🔔 Notificações: '+s.notif+' · agente sempre ativa aqui dentro'};
+  $id('engineInfo').innerHTML=x1Icon('brain')+' '+s.backend+'<br>'+x1Icon('database')+' '+s.storage+' · '+s.persist+
+  '<br>'+x1Icon('grid')+' '+s.items+' criação(ões) · '+s.apps+' app(s) · '+s.pages+' área(s) na Home'+
+  '<br>'+x1Icon('bell')+' Notificações: '+s.notif+' · agente sempre ativa aqui dentro'};
  $id('engineRefresh').onclick=show;
  $id('engineExport').onclick=()=>{if(window.exportData)exportData()};
  show();
@@ -2976,17 +3017,18 @@ window.__x1Home={layout,homeCells,newHomeArea,engineStatus};
 /* ===== v19: plugins grátis funcionais — custo zero, sem Google/OAuth ===== */
 (function(){
 const $id=id=>document.getElementById(id);
+function plugIcon(ic){if(ic&&ic.indexOf('brand:')===0)return brandSVG(ic.slice(6));return x1Icon(ic||'plug')}
 const FREE=[
- {id:'clima',icon:'☀️',name:'Clima',src:'Open-Meteo',desc:'Tempo agora, chuva e próximos dias. Sem chave.',ex:'“como está o clima hoje?”'},
- {id:'mapa',icon:'🗺️',name:'Mapa e rota',src:'OpenStreetMap',desc:'Lugar, endereço, distância e tempo de caminho.',ex:'“rota até o centro”'},
- {id:'wiki',icon:'W',name:'Wikipedia',src:'Wikipedia',desc:'Pesquisa e resumo de qualquer assunto.',ex:'“o que é a Bahia?”'},
- {id:'cambio',icon:'💱',name:'Câmbio',src:'ExchangeRate-API aberto',desc:'Dólar, euro e moedas convertidas na hora.',ex:'“quanto está o dólar?”'},
- {id:'traducao',icon:'文',name:'Tradução',src:'MyMemory livre',desc:'Traduz texto entre os idiomas do sistema.',ex:'“traduz bom dia para inglês”'},
- {id:'noticias',icon:'📰',name:'Notícias',src:'BBC News Brasil (RSS público)',desc:'Manchetes e resumo do dia, sem conta.',ex:'“notícias de hoje”'}];
+ {id:'clima',icon:'sun',name:'Clima',src:'Open-Meteo',desc:'Tempo agora, chuva e próximos dias. Sem chave.',ex:'“como está o clima hoje?”'},
+ {id:'mapa',icon:'map',name:'Mapa e rota',src:'OpenStreetMap',desc:'Lugar, endereço, distância e tempo de caminho.',ex:'“rota até o centro”'},
+ {id:'wiki',icon:'brand:wikipedia',name:'Wikipedia',src:'Wikipedia',desc:'Pesquisa e resumo de qualquer assunto.',ex:'“o que é a Bahia?”'},
+ {id:'cambio',icon:'currency',name:'Câmbio',src:'ExchangeRate-API aberto',desc:'Dólar, euro e moedas convertidas na hora.',ex:'“quanto está o dólar?”'},
+ {id:'traducao',icon:'languages',name:'Tradução',src:'MyMemory livre',desc:'Traduz texto entre os idiomas do sistema.',ex:'“traduz bom dia para inglês”'},
+ {id:'noticias',icon:'news',name:'Notícias',src:'BBC News Brasil (RSS público)',desc:'Manchetes e resumo do dia, sem conta.',ex:'“notícias de hoje”'}];
 const CONNECT=[
- {id:'github',icon:'🐙',name:'GitHub',desc:'Código e sites seus. Conectar = atalho + login seu.',url:'https://github.com',bg:'linear-gradient(160deg,#334155,#020617)'},
- {id:'notion',icon:'N',name:'Notion',desc:'Notas e páginas suas. Conectar = atalho + login seu.',url:'https://www.notion.so',bg:'linear-gradient(160deg,#f8fafc,#94a3b8)'},
- {id:'todoist',icon:'✓',name:'Todoist',desc:'Tarefas suas. Conectar = atalho + login seu.',url:'https://todoist.com/app',bg:'linear-gradient(160deg,#ef4444,#991b1b)'}];
+ {id:'github',icon:'brand:github',name:'GitHub',desc:'Código e sites seus. Conectar = atalho + login seu.',url:'https://github.com',bg:'linear-gradient(160deg,#334155,#020617)'},
+ {id:'notion',icon:'brand:notion',name:'Notion',desc:'Notas e páginas suas. Conectar = atalho + login seu.',url:'https://www.notion.so',bg:'linear-gradient(160deg,#f8fafc,#94a3b8)'},
+ {id:'todoist',icon:'brand:todoist',name:'Todoist',desc:'Tarefas suas. Conectar = atalho + login seu.',url:'https://todoist.com/app',bg:'linear-gradient(160deg,#ef4444,#991b1b)'}];
 const VIVOS=['whatsapp','instagram','youtube','spotify','gmail'];
 CONNECT.forEach(c=>{if(!APPS.some(a=>a.id===c.id))APPS.push({id:c.id,name:c.name,icon:c.icon,bg:c.bg,url:c.url,frame:false})});
 function plugState(){const s=store.get('x1_plugins',{});FREE.forEach(p=>{if(s[p.id]===undefined)s[p.id]=true});return s}
@@ -3188,17 +3230,17 @@ function renderPlugins(){
  const body=$id('pluginsBody');if(!body)return;const st=plugState();const inst=installedApps();
  body.innerHTML='<div class="plugHero"><b>Grátis de verdade</b><p>Sem chave, sem verificação, custo zero. A AURA usa por texto ou voz e responde com a fonte. Liga e desliga quando quiser.</p></div>'+
   '<div class="sec">Ligados na AURA</div>'+
-  FREE.map(p=>'<div class="plugCard"><span class="plugIc">'+p.icon+'</span><div style="flex:1;min-width:0">'+
+  FREE.map(p=>'<div class="plugCard"><span class="plugIc">'+plugIcon(p.icon)+'</span><div style="flex:1;min-width:0">'+
    '<h3>'+p.name+' <span class="plugFree">grátis</span></h3><p>'+p.desc+'</p><small>'+p.src+' · '+p.ex+'</small><br>'+
    '<button class="plugTry" data-try="'+p.id+'">Testar agora</button></div>'+
    '<button class="switch '+(st[p.id]?'on':'')+'" data-plug="'+p.id+'" aria-label="'+p.name+'"></button></div>').join('')+
   '<div class="sec">Conectar com login seu</div>'+
-  CONNECT.map(c=>'<div class="plugCard"><span class="plugIc">'+c.icon+'</span><div style="flex:1;min-width:0">'+
+  CONNECT.map(c=>'<div class="plugCard"><span class="plugIc">'+plugIcon(c.icon)+'</span><div style="flex:1;min-width:0">'+
    '<h3>'+c.name+'</h3><p>'+c.desc+'</p><small>Sem OAuth fingido · sem vídeo de verificação</small></div>'+
    '<button class="miniBtn" data-connect="'+c.id+'">'+(inst.includes(c.id)?'Abrir':'Conectar')+'</button></div>').join('')+
   '<div class="sec">Atalhos vivos</div>'+
   VIVOS.map(id=>{const a=appById(id);if(!a)return'';
-   return '<div class="plugCard"><span class="plugIc">'+a.icon+'</span><div style="flex:1;min-width:0"><h3>'+a.name+'</h3>'+
+   return '<div class="plugCard"><span class="plugIc" style="background:'+a.bg+'">'+appIconHTML(a)+'</span><div style="flex:1;min-width:0"><h3>'+a.name+'</h3>'+
    '<p>Atalho vivo na Home, login seu uma vez.</p></div>'+
    '<button class="miniBtn" data-connect="'+id+'">'+(inst.includes(id)?'Abrir':'Instalar')+'</button></div>'}).join('');
  body.querySelectorAll('[data-plug]').forEach(b=>b.onclick=()=>{
@@ -3828,14 +3870,14 @@ window.renderDual=function(){
  body.innerHTML=h;
  duals.forEach(d=>{const a=appById(d.appId);if(!a)return;
   const c=document.createElement('div');c.className='card dualCard';
-  c.innerHTML=`<div class="cardRow"><div><h3>${a.icon} ${escHtml(dualLabel(d))} <span class="dualTag">DUAL ${d.badge||2}</span></h3><p>Perfil ${escHtml(d.profile)} · ${a.frame?'ambiente interno isolado':'abre fora · sessão pode ser compartilhada'}</p></div><span style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="miniBtn">Abrir</button><button class="miniBtn danger">Remover</button></span></div>`;
+  c.innerHTML=`<div class="cardRow"><div><h3>${h3Icon(a)}${escHtml(dualLabel(d))} <span class="dualTag">DUAL ${d.badge||2}</span></h3><p>Perfil ${escHtml(d.profile)} · ${a.frame?'ambiente interno isolado':'abre fora · sessão pode ser compartilhada'}</p></div><span style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="miniBtn">Abrir</button><button class="miniBtn danger">Remover</button></span></div>`;
   const bs=c.querySelectorAll('button');bs[0].onclick=()=>openApp(d.key);bs[1].onclick=()=>removeDualAccount(d.key);
   body.appendChild(c)});
  const sec=document.createElement('div');sec.className='sec';sec.textContent='Clonar outro app instalado';body.appendChild(sec);
  if(!inst.length){const e=document.createElement('div');e.className='empty';e.textContent='Instala um app na loja primeiro.';body.appendChild(e)}
  inst.forEach(id=>{const a=appById(id);if(!a)return;
   const c=document.createElement('div');c.className='card';
-  c.innerHTML=`<div class="cardRow"><div><h3>${a.icon} ${a.name}</h3><p>${accountCount(id)} conta(s) agora</p></div><button class="miniBtn dualAddBtn">＋ Outra conta</button></div>`;
+  c.innerHTML=`<div class="cardRow"><div><h3>${h3Icon(a)}${a.name}</h3><p>${accountCount(id)} conta(s) agora</p></div><button class="miniBtn dualAddBtn">＋ Outra conta</button></div>`;
   c.querySelector('button').onclick=()=>askAddAccount(id);body.appendChild(c)});
  const go=document.createElement('button');go.className='big';
  go.style.cssText='background:linear-gradient(160deg,#0ea5e9,#1d4ed8);color:#fff;width:100%;margin-top:12px';
