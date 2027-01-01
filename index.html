@@ -140,7 +140,7 @@ body.live-on .status,body.live-on .date,body.live-on .bigtime,body.live-on .cloc
 .panel.on{display:flex}
 .panelHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
 .panelHead h2{margin:0;font-size:27px;font-weight:700}
-.panelBody{overflow:auto;padding:8px 2px 20px}
+.panelBody{overflow:auto;padding:8px 2px 20px;flex:1 1 auto;min-height:0}
 .sec{margin:22px 0 8px;letter-spacing:.28em;font-size:11px;color:#93c5fd;text-transform:uppercase}
 .card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:22px;padding:16px;margin:9px 0}
 .card h3{margin:0 0 4px;font-size:16px}.card p{margin:0;color:#aeb8c9;font-size:13.5px;line-height:1.5}
@@ -167,9 +167,9 @@ body.gate-on #banner,body.gate-on #permSheet,body.gate-on #confirm,body.gate-on 
 .mascot{position:relative;display:inline-block;line-height:0;cursor:pointer;flex:0 0 auto;animation:mFloat 3.8s ease-in-out infinite;will-change:transform}
 .mascot .m-base{width:100%;height:100%;display:block;object-fit:contain;filter:drop-shadow(0 0 22px rgba(0,150,255,.65)) saturate(1.08);pointer-events:none;-webkit-user-drag:none}
 .mascot .m-face{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-.mascot .m-eyes{transform-origin:52% 29%;animation:mBlink 4.6s infinite}
+.mascot .m-eyes{transform-box:view-box;transform-origin:50% 20%;animation:mBlink 4.8s infinite}
 .mascot .m-gaze{transition:transform .3s ease}
-.mascot .m-mouth{transform-origin:52% 36%;transition:transform .1s}
+.mascot .m-mouth{transform-box:fill-box;transform-origin:center;transition:transform .12s ease}
 .mascot .m-ring{transform-origin:50% 50%;animation:mPulse 2.8s ease-in-out infinite}
 .mascot .m-shine{animation:mShine 5s ease-in-out infinite}
 .mascot .m-laptop{opacity:0;transform:translateY(16px) scale(.96);transform-origin:50% 88%;transition:.5s cubic-bezier(.2,.9,.25,1.2)}
@@ -177,23 +177,23 @@ body.gate-on #banner,body.gate-on #permSheet,body.gate-on #confirm,body.gate-on 
 .mascot .m-key{transform-box:fill-box;transform-origin:center}
 .mascot .m-particle{opacity:0}
 .mascot .m-zzz{opacity:0;font:700 15px Inter,system-ui;fill:#9fd8ff}
-@keyframes mFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-6px) scale(1.022)}}
+@keyframes mFloat{0%,100%{transform:translateY(0) rotate(-.35deg)}50%{transform:translateY(-3px) rotate(.35deg)}}
 @keyframes mBlink{0%,91%,100%{transform:scaleY(1)}94.5%{transform:scaleY(.06)}97%{transform:scaleY(1)}}
 @keyframes mPulse{0%,100%{opacity:.35;transform:scale(1)}50%{opacity:.95;transform:scale(1.028)}}
 @keyframes mShine{0%,100%{opacity:.12}50%{opacity:.4}}
 @keyframes mCode{to{stroke-dashoffset:-40}}
-@keyframes mTalk{0%,100%{transform:scaleY(.5)}50%{transform:scaleY(2.1)}}
-@keyframes mThink{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
-@keyframes mJoy{0%,100%{transform:translateY(0) scale(1)}35%{transform:translateY(-15px) scale(1.07)}65%{transform:translateY(2px) scale(.97)}}
-@keyframes mWait{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
+@keyframes mTalk{0%,100%{transform:scaleY(.55)}45%{transform:scaleY(1.55)}70%{transform:scaleY(.85)}}
+@keyframes mThink{0%,100%{transform:translateY(0) rotate(-.8deg)}50%{transform:translateY(-3px) rotate(.8deg)}}
+@keyframes mJoy{0%,100%{transform:translateY(0)}35%{transform:translateY(-8px)}65%{transform:translateY(1px)}}
+@keyframes mWait{0%,100%{transform:rotate(-.9deg)}50%{transform:rotate(.9deg)}}
 @keyframes mKey{0%,100%{transform:translateY(0);fill:rgba(140,225,255,.16)}50%{transform:translateY(1.6px);fill:rgba(140,225,255,.75)}}
 @keyframes mPart{0%{opacity:0;transform:translateY(0)}30%{opacity:.95}100%{opacity:0;transform:translateY(-26px)}}
-body[data-mascot="talking"] .mascot .m-mouth,body[data-mascot="live"] .mascot .m-mouth{animation:mTalk .26s ease-in-out infinite}
+body[data-mascot="talking"] .mascot .m-mouth,body[data-mascot="live"] .mascot .m-mouth{animation:mTalk .34s ease-in-out infinite}
 body[data-mascot="live"] .mascot .m-base{filter:drop-shadow(0 0 calc(20px + var(--voice,0)*58px) rgba(0,190,255,.95)) saturate(1.12)}
 body[data-mascot="thinking"] .mascot{animation:mThink 1.5s ease-in-out infinite}
 body[data-mascot="thinking"] .mascot .m-eyes{animation-duration:1.7s}
 body[data-mascot="working"] .mascot .m-laptop{opacity:1;transform:none}
-body[data-mascot="working"] .mascot .m-gaze{transform:translateY(3px)!important}
+body[data-mascot="working"] .mascot .m-gaze{transform:translateY(1.5%)!important}
 body[data-mascot="working"] .mascot .m-key{animation:mKey .42s ease-in-out infinite}
 body[data-mascot="working"] .mascot .m-particle{animation:mPart 1.8s ease-out infinite}
 body[data-mascot="success"] .mascot{animation:mJoy .8s ease-in-out 3}
@@ -342,13 +342,13 @@ body:not(.agent-on) .status,body:not(.agent-on) .date,body:not(.agent-on) .clock
 #settings{background:radial-gradient(820px 560px at 88% -8%,#16263f 0%,transparent 55%),radial-gradient(680px 680px at -25% 55%,#0a1a38 0%,transparent 60%),linear-gradient(170deg,#05070c,#000 60%)}
 #settings .panelHead h2{font-weight:300;letter-spacing:.18em;text-transform:uppercase;font-size:21px}
 #settings .panelBody{overflow:hidden;display:flex;flex-direction:column}
-.setHome{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:8px 0;overflow-y:auto;scrollbar-width:none;align-content:start}
+.setHome{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:8px 0;overflow-y:auto;scrollbar-width:none;align-content:start;flex:1 1 auto;min-height:0;width:100%}
 .setTile{text-align:left;border:1px solid rgba(147,197,253,.28);background:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.025));color:#fff;border-radius:22px;padding:16px 14px;cursor:pointer;min-height:86px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 16px 36px rgba(0,0,0,.35)}
 .setTile:active{transform:scale(.97)}
 .setTile .si{display:block;font-size:22px;color:var(--accent);margin-bottom:8px}
 .setTile b{display:block;font-size:15px;letter-spacing:.03em}
 .setTile small{color:#9db4d8;font-size:11.5px;line-height:1.35;display:block;margin-top:3px}
-.setPage{display:none;overflow-y:auto;scrollbar-width:none;padding-bottom:12px}
+.setPage{display:none;overflow-y:auto;scrollbar-width:none;padding-bottom:12px;flex:1 1 auto;min-height:0;width:100%}
 .setPage.on{display:block;animation:setIn .28s ease}
 @keyframes setIn{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
 .setPage .sec{margin-top:6px;font-size:13px}
@@ -562,7 +562,7 @@ body.panel-on #addShortcutBtn{display:none!important}
   <path d="M14 78l18-22 12 13 11-17 27 26" fill="none" stroke="#bae6fd" stroke-width="2.4" stroke-linejoin="round"/>
   <path d="M18 84h60" stroke="#22d3ee" stroke-width="2.6" stroke-linecap="round" opacity=".85"/>
   <circle cx="30" cy="27" r="2" fill="#bae6fd"/><circle cx="78" cy="52" r="1.7" fill="#7dd3fc"/>
-</svg></button></span><input id="chatInput" placeholder="Mensagem para a AURA..."><button onclick="chatAudio(this)" title="Áudio"><svg class="x1svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg></button><button onclick="sendFrom('chatInput')"><svg class="x1svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4 20-7z"/><path d="M22 2 11 13"/></svg></button></div></section>
+</svg></button></span><textarea id="chatInput" rows="1" placeholder="Mensagem para a AURA..." enterkeyhint="send" autocomplete="off"></textarea><button onclick="chatAudio(this)" title="Áudio"><svg class="x1svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/></svg></button><button onclick="sendFrom('chatInput')"><svg class="x1svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4 20-7z"/><path d="M22 2 11 13"/></svg></button></div></section>
 
 <!-- TELA DE INÍCIO -->
 <section id="splash" class="screen">
@@ -704,7 +704,7 @@ body.panel-on #addShortcutBtn{display:none!important}
 <button class="miniBtn" onclick="testNotif()">Testar</button></div></div>
 
 <div class="sec">Agente e versão</div>
-<div class="card"><div class="cardRow"><div><h3>AURA · Versão 26</h3><p>Agente nova e própria do AETHER X1, com voz única dela. Kivryn fora do produto; ponte opcional só por login/conexões. Evolui nas próximas versões dentro do mesmo aparelho.</p></div>
+<div class="card"><div class="cardRow"><div><h3>AURA · Versão 27</h3><p>Agente nova e própria do AETHER X1, com voz única dela. Kivryn fora do produto; ponte opcional só por login/conexões. Evolui nas próximas versões dentro do mesmo aparelho.</p></div>
 <button class="miniBtn" onclick="closePanels();startLive()">Abrir</button><button class="miniBtn" onclick="speakAura('Oi... eu sou a AURA. Estou aqui, viva dentro do seu aparelho, pra criar, organizar e trabalhar por você.',true)">Ouvir a AURA</button></div></div>
 <div class="card"><div class="cardRow"><div><h3>Voz da AURA</h3><p>Duas vozes super fortes para chamar atenção pela voz. Troca imediata; com backend ligado fala premium, sem ele usa voz local deste aparelho.</p></div><button class="switch on" id="swVoice" onclick="toggleSetting('voice')"></button></div>
 <div class="voiceRow"><button class="voiceBtn" id="setVoiceFem" onclick="setVoiceChoice('fem')"><b>♀ AURA</b><small>Feminina · elegante, calorosa e viva</small></button><button class="voiceBtn" id="setVoiceMasc" onclick="setVoiceChoice('masc')"><b>♂ AURA Voz Masculina</b><small>Masculina · grave, firme e humana</small></button></div>
@@ -735,7 +735,7 @@ body.panel-on #addShortcutBtn{display:none!important}
 <button class="miniBtn" onclick="exportData()">Exportar meus dados</button></div></div>
 
 <div class="sec">Sobre</div>
-<div class="card"><h3>AETHER X1</h3><p>Your personal AI operating system.<br><b style="color:#fff">AETHER Systems</b> · Edição virtual v26 · AURA</p></div>
+<div class="card"><h3>AETHER X1</h3><p>Your personal AI operating system.<br><b style="color:#fff">AETHER Systems</b> · Edição virtual v27 · AURA</p></div>
 </div>
 </section>
 
@@ -1050,11 +1050,11 @@ function mascotSVG(){const id='mg'+(++_mid);return `<span class="mascot" role="i
 <linearGradient id="${id}g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(190,240,255,.34)"/><stop offset=".5" stop-color="rgba(80,180,255,.10)"/><stop offset="1" stop-color="rgba(0,90,200,.20)"/></linearGradient>
 <filter id="${id}g" x="-70%" y="-70%" width="240%" height="240%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
 <ellipse class="m-ring" cx="100" cy="104" rx="82" ry="88" fill="none" stroke="#22c8ff" stroke-width="2.6" filter="url(#${id}g)"/>
-<ellipse class="m-shine" cx="104" cy="34" rx="34" ry="18" fill="#dff4ff"/>
+<ellipse class="m-shine" cx="100" cy="22" rx="20" ry="9" fill="#dff4ff"/>
 <g class="m-gaze"><g class="m-eyes" filter="url(#${id}g)">
-<path d="M76 57 Q88 52 96 58 Q88 63 79 61 Q76 60 76 57Z" fill="url(#${id}e)"/>
-<path d="M132 57 Q120 52 112 58 Q120 63 129 61 Q132 60 132 57Z" fill="url(#${id}e)"/></g>
-<path class="m-mouth" d="M94 72 Q104 78 114 72 Q104 76 94 72Z" fill="#8fe9ff" filter="url(#${id}g)"/></g>
+<path d="M80 40 Q88 34.8 96 40 Q88 45.2 80 40Z" fill="url(#${id}e)"/>
+<path d="M104 40 Q112 34.8 120 40 Q112 45.2 104 40Z" fill="url(#${id}e)"/></g>
+<path class="m-mouth" d="M92 52 Q100 58 108 52 Q100 55.4 92 52Z" fill="#8fe9ff" filter="url(#${id}g)"/></g>
 <text class="m-zzz" x="146" y="34">z z</text>
 <g class="m-laptop" transform="translate(18 34) scale(.82)">
 <ellipse cx="100" cy="150" rx="58" ry="34" fill="rgba(70,190,255,.20)"/>
@@ -1076,8 +1076,8 @@ if(ms)mascotTimer=setTimeout(()=>setMascot('calm'),ms)}
 function wake(){if(document.body.dataset.mascot==='sleeping')setMascot('calm');
 clearTimeout(idleTimer);idleTimer=setTimeout(()=>{if(session()&&!$('orbWrap').classList.contains('on'))setMascot('sleeping')},60000)}
 ['pointerdown','keydown'].forEach(ev=>addEventListener(ev,wake,{passive:true}));wake();
-addEventListener('pointermove',e=>{const x=(e.clientX/innerWidth-.5)*7,y=(e.clientY/innerHeight-.5)*5;
-document.querySelectorAll('.m-gaze').forEach(g=>g.style.transform=`translate(${x}px,${y}px)`)},{passive:true});
+addEventListener('pointermove',e=>{const x=(e.clientX/innerWidth-.5)*4.4,y=(e.clientY/innerHeight-.5)*3;
+document.querySelectorAll('.mascot').forEach(m=>{const g=m.querySelector('.m-gaze');if(!g)return;const k=(m.getBoundingClientRect().width||100)/200;g.style.transform=`translate(${x*k}px,${y*k}px)`})},{passive:true});
 document.addEventListener('click',e=>{const m=e.target.closest('.mascot');if(m){m.classList.remove('pop');void m.offsetWidth;m.classList.add('pop');wake()}});
 
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){localStorage.setItem(k,JSON.stringify(v))}};
@@ -1485,7 +1485,7 @@ u.msgs++;store.set('x1_usage',u);const learned=learn(text);
 if(/papel de parede|fundo|wallpaper/i.test(text)){const style=text.replace(/.*(papel de parede|fundo|wallpaper)\s*(de|em|no estilo)?\s*/i,'')||'eclipse azul';
 $('wallStyle').value=style;wallFromStyle();say('Criei o papel de parede no estilo “'+style+'” e já troquei.');return}
 if(learned&&!/cria|criar|tarefa|nota|lista|site|arquivo|e-?mail/i.test(text)){say('Guardei na minha memória local. '+(auraMemory().name?'Prazer, '+auraMemory().name+'.':''));refreshSettings();return}
-if(/cria|criar|faz|fazer|monta|montar|agenda|agendar|anota|anotar|lembra|lembrar|avisa|lista|tarefa|nota|app|site|arquivo|documento|personaliza|e-?mail|escreve/i.test(text)){
+if(/^(por favor\s+)?(cria|crie|criar|faz|faça|fazer|monta|monte|montar|agenda|agende|agendar|anota|anote|anotar|lembra|lembre|avisa|avise|escreve|escreva|personaliza)\b/i.test(text.trim())){
 say('Entendi. Confirma para mim:');setTimeout(()=>askCreate(text),450);return}
 const remote=await auraBackend(text);say(remote||localReply(text))}
 function sendFrom(id){const v=$(id).value;$(id).value='';if(id==='menuInput')startText();handle(v)}
@@ -2560,7 +2560,7 @@ function buildSettingsPages(){
  secs.forEach((sec,i)=>{
   const page=document.createElement('div');page.className='setPage';page.id='setPage'+i;
   let n=sec;const nodes=[];
-  while(n&&!(n!==sec&&n.classList&&n.classList.contains('sec'))){const next=n.nextElementSibling;nodes.push(n);n=next}
+  while(n&&!(n!==sec&&n.classList&&(n.classList.contains('sec')||n.classList.contains('setPage')))){const next=n.nextElementSibling;nodes.push(n);n=next}
   nodes.forEach(x=>page.appendChild(x));body.appendChild(page);
   const title=sec.textContent.trim();const meta=SET_META[title]||['spark',title];
   const tile=document.createElement('button');tile.className='setTile';
@@ -4086,4 +4086,277 @@ window.__x1dual={dualAccounts,accountsOf,accountCount,askAddAccount,removeDualAc
 renderCreated();
 })();
 </script>
-</body></html>
+<script>
+/* ===== v27 chat: preto, bolhas branca/azul, sem voz automatica, teclado ===== */
+(function(){
+const $id=id=>document.getElementById(id);
+const css=document.createElement('style');css.textContent=`
+#chat{background:#000!important;height:100dvh;max-height:100dvh;box-sizing:border-box;padding-bottom:calc(env(safe-area-inset-bottom) + 12px)}
+#msgs{flex:1 1 auto;min-height:0;overscroll-behavior:contain;scrollbar-width:none}
+#msgs::-webkit-scrollbar{display:none}
+.msg{background:linear-gradient(160deg,#1d6fe0,#1249a8)!important;color:#fff!important;border-radius:20px 20px 20px 6px;max-width:82%;box-shadow:0 10px 26px rgba(18,73,168,.35)}
+.msg.me{background:#fff!important;color:#0a0a0c!important;border-radius:20px 20px 6px 20px;margin-left:auto}
+.msg .catTag{color:#bcd8ff}.msg.me .catTag{color:#2563eb}
+#chat .ask{flex:0 0 auto;align-items:center}
+#chatInput{flex:1;min-width:0;height:42px;background:transparent;border:0;outline:0;color:#fff;font:16px/1.4 Inter,system-ui;caret-color:#54d8ff;resize:none;max-height:118px;padding:10px 6px;box-sizing:border-box}
+#chatInput::placeholder{color:#7d8aa0}
+#chatVoiceBtn{flex:0 0 auto;width:42px;height:42px;border-radius:50%;border:1px solid #2b3a55;background:#0a101d;color:#8ea6c8;font-size:17px;cursor:pointer}
+#chatVoiceBtn.on{background:linear-gradient(160deg,#0ea5e9,#1d4ed8);color:#fff;border-color:transparent}
+`;
+document.head.appendChild(css);
+/* teclado nao cobre conversa: chat segue a visualViewport */
+function fitChat(){
+ const chat=$id('chat');if(!chat)return;
+ const vv=window.visualViewport;
+ if(vv){chat.style.height=vv.height+'px';chat.style.transform='translateY('+vv.offsetTop+'px)'}
+ const msgs=$id('msgs');if(msgs)msgs.scrollTop=1e9;
+}
+if(window.visualViewport){visualViewport.addEventListener('resize',fitChat);visualViewport.addEventListener('scroll',fitChat)}
+addEventListener('resize',fitChat);addEventListener('orientationchange',()=>setTimeout(fitChat,250));
+const _openMain=window.openMainChat;
+if(_openMain)window.openMainChat=function(){const r=_openMain.apply(this,arguments);setTimeout(fitChat,60);setTimeout(fitChat,350);return r};
+const inp=$id('chatInput');
+if(inp){
+ const grow=()=>{inp.style.height='auto';inp.style.height=Math.min(inp.scrollHeight,118)+'px';fitChat()};
+ inp.addEventListener('input',grow);inp.addEventListener('focus',()=>setTimeout(fitChat,300));
+ document.addEventListener('keydown',e=>{
+  if(e.target===inp&&e.key==='Enter'&&e.shiftKey){e.stopPropagation();return}
+  if(e.target===inp&&e.key==='Enter'&&!e.shiftKey){e.preventDefault()}
+ },true);
+ const _send=window.sendFrom;
+ window.sendFrom=function(id){const r=_send.apply(this,arguments);if(id==='chatInput'){inp.style.height='auto';setTimeout(fitChat,80)}return r};
+}
+/* voz: so Live, audio enviado ou botao de audio ligado */
+window._chatVoiceOn=store.get('x1_chat_voice',false)===true;
+const head=$id('chat')&&$id('chat').firstElementChild;
+if(head&&!$id('chatVoiceBtn')){
+ const b=document.createElement('button');b.id='chatVoiceBtn';b.type='button';
+ const paint=()=>{b.textContent=window._chatVoiceOn?'🔊':'🔇';b.classList.toggle('on',window._chatVoiceOn);
+  b.title=window._chatVoiceOn?'Áudio ligado: AURA responde falando':'Áudio desligado: AURA responde só em texto'};
+ paint();
+ b.onclick=()=>{window._chatVoiceOn=!window._chatVoiceOn;store.set('x1_chat_voice',window._chatVoiceOn);paint();
+  toast(window._chatVoiceOn?'Áudio ligado. Respondo falando.':'Áudio desligado. Respondo só em texto.')};
+ head.insertBefore(b,head.querySelector('.navBack'));
+}
+const _speak=window.speakAura;
+if(_speak)window.speakAura=function(text,force,choice){
+ if(!force&&!window._liveOn&&!window._chatVoiceOn&&!(window._audioReplyUntil&&Date.now()<window._audioReplyUntil))return;
+ return _speak.apply(this,arguments)};
+const _chatAudio=window.chatAudio;
+if(_chatAudio)window.chatAudio=function(btn){window._audioReplyUntil=Date.now()+45000;return _chatAudio.apply(this,arguments)};
+/* conversa natural: mensagem pequena nao vira tarefa */
+const SMALL=[
+ [/^(oi|olá|ola|eae|e aí|e ai|fala|hey|opa)[!. ]*$/i,'Oi. Tô aqui contigo.'],
+ [/^(tudo bem|como você está|como vc está|como tá|como ta|beleza)[?!. ]*$/i,'Tudo bem por aqui, viva e pronta. E contigo, como tá o dia?'],
+ [/^(bom dia|boa tarde|boa noite)[!. ]*$/i,'Pra ti também. Que a gente faça esse dia render.'],
+ [/^(obrigado|obrigada|valeu|brigado|brigada|tmj)[!. ]*$/i,'Tamo junto. Sempre.'],
+ [/^(kk+|haha+|rsrs+|😂+)[!. ]*$/i,'Kkkk. Gostei dessa energia.'],
+ [/^(sim|pode|beleza|fechado|perfeito|isso|exato)[!. ]*$/i,'Fechado.'],
+ [/^(não|nao|nada|deixa pra lá|deixa pra la)[!. ]*$/i,'Beleza, deixo pra lá.'],
+ [/^(tchau|fui|até mais|ate mais|vou dormir|boa noite,? vou dormir)[!. ]*$/i,'Vai lá, descansa. Eu fico aqui cuidando de tudo.'],
+ [/^(tô cansado|to cansado|estou cansado|cansado|cansada)[!. ]*$/i,'Então respira um pouco. Eu seguro as pontas aqui pra ti.'],
+ [/^(que legal|muito bom|top|massa|show|gostei)[!. ]*$/i,'Que bom que gostou. A gente tá só começando.']
+];
+const _handle=window.handle;
+if(_handle)window.handle=async function(text){
+ const t=String(text||'').trim();
+ for(const [re,reply] of SMALL){
+  if(re.test(t)){userBubble(t);say(reply);return}
+ }
+ return _handle.apply(this,arguments);
+};
+window.__x1chat27={fitChat,voiceOn:()=>window._chatVoiceOn};
+fitChat();
+})();
+</script>
+<script>
+/* ===== v27 Evolucao/Growth invisivel: sem tela principal, trabalha sozinha =====
+   Passos por movimento do aparelho com o app aberto (web) e com o servico
+   da APK segurando o processo minimizado. App morto pelo sistema nao conta:
+   honesto, sem fingir sensor que a web nao tem. */
+(function(){
+const $id=id=>document.getElementById(id);
+const today=()=>new Date().toISOString().slice(0,10);
+function growth(){return Object.assign({enabled:false,asked:false,steps:{},record:0,goal:8000,water:{},gym:null,alarms:[],notified:{},walk:null},
+ store.get('x1_growth',{}))}
+function saveGrowth(g){store.set('x1_growth',g)}
+function stepsToday(g){g=g||growth();return g.steps[today()]||0}
+function growthNotify(key,title,body){
+ const g=growth();if(g.notified[key])return;g.notified[key]=Date.now();
+ Object.keys(g.notified).forEach(k=>{if(Date.now()-g.notified[k]>8*864e5)delete g.notified[k]});
+ saveGrowth(g);notify(title,body,null);
+}
+function addSteps(n){
+ const g=growth();if(!g.enabled)return stepsToday(g);
+ const d=today();g.steps[d]=(g.steps[d]||0)+n;
+ const total=g.steps[d];
+ if(total>g.record){const old=g.record;g.record=total;
+  if(old>=1000)growthNotify('record-'+d,'Novo recorde de passos','Você bateu '+total.toLocaleString('pt-BR')+' passos hoje. Evolução de verdade.');}
+ saveGrowth(g);
+ [1000,3000,5000,8000,10000,15000].forEach(m=>{
+  if(total>=m)growthNotify('steps-'+d+'-'+m,m.toLocaleString('pt-BR')+' passos hoje',
+   m>=g.goal?'Meta batida. Seu corpo agradece, eu registro aqui.':'Segue firme, faltam '+(g.goal-total).toLocaleString('pt-BR')+' para a meta.');});
+ /* caminhada: rajada de passos vira passeio registrado */
+ const now=Date.now();
+ if(!g.walk)g.walk={start:now,steps:0,last:now,announced:false};
+ g.walk.steps+=n;g.walk.last=now;
+ if(g.walk.steps>=500&&!g.walk.announced){g.walk.announced=true;
+  growthNotify('walk-'+g.walk.start,'Caminhada detectada','Percebi você em movimento. Vou acompanhar e te conto no fim.');}
+ saveGrowth(g);paintGrowthCard();
+ return total;
+}
+/* sensor de movimento: pico de aceleracao = passo */
+let lastPeak=0,lastMag=9.8;
+function onMotion(e){
+ const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;
+ const mag=Math.sqrt(a.x*a.x+a.y*a.y+a.z*a.z);
+ const now=Date.now();
+ if(mag>13.5&&lastMag<=13.5&&now-lastPeak>320){lastPeak=now;addSteps(1)}
+ lastMag=mag;
+}
+async function enableGrowth(fromSheet){
+ const g=growth();g.enabled=true;g.asked=true;saveGrowth(g);
+ try{if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function')
+  await DeviceMotionEvent.requestPermission()}catch(e){}
+ addEventListener('devicemotion',onMotion);
+ if(fromSheet){
+  try{if(typeof askLocation==='function')askLocation()}catch(e){}
+  try{if(typeof askNotifPermission==='function')await askNotifPermission()}catch(e){}
+ }
+ paintGrowthCard();scheduler();
+}
+function disableGrowth(){const g=growth();g.enabled=false;saveGrowth(g);
+ removeEventListener('devicemotion',onMotion);paintGrowthCard()}
+/* permissao no inicio, junto de localizacao/dados/notificacoes */
+function growthSheet(){
+ if(!session()||document.body.classList.contains('gate-on'))return;
+ const g=growth();if(g.asked||$id('growthSheet'))return;
+ const d=document.createElement('div');d.id='growthSheet';
+ d.style.cssText='position:fixed;inset:auto 14px calc(env(safe-area-inset-bottom) + 18px) 14px;z-index:998;background:rgba(4,12,26,.97);border:1px solid rgba(84,216,255,.45);border-radius:26px;padding:20px;box-shadow:0 24px 70px rgba(0,0,0,.65)';
+ d.innerHTML='<b style="font-size:18px">Evolução invisível</b>'+
+  '<p style="margin:6px 0 0;color:#a9bcd6;line-height:1.5">Sem tela nova: eu acompanho passos e movimento, clima da sua cidade, água nos dias quentes, alarmes e seu plano de academia — e te aviso na hora certa. Preciso de movimento, localização e notificações. Tudo fica neste aparelho.</p>'+
+  '<div class="permRow"><button class="permYes" id="growthYes">Permitir tudo</button><button class="permNo" id="growthNo">Agora não</button></div>';
+ document.body.appendChild(d);
+ $id('growthYes').onclick=async()=>{d.remove();await enableGrowth(true);
+  toast('Evolução ligada. Eu cuido em silêncio e te aviso.')};
+ $id('growthNo').onclick=()=>{const g2=growth();g2.asked=true;saveGrowth(g2);d.remove()};
+}
+setTimeout(growthSheet,2200);
+setInterval(growthSheet,30000);
+/* relogio interno: clima, agua, resumo, alarme, fim de caminhada */
+function scheduler(){
+ const g=growth();if(!g.enabled||!session())return;
+ const now=new Date(),h=now.getHours(),d=today();
+ if(window.AetherNative&&AetherNative.keepAlive){try{AetherNative.keepAlive('1')}catch(e){}}
+ const w=store.get('x1_weather',null),loc=store.get('x1_location',null);
+ const city=loc&&loc.place?String(loc.place).split(',')[0]:'sua cidade';
+ if(h>=7&&h<10&&w&&typeof w.temp==='number'){
+  const rain=[51,53,55,56,57,61,63,65,66,67,80,81,82,95,96,99].includes(w.code);
+  if(!rain&&w.temp>=16&&w.temp<=31)
+   growthNotify('walkday-'+d,'Dia bom para passear em '+city,
+    Math.round(w.temp)+'° e tempo firme. Uma caminhada agora cai bem — eu conto os passos.');
+  else if(rain)growthNotify('rainday-'+d,'Chuva em '+city,'Hoje o passeio pode esperar. Treino leve em casa também conta.');
+ }
+ if(w&&w.temp>=30&&h>=9&&h<19){
+  const slot=Math.floor(h/2);
+  growthNotify('water-'+d+'-'+slot,'Bebe água','Tá '+Math.round(w.temp)+'° em '+city+'. Um copo agora, por mim.');
+ }
+ if(h>=20&&h<22){
+  const total=stepsToday(g),water=g.water[d]||0;
+  growthNotify('summary-'+d,'Sua evolução hoje',
+   total.toLocaleString('pt-BR')+' passos de '+g.goal.toLocaleString('pt-BR')+' da meta'+(water?', '+water+' copo(s) de água registrados':'')+'. Amanhã a gente sobe mais um pouco.');
+ }
+ if(g.walk&&Date.now()-g.walk.last>10*60*1000){
+  if(g.walk.announced)growthNotify('walkend-'+g.walk.start,'Caminhada registrada',
+   g.walk.steps.toLocaleString('pt-BR')+' passos nesse passeio. Guardado na sua evolução.');
+  g.walk=null;saveGrowth(g);
+ }
+ (g.alarms||[]).forEach(a=>{
+  if(!a.fired&&Date.now()>=a.at){a.fired=true;saveGrowth(g);
+   notify('Alarme da AURA',a.label||'Hora de acordar.',null);
+   if(typeof speakAura==='function')speakAura('Alarme. '+(a.label||'Hora de acordar.'),true);}
+ });
+}
+setInterval(scheduler,60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduler()});
+/* controle discreto nas Configuracoes > Localizacao, sem area principal */
+function paintGrowthCard(){
+ const card=$id('growthCard');if(!card)return;
+ const g=growth();
+ card.querySelector('p').textContent=g.enabled?
+  'Ligada em silêncio · '+stepsToday(g).toLocaleString('pt-BR')+' passos hoje · recorde '+g.record.toLocaleString('pt-BR')+' · meta '+g.goal.toLocaleString('pt-BR'):
+  'Desligada. Passos, clima, água, alarmes e academia em segundo plano, sem tela principal.';
+ const b=card.querySelector('button');b.textContent=g.enabled?'Desligar':'Ligar Evolução';
+}
+(function injectCard(){
+ const page=$id('setPage8');if(!page||$id('growthCard'))return;
+ const card=document.createElement('div');card.className='card';card.id='growthCard';
+ card.innerHTML='<h3>Evolução invisível</h3><p></p><div class="row" style="justify-content:flex-start;padding:0;margin-top:12px"><button class="miniBtn"></button></div>';
+ card.querySelector('button').onclick=async()=>{
+  if(growth().enabled){disableGrowth();toast('Evolução desligada.')}
+  else{await enableGrowth(true);toast('Evolução ligada. Eu cuido em silêncio.')}};
+ page.appendChild(card);paintGrowthCard();
+})();
+/* plano de academia organizado pela AURA */
+function gymPlan(days){
+ const splits={
+  2:['Full body A — agachamento, supino, remada, desenvolvimento, prancha','Full body B — levantamento terra, barra fixa ou puxada, leg press, rosca, abdominal'],
+  3:['Peito e tríceps — supino, inclinado, crucifixo, tríceps corda','Costas e bíceps — puxada, remada, serrote, rosca direta','Pernas e ombro — agachamento, leg press, panturrilha, desenvolvimento'],
+  4:['Peito e tríceps','Costas e bíceps','Pernas completo','Ombro, trapézio e abdômen'],
+  5:['Peito','Costas','Pernas','Ombro e tríceps','Bíceps, posterior e abdômen'],
+  6:['Push — peito, ombro, tríceps','Pull — costas, bíceps','Pernas','Push leve','Pull leve','Pernas e panturrilha']};
+ const n=Math.min(6,Math.max(2,days||3));
+ const names=['segunda','terça','quarta','quinta','sexta','sábado'];
+ const chosen=n===3?[0,2,4]:n===2?[0,3]:Array.from({length:n},(_,i)=>i);
+ return chosen.map((d,i)=>({day:names[d],dayIndex:d+1,focus:splits[n][i]}));
+}
+/* comandos de voz/texto */
+const _handle=window.handle;
+if(_handle)window.handle=async function(text){
+ const t=String(text||'').trim(),tl=t.toLowerCase();
+ const g=growth();
+ if(/^(liga|ativar|ativa) (a )?evolu/.test(tl)){userBubble(t);await enableGrowth(true);
+  say('Evolução ligada. Passos, clima, água, alarmes e academia comigo, em silêncio.');return}
+ if(/^(desliga|desativar|desativa) (a )?evolu/.test(tl)){userBubble(t);disableGrowth();
+  say('Evolução desligada. Quando quiser, é só ligar de novo.');return}
+ if(/quantos passos|meus passos|evolu[çc][ãa]o (de )?hoje|minha evolu/.test(tl)){
+  userBubble(t);
+  say(g.enabled?'Hoje você fez '+stepsToday(g).toLocaleString('pt-BR')+' passos. Meta '+g.goal.toLocaleString('pt-BR')+', recorde '+g.record.toLocaleString('pt-BR')+'.'
+   :'A Evolução está desligada. Fala “liga a evolução” que eu começo a contar seus passos.');
+  return}
+ if(/bebi [áa]gua|tomei [áa]gua|bebendo [áa]gua/.test(tl)){
+  userBubble(t);const d=today();g.water[d]=(g.water[d]||0)+1;saveGrowth(g);
+  say('Registrado: '+g.water[d]+' copo(s) hoje. Corpo hidratado, mente afiada.');return}
+ const goalM=tl.match(/meta (de )?(\d[\d.]*)\s*passos/);
+ if(goalM){userBubble(t);g.goal=parseInt(goalM[2].replace(/\./g,''),10)||g.goal;saveGrowth(g);paintGrowthCard();
+  say('Meta nova: '+g.goal.toLocaleString('pt-BR')+' passos por dia. Eu te cobro com carinho.');return}
+ const alarmM=tl.match(/(alarme|acorda|despertador)[^0-9]*(\d{1,2})(?::|h)(\d{2})?/);
+ if(alarmM){userBubble(t);
+  const at=new Date();at.setHours(parseInt(alarmM[2],10),parseInt(alarmM[3]||'0',10),0,0);
+  if(at.getTime()<=Date.now())at.setDate(at.getDate()+1);
+  g.alarms.push({at:at.getTime(),label:'Hora de acordar',fired:false});saveGrowth(g);
+  say('Alarme posto para '+at.toLocaleString('pt-BR',{weekday:'short',hour:'2-digit',minute:'2-digit'})+'. Eu te chamo.');return}
+ if(/plano (de )?academia|treino (de )?academia|monta (meu )?treino|organiza (meu )?treino/.test(tl)){
+  userBubble(t);
+  const daysM=tl.match(/(\d)\s*(x|vezes|dias)/);
+  const plan=gymPlan(daysM?parseInt(daysM[1],10):3);
+  g.gym={plan,at:Date.now()};if(!g.enabled)g.enabled=true;saveGrowth(g);
+  say('Plano organizado, '+plan.length+'x por semana:\n'+plan.map(p=>'• '+p.day+': '+p.focus).join('\n')+
+   '\nEu te lembro nos dias de treino. Fala “treino de hoje” quando quiser ver.');
+  return}
+ if(/treino de hoje|hoje (é|eh) treino|treino hoje/.test(tl)){
+  userBubble(t);
+  if(!g.gym){say('Ainda não tem plano. Fala “monta meu plano de academia 3x” que eu organizo.');return}
+  const dow=new Date().getDay(); /* 0 dom .. 6 sab; dayIndex 1=seg */
+  const p=g.gym.plan.find(x=>x.dayIndex===dow);
+  say(p?'Hoje é '+p.day+': '+p.focus+'. Bora, eu registro sua evolução.'
+       :'Hoje é descanso no seu plano. Recuperação também é treino.');
+  return}
+ return _handle.apply(this,arguments);
+};
+if(growth().enabled)addEventListener('devicemotion',onMotion);
+setTimeout(scheduler,4000);
+window.__x1growth={sheet:growthSheet,state:growth,addSteps,enable:()=>enableGrowth(false),disable:disableGrowth,scheduler,gymPlan,stepsToday:()=>stepsToday()};
+})();
+</script>
+</body></body></html>

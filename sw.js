@@ -1,10 +1,10 @@
-const CACHE='aether-x1-v26';
+const CACHE='aether-x1-v27';
 const ASSETS=['./','./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/icon-maskable-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;
  const url=new URL(e.request.url);
- /* v26: /api/ nunca entra no cache (resposta viva, sem dado velho) e
+ /* v27: /api/ nunca entra no cache (resposta viva, sem dado velho) e
     cross-origin tambem nao; so o proprio app, so resposta ok. */
  if(url.origin!==self.location.origin||url.pathname.startsWith('/api/'))return;
  e.respondWith(fetch(e.request).then(r=>{
