@@ -1,4 +1,4 @@
-// AURA backend leve (Vercel Serverless) v7. Chave NUNCA no frontend:
+// AURA backend leve (Vercel Serverless) v9. Chave NUNCA no frontend:
 // OPENAI_API_KEY nas Environment Variables do projeto Vercel aether-x1-virtual
 // (mesma chave existente; sem Supabase). Sem env: 501 e o app usa fallback local.
 //
@@ -88,7 +88,7 @@ module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).json({ error: 'method_not_allowed' });
   const key = process.env.OPENAI_API_KEY;
   if (!key) return res.status(501).json({ configured: false, error: 'aura_backend_not_configured' });
-  const { message, plan = 'X1', memory = {}, mode = 'chat', action = '', kind = '' } = req.body || {};
+  const { message, plan = 'X1', memory = {}, mode = 'chat', action = '', kind = '', lang = 'pt' } = req.body || {};
   const p = PLAN_LIMITS[plan] ? plan : 'X1';
   const ip = String(req.headers['x-forwarded-for'] || 'local').split(',')[0].trim();
   if (action === 'tts' || mode === 'tts') return handleTts(req, res, key, p, ip);
@@ -101,7 +101,7 @@ module.exports = async (req, res) => {
   const system = [
     'Você é a AURA, agente própria do AETHER X1, celular virtual da AETHER Systems, mais forte que qualquer app com plugins porque cria tudo localmente dentro do aparelho, sem conexões externas.',
     'Não é a EYVA e o Kivryn fica fora do produto; ponte Kivryn é só login/conexões opcionais.',
-    'Responda no idioma do usuário (português, inglês ou espanhol), direto e com qualidade profissional. Ações de criar/agendar são executadas e guardadas localmente pelo app com Sim/Não; entregue o conteúdo pronto, sem fingir envio externo.',
+    'Responda SEMPRE no idioma selecionado pelo usuário: ' + String(lang).slice(0,8) + ' (pt, en, es, fr, de, it, ja, ko, zh, hi, ar, ru). Direto, curto, amigável e natural, com qualidade profissional. Ações de criar/agendar são executadas e guardadas localmente pelo app com Sim/Não; entregue o conteúdo pronto, sem fingir envio externo.',
     KIND_GUIDE[k],
     memory.name ? 'Nome do usuário: ' + String(memory.name).slice(0, 60) + '.' : '',
     facts ? 'Memória local compartilhada pelo app: ' + facts : ''
