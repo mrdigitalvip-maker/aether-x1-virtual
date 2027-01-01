@@ -224,3 +224,11 @@ Corpo simétrico novo sem orelha/rosto embutido, olhos/boca azuis centrados, mot
 - Folhas de estados 2048px geradas a partir das referências oficiais (AURA capuz azul/gema vermelha; EYVA lilás felpuda/headset prateado sem bolha): idle acenando, trabalho com notebook de vidro e mãos/pata visíveis, comemoração braços/pata levantados, descanso olhos fechados.
 - Recorte transparente alinhado 1024px, WebP 768px embutido; mesma base de código/motor vivo para as duas (respiração, olhar, estados, crossfade de pose), seletor AURA/EYVA mantido.
 - Área pública Google conferida: robots.txt, sitemap.xml, canonical/OpenGraph/Twitter/JSON-LD e og-image 1200x630 no projeto; Search Console já tinha sitemap enviado e indexação pedida na v31 (indexação depende do Google).
+
+## v38 — correção Home/Gcam/voltar (vídeo do Bruno)
+- Causa raiz: `store` usado pela mascote antes da declaração (TDZ) matava o script principal: relógio `--:--`, bateria `--%`, mascote vazia, navegação morta. Store movido para o topo.
+- Bateria real via ponte nativa `AetherNative.batteryLevel()` (WebView não tem `navigator.getBattery`).
+- Relógio analógico mais visível, digital sem corte, mascote acima do dock, toast sem cobrir a mascote, folhas de permissão escondidas na Gcam.
+- Gcam: sem play gigante do WebView, `play()` explícito, fallback de constraints, erro fica na tela com dica.
+- Voltar determinístico: botão/gesto pela pilha interna (`__x1Back`), APK chama a pilha em vez do histórico do WebView.
+- Cache `aether-x1-v38`. Comparativo: `v38-web-vs-apk.png`.
