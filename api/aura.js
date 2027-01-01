@@ -38,10 +38,10 @@ const VOICES = {
       'Frases assentadas, respiro entre elas, final firme e tranquilo. ' + HUMAN_BASE
   }
 };
-const PLAN_LIMITS = { X1: 60, X2: 1200, X3: 4000, X4: 20000 };
-const PLAN_TOKENS = { X1: 700, X2: 1400, X3: 2200, X4: 3500 };
-const VOICE_LIMITS = { X1: 120, X2: 1600, X3: 6000, X4: 30000 };
-const VOICE_CHARS = { X1: 600, X2: 1200, X3: 2000, X4: 3000 };
+const PLAN_LIMITS = { X1: 60, X2: 1200, X3: 4000, X4: 20000, CUSTOM: 60000 };
+const PLAN_TOKENS = { X1: 700, X2: 1400, X3: 2200, X4: 3500, CUSTOM: 5000 };
+const VOICE_LIMITS = { X1: 120, X2: 1600, X3: 6000, X4: 30000, CUSTOM: 100000 };
+const VOICE_CHARS = { X1: 600, X2: 1200, X3: 2000, X4: 3000, CUSTOM: 4000 };
 const hits = new Map();
 function limited(bucket, ip, plan, limits) {
   const day = new Date().toISOString().slice(0, 10);
