@@ -10,7 +10,16 @@ const HOSTS = new Set([
   'www.itau.com.br','itau.com.br','banco.bradesco','www.banco.bradesco',
   'github.com','www.notion.so','notion.so','todoist.com','www.todoist.com',
   'pt.wikipedia.org','en.wikipedia.org','open.spotify.com','web.telegram.org',
-  'maps.google.com'
+  'maps.google.com',
+  'www.mercadolivre.com.br','mercadolivre.com.br','shopee.com.br','www.shopee.com.br',
+  'www.amazon.com.br','amazon.com.br','www.magazineluiza.com.br','magazineluiza.com.br',
+  'www.ifood.com.br','ifood.com.br','www.olx.com.br','olx.com.br','www.waze.com','waze.com',
+  'www.clickbus.com.br','clickbus.com.br','www.doctoralia.com.br','doctoralia.com.br',
+  'www.drogasil.com.br','drogasil.com.br','www.duolingo.com','duolingo.com',
+  'www.coursera.org','coursera.org','www.udemy.com','udemy.com','www.deepl.com','deepl.com',
+  'smallpdf.com','www.smallpdf.com','wetransfer.com','www.wetransfer.com',
+  'www.correios.com.br','correios.com.br','trello.com','www.trello.com',
+  'moovitapp.com','www.moovitapp.com','www.khanacademy.org','khanacademy.org',
 ]);
 function clean(html, base) {
   let out = String(html || '');
