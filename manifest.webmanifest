@@ -1,7 +1,7 @@
 {
   "name": "AETHER X1",
   "short_name": "AETHER X1",
-  "description": "Your personal AI operating system. Celular virtual com a AURA viva dentro.",
+  "description": "AETHER X1 — celular virtual com a agente AURA viva, apps dentro do sistema e Espaço Dual.",
   "lang": "pt-BR",
   "start_url": "./",
   "scope": "./",
@@ -28,5 +28,6 @@
       "type": "image/png",
       "purpose": "maskable"
     }
-  ]
+  ],
+  "id": "https://x1.kivryn.co/"
 }

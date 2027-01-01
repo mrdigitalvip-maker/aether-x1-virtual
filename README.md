@@ -173,3 +173,17 @@ Corpo simétrico novo sem orelha/rosto embutido, olhos/boca azuis centrados, mot
 
 - Mascote oficial v30: personagem branco de capuz azul e gema vermelha acenando, recortado com transparência, rosto/movimento/estados recalibrados em todos os lugares, notebook no modo trabalho.
 - Navegador interno: página viva na janela interna/nativa do X1 (“abre o navegador”, “abre o site …”), voltar devolve à máquina. Steel/Obscura não ligados: exigiriam chave/custo/configuração própria; preparado honesto sem travar o resto.
+
+## v31 — Navegador X1 (50 apps) + SEO + mascote limpa
+- **Apps enxuto:** grade com os 50 apps úteis do dia a dia (9 categorias, busca, chips de categoria), tocar instala com Sim na Home e abre **dentro do sistema**; instalado pode **clonar no Dual** e ir para a tela do celular. Voltar sempre devolve à tela anterior.
+- **Verificado nos cabeçalhos reais (2027-01-01):** 7 abrem em janela incorporada (Trello, Banco Central, Amazon Brasil, Maps, Moovit, Khan Academy, Wikipédia). Os outros 43 bloqueiam incorporação (X-Frame-Options/frame-ancestors) e abrem na **janela nativa da APK** com login normal lá dentro; na web, tela interna honesta com Abrir aqui dentro, **Leitura aqui dentro** (página pública via `api/reader.js`, allowlist ampliada só para páginas públicas — banco/Gov.br/saúde/login fora do proxy), Clonar Dual e atalho. Nada joga para o app original fora.
+- **AURA abre pelo nome:** "abre o iFood", "abre os apps" — instalado abre, não instalado pede Sim e já abre.
+- **Plugins limpos:** ícones reais em tile, texto curto, sem citações de fonte nas respostas; pedir e ela faz (clima, mapa, Wikipedia, câmbio, tradução, notícias + conectar GitHub/Notion/Todoist com login dentro).
+- **Home cru Android:** tocar abre direto, segurar move/personaliza arrastando, sem seleção/copiar-colar nos ícones.
+- **Sim/Não exato:** aprovação mostra nome exato da criação e horário do pedido; notificação "Preciso do seu Sim — <nome>" com Sim/Não na fila, no chat, no banner e na notificação do aparelho (APK).
+- **Mascote oficial:** imagem do Bruno (branco, capuz azul, gema vermelha, acenando) recortada limpa, sem retângulo branco; boca alinhada ao rosto inclinado, viva em todos os lugares.
+- **SEO/público:** `x1.kivryn.co` responde 200 público. Título/descrição/canonical/OpenGraph/Twitter/JSON-LD no HTML, linha visível na tela inicial, `robots.txt` (Allow /, Disallow /api/) e `sitemap.xml` na raiz, manifest atualizado. Cache `aether-x1-v31`.
+- **APK v31:** versionCode 31, abre direto em `https://x1.kivryn.co/`, mesmo certificado (atualiza por cima).
+- Publicação (pai): `index.html`, `sw.js`, `README.md`, `manifest.webmanifest`, `robots.txt`, `sitemap.xml` na raiz + `api/reader.js` em `api/`. Depois: Search Console (propriedade kivryn.co já verificada) enviar sitemap `https://x1.kivryn.co/sitemap.xml` e pedir indexação da URL.
+- E-mail grátis no domínio real: `nome@x1.kivryn.co`, acesso único, caixa com boas-vindas da AURA, compor/enviar preparado com Sim; receber/enviar externos ligam com Cloudflare Email Routing + Resend no domínio (pai, no navegador logado) — sem fingir antes.
+- Compartilhar: `og-image.png` 1200×630 azul vivo com a AURA (não fica preto), OpenGraph/Twitter apontando para ela.
