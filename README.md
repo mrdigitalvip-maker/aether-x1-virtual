@@ -112,3 +112,7 @@ Chat preto sólido bolha branca usuário / escura AURA, ícones reais via favico
 ## v22 — ponte nativa Android
 - `window.AetherNative.notify/keepAlive` quando rodando na APK: notificações nativas com Sim/Não e serviço em segundo plano; no navegador/PWA o comportamento anterior é mantido.
 - Cache `aether-x1-v22`.
+
+
+## v23 — nova mascote oficial AURA
+Ser luminoso sentado da referência de Bruno, adaptado preto/azul/ciano eclipse em alta resolução, vivo com olhos/boca/piscar/respiração/olhar/estados e notebook transparente no colo no modo trabalho. Cache `aether-x1-v23`.
