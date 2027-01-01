@@ -468,6 +468,7 @@ body.panel-on #addShortcutBtn{display:none!important}
 <button class="opt" onclick="menuQuick('tarefas','criar uma tarefa para hoje: ')">▦ Executar tarefa<small>Crie, organize, acompanhe</small></button>
 <button class="opt" onclick="openAgenda()">▣ Agendar<small>Reuniões, lembretes, rotinas</small></button>
 <button class="opt" id="menuAppsBtn" onclick="openStore()">▦ Apps<small>WhatsApp, Instagram e mais, instalados na Home</small></button>
+<button class="opt" id="menuDualBtn" onclick="openDual()">⧉ Espaço Dual<small>Cópias com outra conta: pessoal e trabalho separados</small></button>
 <button class="opt" id="menuMailBtn" onclick="openMail()">✉ E-mail<small>Seu e-mail nativo grátis, caixa aqui dentro</small></button>
 <button class="opt" onclick="openNotifs()">🔔 Notificações<small id="notifSub">Agenda, lembretes e aprovações</small></button>
 <button class="opt" onclick="menuFocus()">⚡ Foco<small>Ativar modo de execução</small></button>
@@ -776,11 +777,15 @@ body.panel-on #addShortcutBtn{display:none!important}
 <section id="store" class="panel">
 <div class="panelHead"><h2>Apps</h2><button class="navBack" onclick="navBack()">‹ Voltar</button></div>
 <div class="panelBody">
-<p style="color:#aeb8c9;line-height:1.55;margin:4px 2px">Toca num app: a AURA instala o atalho na sua Home com Sim. Abre dentro do X1 em janela própria; quem bloqueia janela interna abre no app/navegador real, com aviso. Login é sempre seu.</p>
+<p style="color:#aeb8c9;line-height:1.55;margin:4px 2px">Toca num app: a AURA instala o atalho na sua Home com Sim. Já instalado? Toca em <b>＋ Outra conta</b> para clonar no <b>Espaço Dual</b> (pessoal/trabalho, selo Dual na Home). Janela interna da cópia roda isolada por perfil; quem bloqueia janela interna abre fora, e aí a sessão é a do navegador/app real, podendo ser a mesma da outra conta. Login é sempre seu.</p>
 <div class="appGrid" id="storeGrid"></div>
 <div class="sec">Instalados na sua Home</div>
 <div id="installedList"></div>
 </div></section>
+
+<section id="dualPanel" class="panel">
+<div class="panelHead"><h2>⧉ Espaço Dual</h2><button class="navBack" onclick="navBack()">‹ Voltar</button></div>
+<div class="panelBody"><div id="dualBody"></div></div></section>
 
 <!-- JANELA DO APP -->
 <div id="appWin">
@@ -1683,17 +1688,42 @@ function appIconHTML(a){let d=APP_DOMAINS[a.id];if(!d&&a.url){try{d=new URL(a.ur
  return `<img alt="${a.name}" loading="lazy" src="https://www.google.com/s2/favicons?domain=${d}&sz=128" onerror="this.outerHTML='${String(a.icon).replace(/'/g,'')}">`}
 function installedApps(){return store.get('x1_installed_apps',[])}
 function appById(id){return APPS.find(a=>a.id===id)}
+/* v24 Espaço Dual: cópias com perfil próprio (x1_dual_accounts) */
+function dualAccounts(){return store.get('x1_dual_accounts',[])}
+function dualByKey(key){return dualAccounts().find(d=>d.key===key)}
+function accountsOf(appId){return dualAccounts().filter(d=>d.appId===appId)}
+function accountCount(appId){return (installedApps().includes(appId)?1:0)+accountsOf(appId).length}
+function dualLabel(d){const a=appById(d.appId);return d.name||((a?a.name:d.appId)+' '+d.profile)}
+function removeDualAccount(key){const d=dualByKey(key);if(!d)return;
+ store.set('x1_dual_accounts',dualAccounts().filter(x=>x.key!==key));
+ renderStore();if(window.renderDual)renderDual();renderCreated();
+ toast(dualLabel(d)+' removido. A outra conta ficou intacta.')}
 function openStore(){closeMenu();closePanels();renderStore();$('store').classList.add('on')}
 function renderStore(){const g=$('storeGrid');if(!g)return;g.innerHTML='';const inst=installedApps();
- APPS.forEach(a=>{const b=document.createElement('button');b.className='appCell';
-  b.innerHTML=`<span class="ic" style="background:${a.bg}">${appIconHTML(a)}${inst.includes(a.id)?'<span class="inst">✓</span>':''}</span><b>${a.name}</b><small>${inst.includes(a.id)?'instalado':(a.frame?'janela interna':'abre fora')}</small>`;
+ APPS.forEach(a=>{const b=document.createElement('button');b.className='appCell';const n=accountCount(a.id);
+  b.innerHTML=`<span class="ic" style="background:${a.bg}">${appIconHTML(a)}${n?'<span class="inst">✓</span>':''}${n>1?'<span class="dualBadge">'+n+'</span>':''}</span><b>${a.name}</b><small>${n>1?n+' contas · Dual':(n?'instalado':(a.frame?'janela interna':'abre fora'))}</small>`;
   b.onclick=()=>inst.includes(a.id)?openApp(a.id):askInstall(a.id);g.appendChild(b)});
- const list=$('installedList');list.innerHTML=inst.length?'':'<div class="empty">Nenhum app instalado ainda. Toca num app acima e confirma com Sim.</div>';
- inst.forEach(id=>{const a=appById(id);if(!a)return;const d=document.createElement('div');d.className='card';
-  d.innerHTML=`<div class="cardRow"><div><h3>${a.icon} ${a.name}</h3><p>Atalho vivo na sua Home, hospedado aqui dentro.</p></div><span style="display:flex;gap:8px"><button class="miniBtn">Abrir</button><button class="miniBtn danger">Remover</button></span></div>`;
-  d.querySelectorAll('button')[0].onclick=()=>openApp(id);
-  d.querySelectorAll('button')[1].onclick=()=>{store.set('x1_installed_apps',installedApps().filter(x=>x!==id));renderStore();renderCreated();toast(a.name+' removido da Home.')};
-  list.appendChild(d)})}
+ const list=$('installedList');
+ const appIds=[...new Set([...inst,...dualAccounts().map(d=>d.appId)])];
+ list.innerHTML=appIds.length?'':'<div class="empty">Nenhum app instalado ainda. Toca num app acima e confirma com Sim.</div>';
+ appIds.forEach(id=>{const a=appById(id);if(!a)return;const duals=accountsOf(id);
+  if(inst.includes(id)){const d=document.createElement('div');d.className='card';
+   d.innerHTML=`<div class="cardRow"><div><h3>${a.icon} ${a.name}</h3><p>${duals.length?'Conta principal · cópia Dual na Home com selo':'Atalho vivo na sua Home, hospedado aqui dentro.'}</p></div><span style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="miniBtn">Abrir</button><button class="miniBtn dualAddBtn">＋ Outra conta</button><button class="miniBtn danger">Remover</button></span></div>`;
+   const bs=d.querySelectorAll('button');
+   bs[0].onclick=()=>openApp(id);
+   bs[1].onclick=()=>askAddAccount(id);
+   bs[2].onclick=()=>{store.set('x1_installed_apps',installedApps().filter(x=>x!==id));renderStore();if(window.renderDual)renderDual();renderCreated();toast(a.name+' principal removido.'+(duals.length?' A cópia Dual ficou.':''))};
+   list.appendChild(d)}
+  duals.forEach(dl=>{const d=document.createElement('div');d.className='card dualCard';
+   d.innerHTML=`<div class="cardRow"><div><h3>${a.icon} ${escHtml(dualLabel(dl))} <span class="dualTag">DUAL ${dl.badge||2}</span></h3><p>Perfil ${escHtml(dl.profile)} · ${a.frame?'janela interna isolada deste perfil':'abre fora: sessão do navegador pode ser compartilhada'}</p></div><span style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="miniBtn">Abrir</button><button class="miniBtn danger">Remover</button></span></div>`;
+   const bs=d.querySelectorAll('button');
+   bs[0].onclick=()=>openApp(dl.key);
+   bs[1].onclick=()=>removeDualAccount(dl.key);
+   list.appendChild(d)});
+  if(!inst.includes(id)&&duals.length){const d=document.createElement('div');d.className='card';
+   d.innerHTML=`<div class="cardRow"><div><h3>${a.icon} ${a.name}</h3><p>Só a cópia Dual está na Home.</p></div><span style="display:flex;gap:8px"><button class="miniBtn dualAddBtn">＋ Outra conta</button></span></div>`;
+   d.querySelector('button').onclick=()=>askAddAccount(id);list.appendChild(d)}
+ })}
 function askInstall(id){const a=appById(id);if(!a)return;pending={type:'atalho',appId:id,title:a.name};
  $('confirmWhen').style.display='none';$('confirmText').textContent=tr().installQ(a.name)+' '+(a.frame?'Abre em janela própria aqui dentro, sem URL aparente.':tr().openOutside);
  $('confirm').classList.add('on');setMascot('waiting')}
@@ -1758,14 +1788,25 @@ function submitCustomPlan(){
  setMascot('success',1600);toast('Pedido Personalizado guardado neste aparelho.')}
 
 let _openAppId=null;
-function openApp(id){const a=appById(id);if(!a)return;_openAppId=id;closeMenu();closePanels();
- if(!a.frame){notify(a.name,tr().openOutside,null);window.open(a.url,'_blank','noopener');return}
- $('appWinIcon').textContent=a.icon;$('appWinIcon').style.background=a.bg;$('appWinTitle').textContent=a.name;
- $('appWinNote').style.display='none';$('appFrame').src=a.url;$('appWin').classList.add('on');
- setTimeout(()=>{try{const d=$('appFrame').contentDocument;if(!d||!d.body||!d.body.innerHTML){
-  $('appWinNote').style.display='block';$('appWinNote').textContent='Se a janela ficar branca, este serviço bloqueou a janela interna. Toca em “Abrir fora” para entrar com seu login.'}}catch(e){}},3500)}
-function closeAppWin(){$('appWin').classList.remove('on');$('appFrame').src='about:blank'}
-function appWinExternal(){const a=appById(_openAppId);if(a)window.open(a.url,'_blank','noopener')}
+function openApp(key){const dl=dualByKey(key);const a=appById(dl?dl.appId:key);if(!a)return;_openAppId=key;closeMenu();closePanels();
+ const label=dl?dualLabel(dl):a.name;
+ if(dl)store.set('x1_dual_accounts',dualAccounts().map(x=>x.key===key?{...x,lastOpen:Date.now()}:x));
+ if(!a.frame){notify(label,dl?'Cópia Dual abre fora do X1: a sessão é a do navegador/app real e pode ser a mesma da outra conta.':'Este serviço bloqueia janela interna, então abro no app/navegador real para você fazer login com segurança.',null);
+  window.open(a.url,'_blank','noopener');return}
+ $('appWinIcon').textContent=a.icon;$('appWinIcon').style.background=a.bg;
+ $('appWinTitle').textContent=label+(dl?' · Dual '+(dl.badge||2):'');
+ const fr=$('appFrame');
+ if(dl){/* perfil isolado: origem opaca, cookies/armazenamento separados da conta principal */
+  fr.setAttribute('sandbox','allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads');
+  $('appWinNote').style.display='block';
+  $('appWinNote').textContent='Espaço Dual · perfil '+dl.profile+' isolado nesta janela (login e dados separados da conta principal). Alguns serviços pedem login de novo ao fechar ou bloqueiam a janela: nesse caso toca em “Abrir fora”, sabendo que fora a sessão pode ser compartilhada.';
+ }else{fr.removeAttribute('sandbox');$('appWinNote').style.display='none'}
+ fr.src=a.url;$('appWin').classList.add('on');
+ setTimeout(()=>{try{const d=fr.contentDocument;if(!d||!d.body||!d.body.innerHTML){
+  $('appWinNote').style.display='block';
+  $('appWinNote').textContent=(dl?'Se a janela ficar branca, o serviço bloqueou o perfil isolado. ':'Se a janela ficar branca, este serviço bloqueou a janela interna. ')+'Toca em “Abrir fora” para entrar com seu login'+(dl?' (fora, a sessão pode ser a mesma da outra conta).':'.')}}catch(e){}},3500)}
+function closeAppWin(){$('appWin').classList.remove('on');const fr=$('appFrame');fr.src='about:blank';fr.removeAttribute('sandbox')}
+function appWinExternal(){const dl=dualByKey(_openAppId);const a=appById(dl?dl.appId:_openAppId);if(a)window.open(a.url,'_blank','noopener')}
 /* ---------- Home em páginas deslizando ---------- */
 function renderCreated(){const box=$('created');if(!box)return;box.innerHTML='';
  const cells=[];
@@ -2064,12 +2105,22 @@ async function __v9Handle(text){const t=text.toLowerCase();
    b.onclick=()=>{if(!installedApps().includes('maps')){const i=installedApps();i.push('maps');store.set('x1_installed_apps',i)}openApp('maps')};
    r.appendChild(document.createElement('br'));r.appendChild(b)},700);return true}
  return false}
-function __v9Answer(p,ok){if(!['atalho','emailnativo','upgrade'].includes(p.type))return false;
+function __v9Answer(p,ok){if(!['atalho','conta-dupla','emailnativo','upgrade'].includes(p.type))return false;
  if(!ok){setMascot('error',1400);say('Beleza, não fiz nada.');return true}
  if(p.type==='atalho'){const inst=installedApps();if(!inst.includes(p.appId))inst.push(p.appId);
   store.set('x1_installed_apps',inst);renderCreated();renderStore();setMascot('success',1600);
   const a=appById(p.appId);notify(a.name+' instalado',a.name+' '+tr().installed+'. Toca no atalho para abrir; login é seu.',null);
   say(a.name+' '+tr().installed+'.');return true}
+ if(p.type==='conta-dupla'){const a=appById(p.appId);if(!a)return true;
+  const profile=String(p.profile||'Trabalho').trim()||'Trabalho';
+  const slug=profile.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'dual';
+  let key=p.appId+'#'+slug;if(dualByKey(key))key=key+'-'+Date.now().toString(36);
+  const badge=accountCount(p.appId)+1;
+  const entry={key,appId:p.appId,profile,name:p.name||(a.name+' '+profile),badge,at:Date.now()};
+  const list=dualAccounts();list.push(entry);store.set('x1_dual_accounts',list);
+  renderCreated();renderStore();if(window.renderDual)renderDual();setMascot('success',1600);
+  notify(dualLabel(entry)+' no Espaço Dual','Cópia com selo Dual '+badge+' na Home. '+(a.frame?'Janela interna isolada por perfil.':'Abre fora: sessão do navegador pode ser compartilhada.'),null);
+  say(dualLabel(entry)+' clonado no Espaço Dual, selo '+badge+' na Home. '+(a.frame?'Abre em janela isolada deste perfil.':'Ele abre fora, então a sessão pode ser a mesma da outra conta.'));return true}
  if(p.type==='upgrade'){setPlan(p.title);openUpgrade();say('Plano '+p.title+' ativo neste aparelho, sem cobrança agora.');return true}
  if(p.type==='emailnativo'){const list=items();list.push({id:Date.now()+Math.random(),type:'email',title:p.title,body:p.body,at:Date.now(),done:false});
   store.set('x1_items',list);renderCreated();
@@ -2115,7 +2166,7 @@ setInterval(()=>{checkDue();dailyBriefing()},60000);
 function refreshV9Settings(){const loc=myLocation();const e=nativeEmail();
  const li=$('locInfo');if(li)li.innerHTML=loc?('📍 '+(loc.place||loc.lat.toFixed(3)+', '+loc.lon.toFixed(3))+'<br><span class="locChip">salva com sua permissão</span>'):'Sem localização salva. Permite e a AURA conversa sobre seu lugar e pesquisa oportunidades.';
  const mi=$('mailInfo');if(mi)mi.textContent=e?e.addr+' · acesso único · caixa dentro do app':'Nenhum e-mail nativo ainda. Cria grátis: nome@aetherx1.com.';
- const ai=$('appsInfo');if(ai)ai.textContent=installedApps().length+' app(s) instalado(s) na Home: '+(installedApps().map(id=>(appById(id)||{}).name).filter(Boolean).join(', ')||'nenhum');
+ const ai=$('appsInfo');if(ai){const duals=dualAccounts();ai.textContent=(installedApps().length+duals.length)+' conta(s) na Home: '+([...installedApps().map(id=>(appById(id)||{}).name),...duals.map(d=>dualLabel(d)+' (Dual '+(d.badge||2)+')')].filter(Boolean).join(', ')||'nenhuma')}
  const bi=$('lockInfo');if(bi)bi.textContent='PIN '+(store.get('x1_pin',null)?'ativo':'desligado')+' · Padrão '+(store.get('x1_pattern',null)?'ativo':'desligado')+' · Digital '+(store.get('x1_webauthn',null)?'registrada':'não registrada neste aparelho')}
 /* boot v9 */
 function v9Boot(){applyI18n();renderCreated();renderStore();renderMail();refreshV9Settings();dailyBriefing();
@@ -2132,7 +2183,7 @@ boot();v9Boot();
 (function(){
 const $id=id=>document.getElementById(id);
 window.$id=$id;
-const PANELS=['settings','notifs','itemView','store','mailPanel','createMail','gallery','upgrade','customPlan','plugins','agendaPanel'];
+const PANELS=['settings','notifs','itemView','store','mailPanel','createMail','gallery','upgrade','customPlan','plugins','agendaPanel','dualPanel'];
 let stack=['home'],_navLock=false;
 function hideLayer(id){
  if(PANELS.includes(id)){$id(id).classList.remove('on');return}
@@ -2578,6 +2629,7 @@ function saveLayout(l){store.set('x1_home_layout',l)}
 function homeCells(){
  const cells=[];
  installedApps().forEach(id=>{const a=appById(id);if(a)cells.push({key:'app:'+id,icon:appIconHTML(a),bg:a.bg,label:a.name,sub:'app',fn:()=>openApp(id)})});
+ dualAccounts().forEach(d=>{const a=appById(d.appId);if(a)cells.push({key:'app:'+d.key,icon:appIconHTML(a)+'<span class="dualBadge">'+(d.badge||2)+'</span>',bg:a.bg,label:dualLabel(d),sub:'dual · '+d.profile,fn:()=>openApp(d.key)})});
  [...items()].reverse().forEach(it=>cells.push({key:'item:'+it.id,icon:ICONS[it.type]||'✦',label:it.title,sub:it.type,done:it.done,fn:()=>openItem(it.id)}));
  return cells;
 }
@@ -3693,4 +3745,145 @@ function renderAgenda(){const el=$('agendaList');if(!el)return;
   return `<div class="agendaItem"><span class="when">${d?d.toLocaleDateString('pt-BR',{day:'2-digit',month:'short'}):'sem data'}<br><small>${d?d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):''}</small></span><div><b>${i.title||i.text||'Compromisso'}</b><br><small>${i.type}</small></div></div>`}).join('')
  :'<div class="empty">Nada agendado ainda.<br>Pede para a AURA ou toca em Novo compromisso.</div>'}
 setInterval(()=>{document.body.classList.toggle('panel-on',!!document.querySelector('.panel.on,#chat.on'))},400);
-</script></body></html>
+</script><script>
+/* ===== v24: Espaço Dual — clonar atalhos/apps web com perfil isolado =====
+   Honesto: clona atalho/app WEB dentro do X1. Não clona APK Android instalado.
+   Janela interna da cópia: sandbox de origem opaca (cookies/dados separados).
+   App que abre fora: sessão do navegador/app real, pode ser compartilhada. */
+(function(){
+const $id=id=>document.getElementById(id);
+const css=document.createElement('style');css.textContent=`
+#created .shortcut .ic{position:relative;overflow:visible}
+.appCell .ic{overflow:visible}
+.dualBadge{position:absolute;top:-7px;right:-7px;z-index:3;min-width:21px;height:21px;padding:0 5px;border-radius:999px;background:linear-gradient(160deg,#22d3ee,#2563eb);color:#fff;font-size:11.5px;font-weight:900;display:flex;align-items:center;justify-content:center;border:2px solid #020617;box-shadow:0 8px 18px rgba(2,132,199,.55)}
+.dualTag{display:inline-block;vertical-align:2px;padding:2px 8px;border-radius:999px;background:linear-gradient(160deg,rgba(34,211,238,.28),rgba(37,99,235,.28));border:1px solid rgba(125,211,252,.65);color:#bae6fd;font-size:10px;font-weight:900;letter-spacing:.12em}
+.dualCard{border-color:rgba(125,211,252,.45)!important}
+.dualAddBtn{border-color:rgba(125,211,252,.7)!important;color:#bae6fd!important}
+#dualSheet{position:absolute;inset:0;z-index:60;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.5);backdrop-filter:blur(6px)}
+#dualSheet.on{display:flex}
+#dualSheet .sheetCard{width:min(94vw,440px);margin-bottom:calc(env(safe-area-inset-bottom) + 18px);background:linear-gradient(165deg,rgba(16,25,44,.97),rgba(5,8,14,.98));border:1px solid rgba(125,211,252,.45);border-radius:30px;padding:20px;box-shadow:0 34px 90px rgba(0,0,0,.75)}
+#dualSheet h3{margin:0 0 4px;font-size:20px}#dualSheet p{color:#aeb8c9;margin:0 0 14px;line-height:1.5;font-size:14px}
+#dualSheet .chips{display:flex;gap:8px;margin:0 0 12px}
+#dualSheet .chips button{flex:1;padding:13px;border-radius:16px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#fff;font-size:15px;font-weight:750;cursor:pointer}
+#dualSheet .chips button.on{background:linear-gradient(160deg,#0ea5e9,#1d4ed8);border-color:rgba(186,230,253,.8)}
+#dualSheet input{width:100%;box-sizing:border-box;padding:13px 15px;border-radius:15px;border:1px solid rgba(255,255,255,.16);background:rgba(8,15,30,.9);color:#fff;font-size:15px;outline:0;margin-bottom:12px}
+#dualSheet .sheetCancel{width:100%;border:0;background:none;color:#cbd5e1;padding:12px;font-size:15px;cursor:pointer}
+.dualHero{border:1px solid rgba(125,211,252,.45);border-radius:22px;padding:16px;margin:4px 0 14px;background:linear-gradient(160deg,rgba(14,116,233,.18),rgba(2,6,23,.4))}
+.dualHero b{font-size:17px}.dualHero p{color:#aeb8c9;line-height:1.55;margin:6px 0 0;font-size:14px}
+`;document.head.appendChild(css);
+
+/* ---- folha: clonar com perfil Pessoal/Trabalho ou nome seu ---- */
+const sheet=document.createElement('div');sheet.id='dualSheet';
+sheet.innerHTML=`<div class="sheetCard"><h3 id="dualSheetTitle">⧉ Clonar no Espaço Dual</h3>
+<p id="dualSheetText"></p>
+<div class="chips"><button id="dualChipPessoal" type="button">Pessoal</button><button id="dualChipTrabalho" type="button">Trabalho</button></div>
+<input id="dualName" maxlength="32" placeholder="Nome da cópia (opcional)">
+<button class="big" id="dualGo" style="background:linear-gradient(160deg,#0ea5e9,#1d4ed8);color:#fff;width:100%">Clonar com Sim</button>
+<button class="sheetCancel" id="dualCancel">Cancelar</button></div>`;
+document.body.appendChild(sheet);
+let dualAppId=null,dualProfile='Trabalho';
+function paintChips(){$id('dualChipPessoal').classList.toggle('on',dualProfile==='Pessoal');
+ $id('dualChipTrabalho').classList.toggle('on',dualProfile==='Trabalho')}
+$id('dualChipPessoal').onclick=()=>{dualProfile='Pessoal';paintChips()};
+$id('dualChipTrabalho').onclick=()=>{dualProfile='Trabalho';paintChips()};
+function closeDualSheet(){sheet.classList.remove('on')}
+sheet.addEventListener('click',e=>{if(e.target===sheet)closeDualSheet()});
+$id('dualCancel').onclick=closeDualSheet;
+window.addEventListener('popstate',closeDualSheet);
+
+window.askAddAccount=function(appId){
+ const a=appById(appId);if(!a)return;
+ if(!installedApps().includes(appId)&&!accountsOf(appId).length){askInstall(appId);
+  say('Primeiro instalo o '+a.name+' principal com seu Sim. Depois clono a outra conta no Espaço Dual.');return}
+ dualAppId=appId;
+ const used=accountsOf(appId).map(d=>d.profile.toLowerCase());
+ dualProfile=!used.includes('trabalho')?'Trabalho':(!used.includes('pessoal')?'Pessoal':'Conta '+(accountCount(appId)+1));
+ $id('dualSheetTitle').textContent='⧉ Clonar '+a.name+' no Dual';
+ $id('dualSheetText').textContent=a.frame
+  ?'A cópia ganha ícone próprio com selo Dual na Home e abre em janela isolada deste perfil: login e dados separados da conta principal.'
+  :'A cópia ganha ícone próprio com selo Dual na Home. Honesto: o '+a.name+' bloqueia janela interna e abre fora, então a sessão pode ser a mesma do navegador/app real.';
+ $id('dualName').value='';$id('dualName').placeholder='Nome da cópia (ex.: '+a.name+' Trabalho)';
+ paintChips();sheet.classList.add('on');
+};
+$id('dualGo').onclick=()=>{
+ const a=appById(dualAppId);if(!a){closeDualSheet();return}
+ const custom=$id('dualName').value.trim();
+ const profile=dualProfile;
+ closeDualSheet();
+ pending={type:'conta-dupla',appId:dualAppId,profile,name:custom||(a.name+' '+profile),title:a.name+' '+profile};
+ $('confirmWhen').style.display='none';
+ $('confirmText').textContent='Clono o '+a.name+' como “'+pending.name+'” no Espaço Dual, com selo '+(accountCount(dualAppId)+1)+' na Home? '+
+  (a.frame?'Abre em janela isolada deste perfil, login separado.':'Ele abre fora do X1, então a sessão pode ser compartilhada com a outra conta.');
+ $('confirm').classList.add('on');setMascot('waiting');
+ if(window.navPush)navPush('confirm');
+};
+
+/* ---- Espaço Dual: painel com todas as cópias ---- */
+window.renderDual=function(){
+ const body=$id('dualBody');if(!body)return;
+ const duals=dualAccounts();const inst=installedApps();
+ let h='<div class="dualHero"><b>⧉ Um app, duas contas</b><p>Cópias vivem aqui e na Home com selo Dual. Janela interna roda isolada por perfil (login e dados separados). Quem bloqueia janela interna abre fora e pode compartilhar a sessão do navegador. Não clona APK instalado do Android.</p></div>';
+ h+='<div class="sec">Cópias Dual</div>';
+ if(!duals.length)h+='<div class="empty">Nenhuma cópia ainda. Instala um app e toca em ＋ Outra conta, ou pede: “clona o WhatsApp para trabalho”.</div>';
+ body.innerHTML=h;
+ duals.forEach(d=>{const a=appById(d.appId);if(!a)return;
+  const c=document.createElement('div');c.className='card dualCard';
+  c.innerHTML=`<div class="cardRow"><div><h3>${a.icon} ${escHtml(dualLabel(d))} <span class="dualTag">DUAL ${d.badge||2}</span></h3><p>Perfil ${escHtml(d.profile)} · ${a.frame?'ambiente interno isolado':'abre fora · sessão pode ser compartilhada'}</p></div><span style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="miniBtn">Abrir</button><button class="miniBtn danger">Remover</button></span></div>`;
+  const bs=c.querySelectorAll('button');bs[0].onclick=()=>openApp(d.key);bs[1].onclick=()=>removeDualAccount(d.key);
+  body.appendChild(c)});
+ const sec=document.createElement('div');sec.className='sec';sec.textContent='Clonar outro app instalado';body.appendChild(sec);
+ if(!inst.length){const e=document.createElement('div');e.className='empty';e.textContent='Instala um app na loja primeiro.';body.appendChild(e)}
+ inst.forEach(id=>{const a=appById(id);if(!a)return;
+  const c=document.createElement('div');c.className='card';
+  c.innerHTML=`<div class="cardRow"><div><h3>${a.icon} ${a.name}</h3><p>${accountCount(id)} conta(s) agora</p></div><button class="miniBtn dualAddBtn">＋ Outra conta</button></div>`;
+  c.querySelector('button').onclick=()=>askAddAccount(id);body.appendChild(c)});
+ const go=document.createElement('button');go.className='big';
+ go.style.cssText='background:linear-gradient(160deg,#0ea5e9,#1d4ed8);color:#fff;width:100%;margin-top:12px';
+ go.textContent='▦ Abrir loja de apps';go.onclick=()=>openStore();body.appendChild(go);
+};
+window.openDual=function(){closeMenu();closePanels();renderDual();$id('dualPanel').classList.add('on');
+ if(window.navPush)navPush('dualPanel')};
+
+/* ---- comandos à AURA: clonar, abrir conta certa, remover uma ---- */
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function findDualApp(t){const nt=norm(t);
+ return [...APPS].sort((x,y)=>y.name.length-x.name.length)
+  .find(a=>nt.includes(norm(a.name)))||
+  APPS.find(a=>norm(a.name).split(' ').some(w=>w.length>3&&nt.includes(w)))}
+function dualForText(a,t){const nt=norm(t);
+ return accountsOf(a.id).find(d=>nt.includes(norm(d.profile)))||
+  accountsOf(a.id).find(d=>norm(dualLabel(d)).split(' ').slice(1).join(' ')&&nt.includes(norm(dualLabel(d)).split(' ').slice(1).join(' ')))}
+const _handle=window.handle;
+if(_handle)window.handle=async function(text){
+ const t=String(text||'').trim(),tl=norm(t);
+ try{
+  if(/^(abre|abrir|mostra|mostrar|entra|vai para|vai pra)?\s*(o\s+)?(espaco dual|dual|contas duplas|modo dual)$/.test(tl)){
+   openDual();say('Espaço Dual aberto. Suas cópias ficam aqui e na Home com selo Dual.');return}
+  const a=findDualApp(t);
+  if(a&&/(outra conta|conta dupla|segunda conta|duas contas|clona|clonar|clone|dual)/.test(tl)&&
+     /(clona|clonar|clone|adiciona|cria|outra conta|segunda conta|duas contas)/.test(tl)){
+   askAddAccount(a.id);
+   say('Clono o '+a.name+' no Espaço Dual. Escolhe Pessoal ou Trabalho e confirma com Sim.');return}
+  if(a&&/(remove|remover|apaga|apagar|exclui|excluir|tira)/.test(tl)&&/(conta|dual|clone|copia|trabalho|pessoal)/.test(tl)){
+   const d=dualForText(a,t);
+   if(d){removeDualAccount(d.key);say(dualLabel(d)+' removido. A outra conta do '+a.name+' ficou intacta.');return}
+   if(/principal|pessoal/.test(tl)&&installedApps().includes(a.id)){
+    store.set('x1_installed_apps',installedApps().filter(x=>x!==a.id));
+    renderStore();renderDual();renderCreated();
+    say(a.name+' principal removido.'+(accountsOf(a.id).length?' A cópia Dual ficou.':''));return}}
+  if(a&&/^(abre|abrir|open|entra|vai para|vai pra)\b/.test(tl)||a&&new RegExp('^'+norm(a.name).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s+(trabalho|pessoal)$').test(tl)){
+   const d=dualForText(a,t);
+   if(d){say('Abrindo '+dualLabel(d)+', perfil '+d.profile+' do Espaço Dual.');openApp(d.key);return}
+   if(/trabalho/.test(tl)&&installedApps().includes(a.id)){
+    askAddAccount(a.id);
+    say('Ainda não tem '+a.name+' de trabalho. Clono agora no Espaço Dual: escolhe e confirma com Sim.');return}
+   if(/pessoal|principal/.test(tl)&&installedApps().includes(a.id)){
+    say('Abrindo '+a.name+' principal.');openApp(a.id);return}}
+ }catch(e){}
+ return _handle.apply(this,arguments);
+};
+window.__x1dual={dualAccounts,accountsOf,accountCount,askAddAccount,removeDualAccount,openDual,renderDual};
+renderCreated();
+})();
+</script>
+</body></html>

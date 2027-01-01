@@ -116,3 +116,11 @@ Chat preto sólido bolha branca usuário / escura AURA, ícones reais via favico
 
 ## v23 — nova mascote oficial AURA
 Ser luminoso sentado da referência de Bruno, adaptado preto/azul/ciano eclipse em alta resolução, vivo com olhos/boca/piscar/respiração/olhar/estados e notebook transparente no colo no modo trabalho. Cache `aether-x1-v23`.
+
+## v24 — Espaço Dual (conta dupla)
+Clonar atalhos/apps web dentro do X1, estilo Dual Apps: menu **Espaço Dual**, loja com **＋ Outra conta** em app instalado, perfil **Pessoal/Trabalho** ou nome personalizado, confirmação Sim/Não, cópia na Home com **selo Dual** (2, 3...) e label próprio. Remover uma conta não toca a outra (principal ou cópia). AURA entende “clona o WhatsApp para trabalho”, “abre o WhatsApp trabalho/pessoal”, “abre o Espaço Dual” e “remove a conta trabalho do WhatsApp”. Dados em `x1_dual_accounts` no aparelho.
+- **Isolamento real na janela interna:** a cópia abre com `sandbox` de origem opaca (sem `allow-same-origin`): cookies/armazenamento separados da conta principal. Alguns serviços pedem login de novo ao fechar ou bloqueiam a janela; o aviso na tela diz isso.
+- **Honesto — abre fora:** WhatsApp/Instagram e quem bloqueia janela interna abre no navegador/app real; aí a sessão pode ser a mesma da outra conta. Não fingimos sessão separada fora do X1.
+- **Não clona APK Android instalado** nem app de banco: clona atalho/app web dentro do celular virtual.
+- **APK/WebView:** a APK atual é um único WebView/processo; `CookieManager` é global do app, então perfil WebView verdadeiramente separado exigiria processo próprio com `WebView.setDataDirectorySuffix(...)` antes de qualquer WebView (arquitetura multi-processo) ou APK/flavor separado. Documentado, não implementado nesta v24 web; o isolamento entregue é o da janela interna acima.
+Cache `aether-x1-v24`.
