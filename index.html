@@ -1315,7 +1315,7 @@ x.beginPath();x.arc(-260,420,520,0,Math.PI*2);x.stroke();
 x.beginPath();x.arc(980,980,560,0,Math.PI*2);x.stroke();
 store.set('x1_wall',c.toDataURL('image/jpeg',.85));applyWall();toast('Criei no estilo “'+s+'” e troquei automaticamente.')}
 /* ---------- menu / agente ---------- */
-function toast(t){const el=$('toast');el.textContent=t;el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',3800)}
+function toast(t,ms){const el=$('toast');el.textContent=t;el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',ms||3800)}
 /* botão central abre o menu */
 function openMenu(){setMascot('calm');$('menu').classList.add('open')}
 function closeMenu(){$('menu').classList.remove('open')}
@@ -2407,9 +2407,10 @@ async function __v9Handle(text){const t=text.toLowerCase();
 function __v9Answer(p,ok){if(!['atalho','conta-dupla','emailnativo','upgrade','remover-dual','remover-app'].includes(p.type))return false;
  if(!ok){setMascot('error',1400);say('Beleza, não fiz nada.');return true}
  if(p.type==='atalho'){const inst=installedApps();if(!inst.includes(p.appId))inst.push(p.appId);
-  store.set('x1_installed_apps',inst);renderCreated();renderStore();setMascot('success',1600);
-  const a=appById(p.appId);notify(a.name+' instalado',a.name+' '+tr().installed+'. Toca no atalho para abrir; login é seu.',null);
-  say(a.name+' '+tr().installed+'.');return true}
+  store.set('x1_installed_apps',inst);renderStore();setMascot('success',1200);
+  const a=appById(p.appId);goHome();renderCreated();
+  if(window.__x1HighlightHome)__x1HighlightHome('app:'+p.appId);
+  toast('✓ '+a.name+' na Home',1600);return true}
  if(p.type==='conta-dupla'){const a=appById(p.appId);if(!a)return true;
   const profile=String(p.profile||'Trabalho').trim()||'Trabalho';
   const slug=profile.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'dual';
@@ -2417,9 +2418,10 @@ function __v9Answer(p,ok){if(!['atalho','conta-dupla','emailnativo','upgrade','r
   const badge=Math.max(1,...accountsOf(p.appId).map(d=>d.badge||2))+1;
   const entry={key,appId:p.appId,profile,name:p.name||(a.name+' '+profile),badge,at:Date.now()};
   const list=dualAccounts();list.push(entry);store.set('x1_dual_accounts',list);
-  renderCreated();renderStore();if(window.renderDual)renderDual();setMascot('success',1600);
-  notify(dualLabel(entry)+' no Espaço Dual','Cópia com selo Dual '+badge+' na Home. '+(a.frame?'Janela interna isolada por perfil.':'Abre fora: sessão do navegador pode ser compartilhada.'),null);
-  say(dualLabel(entry)+' clonado no Espaço Dual, selo '+badge+' na Home. '+(a.frame?'Abre em janela isolada deste perfil.':'Abre aqui dentro; se o serviço bloquear a janela, a AURA mostra a alternativa interna e avisa o limite da sessão.'));return true}
+  renderStore();if(window.renderDual)renderDual();setMascot('success',1200);
+  goHome();renderCreated();
+  if(window.__x1HighlightHome)__x1HighlightHome('app:'+key);
+  toast('✓ '+dualLabel(entry)+' na Home',1600);return true}
  if(p.type==='remover-dual'){doRemoveDualAccount(p.key);say('Removi a cópia Dual “'+p.title+'”. A outra conta ficou intacta.');return true}
  if(p.type==='remover-app'){const duals=accountsOf(p.appId);
   store.set('x1_installed_apps',installedApps().filter(x=>x!==p.appId));
@@ -5495,6 +5497,72 @@ window.openKivrynHome=function(){
  if(_closeMenu)window.closeMenu=function(){const r=_closeMenu.apply(this,arguments);if(window.navDrop)navDrop('menu');return r};
  const _goHome=window.goHome;
  if(_goHome)window.goHome=function(){const r=_goHome.apply(this,arguments);if(window.navReset)navReset('home');return r};
+})();
+</script>
+<script>
+/* ===== v41: instalar sem texto gigante + só AURA + badge só pendência real =====
+   Screenshot: "Notion instalado na sua Home." gigante (say), EYVA lilás e badge 5
+   = estado/cache antigo. Instalar agora: app aparece rápido na Home, destaque
+   curto no ícone e toast pequeno. Migração limpa pendências velhas já resolvidas. */
+(function(){
+ const css=document.createElement('style');css.textContent=`
+  .shortcut.x1-new .ic{animation:x1NewIcon 1.4s ease}
+  @keyframes x1NewIcon{0%{transform:scale(.4);box-shadow:0 0 0 0 rgba(84,216,255,.8)}
+   45%{transform:scale(1.18)}100%{transform:scale(1);box-shadow:0 0 0 18px rgba(84,216,255,0)}}`;
+ document.head.appendChild(css);
+ window.__x1HighlightHome=function(key){
+  requestAnimationFrame(()=>{
+   const el=document.querySelector('.shortcut[data-key="'+CSS.escape(key)+'"]');
+   if(!el)return;
+   const box=document.getElementById('created');
+   const page=+el.dataset.page||0;
+   if(box&&box.clientWidth)box.scrollTo({left:page*box.clientWidth,behavior:'smooth'});
+   el.classList.remove('x1-new');void el.offsetWidth;el.classList.add('x1-new');
+   setTimeout(()=>el.classList.remove('x1-new'),1500);
+  });
+ };
+ /* só AURA branca: migra escolha antiga e força mascotes */
+ try{localStorage.setItem('x1_agent_choice',JSON.stringify('aura'))}catch(e){}
+ document.body.dataset.agent='aura';
+ document.querySelectorAll('.mascot').forEach(m=>{
+  m.classList.remove('is-eyva');m.setAttribute('aria-label','AURA')});
+ if(typeof refreshMascots==='function')refreshMascots();
+ /* badge: só pendência real. Migra estado antigo uma vez:
+    - informativos antigos viram lidos;
+    - confirmação de app já instalado / dual já clonado = resolvida, sai;
+    - duplicatas da mesma pendência ficam só a mais nova;
+    - pendência sem ação válida sai. Sim/Não de verdade continua contando. */
+ try{
+  const list=JSON.parse(localStorage.getItem('x1_notifs')||'[]');
+  if(Array.isArray(list)&&list.length){
+   const inst=JSON.parse(localStorage.getItem('x1_installed_apps')||'[]');
+   const duals=JSON.parse(localStorage.getItem('x1_dual_accounts')||'[]');
+   const seen=new Set();const kept=[];
+   [...list].reverse().forEach(n=>{
+    if(!n||typeof n!=='object')return;
+    const a=n.action||{};const pend=a.pending||{};
+    const isPend=['confirm','job-approval','mailto'].includes(a.type);
+    if(!isPend){n.read=true;kept.push(n);return}
+    if(a.type==='confirm'&&pend.type==='atalho'&&inst.includes(pend.appId))return;
+    if(a.type==='confirm'&&pend.type==='conta-dupla'&&
+       duals.some(d=>d.appId===pend.appId))return;
+    if(a.type==='confirm'&&!pend.title)return;
+    const k=a.type+':'+(pend.title||a.jobId||a.href||n.title||'');
+    if(seen.has(k))return;seen.add(k);kept.push(n);
+   });
+   localStorage.setItem('x1_notifs',JSON.stringify(kept.reverse().slice(-40)));
+  }
+ }catch(e){}
+ if(typeof renderNotifs==='function')renderNotifs();
+ /* cache antigo (EYVA/badge velho): SW novo assume e recarrega uma vez */
+ if('serviceWorker' in navigator&&navigator.serviceWorker.controller){
+  let reloaded=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+   if(reloaded||sessionStorage.getItem('x1_sw_v41'))return;
+   reloaded=true;sessionStorage.setItem('x1_sw_v41','1');location.reload();
+  });
+  navigator.serviceWorker.getRegistration().then(r=>{if(r)r.update()}).catch(()=>{});
+ }
 })();
 </script>
 </body></html>
