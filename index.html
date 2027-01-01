@@ -5759,4 +5759,70 @@ if('serviceWorker' in navigator&&navigator.serviceWorker.controller){
  navigator.serviceWorker.getRegistration().then(r=>{if(r)r.update()}).catch(()=>{})}
 })();
 </script>
+
+<script>
+/* ===== v43: cor da Live pela voz =====
+   Bruno: na voz masculina usa cor azul. Feminina = verde (LED da v42),
+   masculina = azul. LED das bordas, orbe central e pílula Encerrar
+   trocam em tempo real ao mudar a voz nas Configurações, por comando
+   de voz ou em outra aba, inclusive com a Live já ligada. */
+(function(){
+const $id=id=>document.getElementById(id);
+const css=document.createElement('style');css.id='v43css';css.textContent=`
+/* transição suave de cor ao trocar a voz */
+#centerBtn{transition:transform .18s ease,box-shadow .6s ease,background .6s ease,border-color .6s ease}
+#liveLed{transition:opacity .9s ease,box-shadow .6s ease}
+#liveEnd{transition:color .6s ease,border-color .6s ease,background .6s ease}
+/* feminina: orbe verde (LED verde da v42 já é o padrão) */
+body.voice-fem #centerBtn{background:radial-gradient(circle at 35% 28%,rgba(220,252,231,.95),#4ade80 34%,#16a34a 68%,#052e16 100%);
+ border-color:rgba(220,252,231,.8);
+ box-shadow:0 14px 38px rgba(2,6,23,.65),0 0 34px rgba(34,197,94,.45),inset 0 1px 0 rgba(255,255,255,.55)}
+body.voice-fem.live-on #centerBtn{box-shadow:0 14px 38px rgba(2,6,23,.65),0 0 0 2px rgba(74,222,128,.75),0 0 42px rgba(34,197,94,.65),inset 0 1px 0 rgba(255,255,255,.55)}
+/* masculina: LED, orbe e Encerrar azuis */
+body.voice-masc #liveLed{box-shadow:inset 0 0 0 2px rgba(147,197,253,.55),inset 0 0 34px rgba(59,130,246,.34),inset 0 0 110px rgba(37,99,235,.22)}
+body.voice-masc.live-on #centerBtn{box-shadow:0 14px 38px rgba(2,6,23,.65),0 0 0 2px rgba(147,197,253,.8),0 0 42px rgba(59,130,246,.7),inset 0 1px 0 rgba(255,255,255,.55)}
+body.voice-masc #liveEnd{color:#dbeafe;border-color:rgba(147,197,253,.6);background:rgba(8,25,54,.62)}
+/* ponto de cor nos botões de voz (Configurações/menu) */
+#setVoiceFem b::before,#menuVoiceFem b::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:#4ade80;box-shadow:0 0 8px rgba(74,222,128,.9)}
+#setVoiceMasc b::before,#menuVoiceMasc b::before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;background:#60a5fa;box-shadow:0 0 8px rgba(96,165,250,.9)}
+`;document.head.appendChild(css);
+
+function currentVoice(){
+ try{if(typeof voiceChoice==='function')return voiceChoice()}catch(e){}
+ try{const v=JSON.parse(localStorage.getItem('x1_voice_choice')||'null');return v==='masc'?'masc':'fem'}catch(e){return 'fem'}
+}
+function applyVoiceColor(choice){
+ const c=(choice==='masc'||choice==='fem')?choice:currentVoice();
+ document.body.classList.toggle('voice-masc',c==='masc');
+ document.body.classList.toggle('voice-fem',c!=='masc');
+ document.body.dataset.voice=c;
+ const cb=$id('centerBtn');
+ if(cb)cb.setAttribute('aria-label','Abrir menu da AURA · voz '+(c==='masc'?'masculina, azul':'feminina, verde'));
+ return c;
+}
+/* tempo real: troca nas Configurações, comando de voz e refresh da UI */
+const _setVoice=window.setVoiceChoice;
+if(typeof _setVoice==='function')window.setVoiceChoice=function(c,hear){
+ const r=_setVoice.apply(this,arguments);applyVoiceColor(c);return r};
+const _refreshVoice=window.refreshVoiceUI;
+if(typeof _refreshVoice==='function')window.refreshVoiceUI=function(){
+ const r=_refreshVoice.apply(this,arguments);applyVoiceColor();return r};
+/* outra aba/janela trocou a voz: reflete aqui na hora */
+addEventListener('storage',e=>{if(e.key==='x1_voice_choice')applyVoiceColor()});
+/* textos da Live acompanham a cor */
+const help=document.querySelector('.optHelp small');
+if(help)help.textContent='Live sem mascote: LED verde ou azul pela voz, tela livre';
+const sub=document.querySelector('#menu .sub');
+if(sub)sub.innerHTML='Live com LED pela voz, tela livre<br>para navegar e conversar';
+applyVoiceColor();
+window.__x1v43={apply:applyVoiceColor,color:()=>document.body.classList.contains('voice-masc')?'azul':'verde'};
+/* SW novo assume e recarrega uma vez (sai do cache v42) */
+if('serviceWorker' in navigator&&navigator.serviceWorker.controller){
+ let reloaded=false;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{
+  if(reloaded||sessionStorage.getItem('x1_sw_v43'))return;
+  reloaded=true;sessionStorage.setItem('x1_sw_v43','1');location.reload()});
+ navigator.serviceWorker.getRegistration().then(r=>{if(r)r.update()}).catch(()=>{})}
+})();
+</script>
 </body></html>
