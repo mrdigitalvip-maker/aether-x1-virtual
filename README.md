@@ -163,3 +163,13 @@ Corpo simétrico novo sem orelha/rosto embutido, olhos/boca azuis centrados, mot
 - **Atalho na tela do celular:** APK fixa atalho (ShortcutManager) abrindo o clone dentro do X1 (`?open=app&app=...`, deep link tratado após login/desbloqueio); PWA usa o prompt de instalação quando o navegador oferece, senão instrução + link copiado.
 - AURA: "coloca o WhatsApp na tela do celular", "lê o Nubank aqui dentro", "apps do celular", além dos comandos Dual existentes.
 - Cache `aether-x1-v29`. Publicação: `index.html`, `sw.js`, `README.md` na raiz + `api/reader.js` em `api/`.
+
+
+## v30 — conexões/acessos dentro da máquina
+- Estado de conexão por app/cópia Dual guardado no aparelho (`x1_connections_v30`): conectado, precisa entrar, instalado, desconectado. A AURA identifica na hora (“quais conexões?”, “estou conectado no WhatsApp?”) e reconecta inline abrindo o login na janela interna/nativa, sem mandar para Plugins nem para fora. “Conectei o X” confirma e ela lembra.
+- Plugins grátis com teste real de saúde (clima/mapa/Wikipedia/câmbio/tradução/notícias), estado guardado e botão “Testar conexões e plugins agora” na área Plugins, com resumo das conexões do aparelho.
+- APK v30: link externo da janela principal abre na janela nativa do X1 (não no navegador fora); janela de app com popups de login dentro, upload de arquivo, permissões de mídia/localização, download interno e voltar correto.
+- Honesto: sem OAuth Google (verificação), banco/Meta podem bloquear incorporação — login só na janela nativa, sem fingir sessão.
+
+- Mascote oficial v30: personagem branco de capuz azul e gema vermelha acenando, recortado com transparência, rosto/movimento/estados recalibrados em todos os lugares, notebook no modo trabalho.
+- Navegador interno: página viva na janela interna/nativa do X1 (“abre o navegador”, “abre o site …”), voltar devolve à máquina. Steel/Obscura não ligados: exigiriam chave/custo/configuração própria; preparado honesto sem travar o resto.
