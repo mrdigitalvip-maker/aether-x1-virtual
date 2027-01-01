@@ -1124,7 +1124,7 @@ function openChat(){$('chat').classList.add('on')}
 function closeChat(){$('chat').classList.remove('on')}
 function openSettings(){closeMenu();refreshSettings();$('settings').classList.add('on')}
 function openNotifs(){closeMenu();renderNotifs();$('notifs').classList.add('on')}
-function closePanels(){['settings','notifs','itemView','store','mailPanel','createMail','gallery','upgrade','customPlan'].forEach(id=>{const e=$(id);if(e)e.classList.remove('on')});closeAppWin&&closeAppWin()}
+function closePanels(){['settings','notifs','itemView','store','mailPanel','createMail','gallery','upgrade','customPlan','plugins'].forEach(id=>{const e=$(id);if(e)e.classList.remove('on')});closeAppWin&&closeAppWin()}
 /* ---------- configurações ---------- */
 function settings(){return Object.assign({kivryn:false,notif:true,auto:true,voice:true},store.get('x1_settings',{}))}
 function toggleSetting(k){const s=settings();s[k]=!s[k];store.set('x1_settings',s);refreshSettings();
@@ -2094,7 +2094,7 @@ boot();v9Boot();
 (function(){
 const $id=id=>document.getElementById(id);
 window.$id=$id;
-const PANELS=['settings','notifs','itemView','store','mailPanel','createMail','gallery','upgrade','customPlan'];
+const PANELS=['settings','notifs','itemView','store','mailPanel','createMail','gallery','upgrade','customPlan','plugins'];
 let stack=['home'],_navLock=false;
 function hideLayer(id){
  if(PANELS.includes(id)){$id(id).classList.remove('on');return}
@@ -2880,6 +2880,355 @@ window.__x1Home={layout,homeCells,newHomeArea,engineStatus};
  if(session()&&open==='notificacoes')setTimeout(()=>openNotifs(),600);
  setTimeout(permSheet,1200);mediaSession();
  window.__x1v18={deviceNotify,permSheet};
+})();
+
+
+/* ===== v19: plugins grátis funcionais — custo zero, sem Google/OAuth ===== */
+(function(){
+const $id=id=>document.getElementById(id);
+const FREE=[
+ {id:'clima',icon:'☀️',name:'Clima',src:'Open-Meteo',desc:'Tempo agora, chuva e próximos dias. Sem chave.',ex:'“como está o clima hoje?”'},
+ {id:'mapa',icon:'🗺️',name:'Mapa e rota',src:'OpenStreetMap',desc:'Lugar, endereço, distância e tempo de caminho.',ex:'“rota até o centro”'},
+ {id:'wiki',icon:'W',name:'Wikipedia',src:'Wikipedia',desc:'Pesquisa e resumo de qualquer assunto.',ex:'“o que é a Bahia?”'},
+ {id:'cambio',icon:'💱',name:'Câmbio',src:'ExchangeRate-API aberto',desc:'Dólar, euro e moedas convertidas na hora.',ex:'“quanto está o dólar?”'},
+ {id:'traducao',icon:'文',name:'Tradução',src:'MyMemory livre',desc:'Traduz texto entre os idiomas do sistema.',ex:'“traduz bom dia para inglês”'},
+ {id:'noticias',icon:'📰',name:'Notícias',src:'BBC News Brasil (RSS público)',desc:'Manchetes e resumo do dia, sem conta.',ex:'“notícias de hoje”'}];
+const CONNECT=[
+ {id:'github',icon:'🐙',name:'GitHub',desc:'Código e sites seus. Conectar = atalho + login seu.',url:'https://github.com',bg:'linear-gradient(160deg,#334155,#020617)'},
+ {id:'notion',icon:'N',name:'Notion',desc:'Notas e páginas suas. Conectar = atalho + login seu.',url:'https://www.notion.so',bg:'linear-gradient(160deg,#f8fafc,#94a3b8)'},
+ {id:'todoist',icon:'✓',name:'Todoist',desc:'Tarefas suas. Conectar = atalho + login seu.',url:'https://todoist.com/app',bg:'linear-gradient(160deg,#ef4444,#991b1b)'}];
+const VIVOS=['whatsapp','instagram','youtube','spotify','gmail'];
+CONNECT.forEach(c=>{if(!APPS.some(a=>a.id===c.id))APPS.push({id:c.id,name:c.name,icon:c.icon,bg:c.bg,url:c.url,frame:false})});
+function plugState(){const s=store.get('x1_plugins',{});FREE.forEach(p=>{if(s[p.id]===undefined)s[p.id]=true});return s}
+function plugOn(id){return !!plugState()[id]}
+function setPlug(id,on){const s=plugState();s[id]=!!on;store.set('x1_plugins',s);renderPlugins()}
+const _lastCall={};
+function cacheGet(key,ttl){const c=store.get('x1_plugin_cache',{});const e=c[key];
+ return e&&Date.now()-e.at<ttl?e.data:null}
+function cacheSet(key,data){try{const c=store.get('x1_plugin_cache',{});
+ const keys=Object.keys(c);if(keys.length>60)keys.slice(0,keys.length-60).forEach(k=>delete c[k]);
+ c[key]={at:Date.now(),data};store.set('x1_plugin_cache',c)}catch(e){}}
+async function plugFetch(id,key,ttl,url,opts){
+ const hit=cacheGet(key,ttl);if(hit)return hit;
+ const now=Date.now();
+ if(_lastCall[id]&&now-_lastCall[id]<1200)await new Promise(r=>setTimeout(r,1200-(now-_lastCall[id])));
+ _lastCall[id]=Date.now();
+ const r=await fetch(url,opts);
+ if(!r.ok)throw new Error('http '+r.status);
+ const data=await r.json();cacheSet(key,data);return data;
+}
+function offMsg(p){say('O plugin '+p.name+' está desligado. Liga em Plugins no menu e eu uso na hora, grátis.');openPlugins()}
+function fonte(p){return '\nFonte: '+p.src+' · grátis, sem chave.'}
+const WMO2={0:'limpo',1:'quase limpo',2:'parcialmente nublado',3:'nublado',45:'neblina',48:'neblina',51:'garoa',53:'garoa',55:'garoa forte',56:'chuva gelada',57:'chuva gelada',61:'chuva leve',63:'chuva',65:'chuva forte',66:'chuva gelada',67:'chuva gelada',71:'neve leve',73:'neve',75:'neve forte',77:'neve',80:'pancadas leves',81:'pancadas',82:'pancadas fortes',85:'neve',86:'neve',95:'tempestade',96:'tempestade com granizo',99:'tempestade com granizo'};
+
+async function geocode(q){
+ const key='place:'+q.toLowerCase();
+ try{const d=await plugFetch('mapa',key,7*24*3600e3,'/api/plugins?type=place&q='+encodeURIComponent(q));
+  if(d.places&&d.places.length)return d.places[0]}catch(e){}
+ const d=await plugFetch('mapa',key+':direct',7*24*3600e3,
+  'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=pt-BR&q='+encodeURIComponent(q));
+ if(Array.isArray(d)&&d.length)return{name:d[0].display_name,lat:Number(d[0].lat),lon:Number(d[0].lon)};
+ return null;
+}
+async function doClima(city){
+ const p=FREE[0];if(!plugOn('clima'))return offMsg(p);
+ setMascot('working');
+ let loc=myLocation(),label=loc&&(loc.place||'').split(',')[0];
+ if(city){const g=await geocode(city).catch(()=>null);
+  if(!g){say('Não achei “'+city+'” no mapa para ver o clima. Confere o nome da cidade.');return}
+  loc={lat:g.lat,lon:g.lon};label=g.name.split(',')[0]}
+ if(!loc){say('Permite a localização ou me diz a cidade: “clima em Salvador”.');askLocation(()=>doClima());return}
+ try{
+  const url='https://api.open-meteo.com/v1/forecast?latitude='+loc.lat+'&longitude='+loc.lon+
+   '&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m'+
+   '&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&timezone=auto&forecast_days=3';
+  const d=await plugFetch('clima','clima:'+loc.lat.toFixed(2)+','+loc.lon.toFixed(2),30*60e3,url);
+  const c=d.current,dy=d.daily||{};
+  let txt='Em '+(label||'sua cidade')+' agora: '+Math.round(c.temperature_2m)+'°, '+(WMO2[c.weather_code]||'tempo estável')+
+   ', umidade '+Math.round(c.relative_humidity_2m)+'%, vento '+Math.round(c.wind_speed_10m)+' km/h.';
+  if(dy.temperature_2m_max)txt+='\nHoje: '+Math.round(dy.temperature_2m_min[0])+'° a '+Math.round(dy.temperature_2m_max[0])+
+   '°, chance de chuva '+(dy.precipitation_probability_max[0]??0)+'%.'+
+   '\nAmanhã: '+Math.round(dy.temperature_2m_min[1])+'° a '+Math.round(dy.temperature_2m_max[1])+
+   '°, chuva '+(dy.precipitation_probability_max[1]??0)+'%.';
+  say(txt+fonte(p));
+ }catch(e){say('O clima não respondeu agora. Tenta de novo em instantes — não invento temperatura.')}
+}
+async function doMapa(kind,q){
+ const p=FREE[1];if(!plugOn('mapa'))return offMsg(p);
+ setMascot('working');
+ const g=await geocode(q).catch(()=>null);
+ if(!g){say('Não achei “'+q+'” no OpenStreetMap. Tenta com cidade junto, ex.: “'+q+', Bahia”.');return}
+ if(kind==='lugar'){say(g.name+'\nCoordenadas: '+g.lat.toFixed(4)+', '+g.lon.toFixed(4)+
+  '\nMapa: https://www.openstreetmap.org/?mlat='+g.lat+'&mlon='+g.lon+'#map=15/'+g.lat+'/'+g.lon+fonte(p));return}
+ const loc=myLocation();
+ if(!loc){say('Achei o destino: '+g.name.split(',').slice(0,2).join(',')+'. Permite a localização que eu calculo distância e tempo daqui.');askLocation(()=>doMapa('rota',q));return}
+ try{
+  const url='https://router.project-osrm.org/route/v1/driving/'+loc.lon+','+loc.lat+';'+g.lon+','+g.lat+'?overview=false';
+  const d=await plugFetch('mapa','rota:'+loc.lat.toFixed(3)+','+loc.lon.toFixed(3)+'>'+g.lat.toFixed(3)+','+g.lon.toFixed(3),3600e3,url);
+  const r=d.routes&&d.routes[0];
+  if(!r)throw new Error('sem rota');
+  const km=(r.distance/1000),min=Math.round(r.duration/60);
+  say('Até '+g.name.split(',').slice(0,2).join(',')+': '+km.toFixed(km<10?1:0)+' km, cerca de '+
+   (min>=60?Math.floor(min/60)+'h'+String(min%60).padStart(2,'0'):min+' min')+' de carro.'+
+   '\nMapa: https://www.openstreetmap.org/directions?engine=fossgis_osrm_car&route='+loc.lat+'%2C'+loc.lon+'%3B'+g.lat+'%2C'+g.lon+fonte(p));
+ }catch(e){say('Achei o destino, mas a rota não calculou agora. Mapa: https://www.openstreetmap.org/?mlat='+g.lat+'&mlon='+g.lon)}
+}
+async function doWiki(term){
+ const p=FREE[2];if(!plugOn('wiki'))return offMsg(p);
+ setMascot('working');
+ const lang=currentLang();
+ try{
+  const url='https://'+lang+'.wikipedia.org/w/api.php?action=query&format=json&origin=*'+
+   '&generator=search&gsrsearch='+encodeURIComponent(term)+'&gsrlimit=1&prop=extracts&exintro=1&explaintext=1';
+  const d=await plugFetch('wiki','wiki:'+lang+':'+term.toLowerCase(),24*3600e3,url);
+  const pages=d.query&&d.query.pages?Object.values(d.query.pages):[];
+  if(!pages.length||!pages[0].extract){say('Não achei “'+term+'” na Wikipedia. Tenta outro nome.');return}
+  const pg=pages[0];let txt=pg.extract.replace(/\s+/g,' ').trim();
+  if(txt.length>700)txt=txt.slice(0,700).replace(/\s+\S*$/,'')+'…';
+  say(pg.title+': '+txt+'\nhttps://'+lang+'.wikipedia.org/wiki/'+encodeURIComponent(pg.title.replace(/ /g,'_'))+fonte(p));
+ }catch(e){say('A Wikipedia não respondeu agora. Tenta de novo em instantes.')}
+}
+const CUR={real:'BRL',reais:'BRL',dolar:'USD','dólar':'USD',dolares:'USD',euro:'EUR',euros:'EUR',libra:'GBP',libras:'GBP',iene:'JPY',ienes:'JPY',peso:'MXN',pesos:'MXN',franco:'CHF',yuan:'CNY'};
+async function doCambio(amount,from,to){
+ const p=FREE[3];if(!plugOn('cambio'))return offMsg(p);
+ setMascot('working');
+ try{
+  const d=await plugFetch('cambio','cambio:'+from,6*3600e3,'https://open.er-api.com/v6/latest/'+from);
+  const rate=d.rates&&d.rates[to];
+  if(!rate){say('Não achei a cotação '+from+' → '+to+' agora.');return}
+  const fmt=(v,c)=>v.toLocaleString(locale(),{style:'currency',currency:c==='BTC'?'USD':c,maximumFractionDigits:c==='BTC'?2:2})+(c==='BTC'?' (BTC)':'');
+  say(fmt(amount,from)+' = '+fmt(amount*rate,to)+'\n1 '+from+' = '+rate.toLocaleString(locale(),{maximumFractionDigits:4})+' '+to+'.'+fonte(p));
+ }catch(e){say('O câmbio não respondeu agora. Tenta de novo em instantes.')}
+}
+const TLANG={'ingles':'en','inglês':'en',english:'en','espanhol':'es','espanol':'es','frances':'fr','francês':'fr','alemao':'de','alemão':'de',italiano:'it','japones':'ja','japonês':'ja',coreano:'ko','chines':'zh','chinês':'zh',hindi:'hi','arabe':'ar','árabe':'ar',russo:'ru','portugues':'pt','português':'pt'};
+async function doTraducao(text,to){
+ const p=FREE[4];if(!plugOn('traducao'))return offMsg(p);
+ setMascot('working');
+ const from=to==='pt'?'en':currentLang();
+ const key='trad:'+from+'>'+to+':'+text.toLowerCase();
+ const hit=cacheGet(key,30*24*3600e3);
+ if(hit){say('“'+hit+'”'+fonte(p));return}
+ try{ /* tradutor do próprio aparelho quando existe: grátis e offline */
+  if(window.Translator&&Translator.create){
+   const tr=await Translator.create({sourceLanguage:from,targetLanguage:to});
+   const out=await tr.translate(text);cacheSet(key,out);
+   say('“'+out+'”\nFonte: tradutor do aparelho · grátis.');return}
+ }catch(e){}
+ try{
+  const d=await plugFetch('traducao',key,30*24*3600e3,
+   'https://api.mymemory.translated.net/get?q='+encodeURIComponent(text.slice(0,480))+'&langpair='+from+'|'+to);
+  const out=d.responseData&&d.responseData.translatedText;
+  if(!out||/QUERY LENGTH|INVALID|LIMIT/i.test(out)){try{const c=store.get('x1_plugin_cache',{});delete c[key];store.set('x1_plugin_cache',c)}catch(e){}throw new Error('limite')}
+  say('“'+out+'”'+fonte(p));
+ }catch(e){say('A tradução livre bateu no limite dela agora. Espera um pouco e pede de novo — não vou inventar tradução.')}
+}
+async function doNoticias(topic,keyword){
+ const p=FREE[5];if(!plugOn('noticias'))return offMsg(p);
+ setMascot('working');
+ try{
+  const d=await plugFetch('noticias','news:'+topic,15*60e3,'/api/plugins?type=news&topic='+topic);
+  let items=d.items||[];
+  if(keyword){const f=items.filter(i=>i.title.toLowerCase().includes(keyword.toLowerCase()));
+   if(f.length)items=f}
+  if(!items.length)throw new Error('vazio');
+  say('Manchetes de agora:\n'+items.slice(0,5).map((i,n)=>(n+1)+'. '+i.title).join('\n')+
+   '\nFonte: '+(d.source||p.src)+' · grátis.');
+ }catch(e){say('As notícias não carregaram agora (fonte pública fora do ar ou app aberto fora do servidor). Tenta de novo em instantes.')}
+}
+function connectApp(id){
+ const a=appById(id);if(!a)return;
+ if(installedApps().includes(id)){openApp(id);return}
+ askInstall(id);
+ say(a.name+': confirmando com Sim, instalo o atalho e você faz login com sua conta. Sem OAuth fingido, sem verificação.');
+}
+async function pluginHandle(text){
+ const t=String(text||'').trim(),tl=t.toLowerCase();
+ if(/^(abre |abrir |mostra |mostrar )?(os )?plugins$|conex(ões|oes) (grátis|gratis|externas)|quais plugins/.test(tl)){openPlugins();return true}
+ const tog=tl.match(/^(liga|ligar|ativa|ativar|desliga|desligar|desativa|desativar)\s+(?:o\s+|a\s+)?(?:plugin\s+(?:de\s+)?)?(clima|mapa|rota|wikipedia|câmbio|cambio|tradução|traducao|notícias|noticias)/);
+ if(tog){const map={clima:'clima',mapa:'mapa',rota:'mapa',wikipedia:'wiki','câmbio':'cambio',cambio:'cambio','tradução':'traducao',traducao:'traducao','notícias':'noticias',noticias:'noticias'};
+  const id=map[tog[2]],on=/^(liga|ligar|ativa|ativar)/.test(tog[1]);
+  setPlug(id,on);say('Plugin '+FREE.find(p=>p.id===id).name+(on?' ligado. Pode pedir.':' desligado.'));return true}
+ const conn=tl.match(/^(conecta|conectar|liga|ligar)\s+(?:o\s+|a\s+)?(github|notion|todoist)/);
+ if(conn){connectApp(conn[2]);return true}
+ if(/clima|temperatura|vai chover|previsão do tempo|previsao do tempo|como (está|esta) o tempo/.test(tl)){
+  const m=tl.match(/(?:clima|tempo|temperatura|chover)\s+(?:hoje\s+|agora\s+|amanhã\s+|amanha\s+)?(?:em|no|na|de)\s+([a-zà-ÿ' -]{2,40})/);
+  await doClima(m?m[1].replace(/[?.!]+$/,'').trim():null);return true}
+ const rota=tl.match(/(?:rota|como (?:chego|vou|ir)|distância|distancia|caminho)\s+(?:até|ate|para|pra|ao|à|a|do|da|de)?\s*(.+)/);
+ if(rota&&rota[1]&&rota[1].length>2&&!/^(fazer|criar|montar|ganhar|trabalhar|estudar|vender|começar|comecar)\b/.test(rota[1].trim())){await doMapa('rota',rota[1].replace(/[?.!]+$/,'').trim());return true}
+ const lugar=tl.match(/(?:onde fica|endereço de|endereco de|procura(?:r)?\s+(?:o\s+)?(?:lugar|endereço|endereco))\s+(.+)/);
+ if(lugar){await doMapa('lugar',lugar[1].replace(/[?.!]+$/,'').trim());return true}
+ if(/notícias|noticias|manchetes|resumo do dia|o que aconteceu hoje/.test(tl)){
+  const topic=/economia|mercado|dinheiro/.test(tl)?'economia':/mundo|internacional/.test(tl)?'mundo':/brasil/.test(tl)?'brasil':'geral';
+  const kw=tl.match(/not[ií]cias\s+(?:sobre|de|do|da)\s+([a-zà-ÿ ]{3,30})/);
+  await doNoticias(topic,kw&&!/^(hoje|agora|brasil|mundo|economia)/.test(kw[1])?kw[1].trim():null);return true}
+ const trad=t.match(/traduz(?:ir|a)?\s+["“]?(.+?)["”]?\s+(?:para|pro|pra|em)\s+(inglês|ingles|espanhol|francês|frances|alemão|alemao|italiano|japonês|japones|coreano|chinês|chines|hindi|árabe|arabe|russo|português|portugues)\s*[?.!]*$/i);
+ if(trad){await doTraducao(trad[1].trim(),TLANG[trad[2].toLowerCase()]||'en');return true}
+ if(/câmbio|cambio|dólar|dolar|euro|libra|iene|converte|converter/.test(tl)||(/quanto (vale|está|esta)/.test(tl)&&Object.keys(CUR).some(w=>new RegExp('\\b'+w+'\\b').test(tl)))){
+  const amt=tl.match(/(\d+(?:[.,]\d+)?)/);
+  const words=Object.keys(CUR).filter(w=>new RegExp('\\b'+w+'\\b').test(tl));
+  let from='USD',to='BRL';
+  if(words.length>=2){from=CUR[words[0]];to=CUR[words[1]]}
+  else if(words.length===1){from=CUR[words[0]];to=from==='BRL'?'USD':'BRL'}
+  await doCambio(amt?parseFloat(amt[1].replace(',','.')):1,from,to);return true}
+ const wiki=t.match(/(?:wikipedia|pesquisa(?:r)?\s+sobre|me fala sobre|o que é|o que e|quem foi|quem é|quem e)\s+(.+)/i);
+ if(wiki&&wiki[1]&&wiki[1].length>2&&!/^(isso|aquilo|você|voce|a aura|o x1|seu|teu)\b/i.test(wiki[1])){
+  await doWiki(wiki[1].replace(/[?.!]+$/,'').trim());return true}
+ return false;
+}
+/* ---- área Plugins premium ---- */
+const css=document.createElement('style');css.textContent=`
+#menu{overflow-y:auto;scrollbar-width:none}#menu::-webkit-scrollbar{display:none}
+#plugins{background:radial-gradient(820px 560px at 88% -8%,rgba(14,116,233,.35),transparent 55%),radial-gradient(680px 680px at -25% 55%,rgba(8,145,178,.28),transparent 60%),linear-gradient(170deg,#050b18,#000 62%)}
+#plugins .panelHead h2{font-weight:300;letter-spacing:.14em;text-transform:uppercase;font-size:21px}
+.plugHero{border:1px solid rgba(84,216,255,.45);border-radius:24px;padding:16px;background:linear-gradient(160deg,rgba(14,165,233,.18),rgba(2,6,23,.9));box-shadow:0 20px 46px rgba(0,0,0,.45)}
+.plugHero b{font-size:19px}.plugHero p{color:#c7d7ee;line-height:1.55;margin:6px 0 0;font-size:13.5px}
+.plugCard{display:flex;gap:13px;align-items:center;border:1px solid rgba(147,197,253,.22);border-radius:22px;padding:15px;margin:10px 0;background:linear-gradient(160deg,rgba(255,255,255,.065),rgba(255,255,255,.025));box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+.plugIc{flex:0 0 auto;width:52px;height:52px;border-radius:17px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;background:linear-gradient(160deg,rgba(14,165,233,.55),rgba(2,6,23,.95));border:1px solid rgba(84,216,255,.5);color:#e0f2fe}
+.plugCard h3{margin:0;font-size:16px}.plugCard p{margin:2px 0;color:#aeb8c9;font-size:13px;line-height:1.45}
+.plugCard small{color:#7dd3fc;font-size:12px}
+.plugTry{margin-top:8px;border:1px solid rgba(125,211,252,.55);background:rgba(8,47,73,.85);color:#e0f2fe;border-radius:999px;padding:8px 14px;font-size:12.5px;cursor:pointer}
+.plugFree{font-size:10px;letter-spacing:.18em;color:#86efac;text-transform:uppercase}`;
+document.head.appendChild(css);
+const sec=document.createElement('section');sec.id='plugins';sec.className='panel';
+sec.innerHTML='<div class="panelHead"><h2>✦ Plugins</h2><button class="navBack" onclick="navBack()">‹ Voltar</button></div>'+
+ '<div class="panelBody" id="pluginsBody"></div>';
+document.getElementById('app').appendChild(sec);
+const TRY={clima:'como está o clima hoje?',mapa:'onde fica Luís Eduardo Magalhães, Bahia',wiki:'o que é a Bahia?',cambio:'quanto está o dólar?',traducao:'traduz bom dia parceiro para inglês',noticias:'notícias de hoje'};
+function renderPlugins(){
+ const body=$id('pluginsBody');if(!body)return;const st=plugState();const inst=installedApps();
+ body.innerHTML='<div class="plugHero"><b>Grátis de verdade</b><p>Sem chave, sem verificação, custo zero. A AURA usa por texto ou voz e responde com a fonte. Liga e desliga quando quiser.</p></div>'+
+  '<div class="sec">Ligados na AURA</div>'+
+  FREE.map(p=>'<div class="plugCard"><span class="plugIc">'+p.icon+'</span><div style="flex:1;min-width:0">'+
+   '<h3>'+p.name+' <span class="plugFree">grátis</span></h3><p>'+p.desc+'</p><small>'+p.src+' · '+p.ex+'</small><br>'+
+   '<button class="plugTry" data-try="'+p.id+'">Testar agora</button></div>'+
+   '<button class="switch '+(st[p.id]?'on':'')+'" data-plug="'+p.id+'" aria-label="'+p.name+'"></button></div>').join('')+
+  '<div class="sec">Conectar com login seu</div>'+
+  CONNECT.map(c=>'<div class="plugCard"><span class="plugIc">'+c.icon+'</span><div style="flex:1;min-width:0">'+
+   '<h3>'+c.name+'</h3><p>'+c.desc+'</p><small>Sem OAuth fingido · sem vídeo de verificação</small></div>'+
+   '<button class="miniBtn" data-connect="'+c.id+'">'+(inst.includes(c.id)?'Abrir':'Conectar')+'</button></div>').join('')+
+  '<div class="sec">Atalhos vivos</div>'+
+  VIVOS.map(id=>{const a=appById(id);if(!a)return'';
+   return '<div class="plugCard"><span class="plugIc">'+a.icon+'</span><div style="flex:1;min-width:0"><h3>'+a.name+'</h3>'+
+   '<p>Atalho vivo na Home, login seu uma vez.</p></div>'+
+   '<button class="miniBtn" data-connect="'+id+'">'+(inst.includes(id)?'Abrir':'Instalar')+'</button></div>'}).join('');
+ body.querySelectorAll('[data-plug]').forEach(b=>b.onclick=()=>{
+  const id=b.dataset.plug;setPlug(id,!plugOn(id));
+  toast(FREE.find(p=>p.id===id).name+(plugOn(id)?' ligado.':' desligado.'))});
+ body.querySelectorAll('[data-try]').forEach(b=>b.onclick=()=>{
+  const q=TRY[b.dataset.try];closePanels();if(window.openMainChat)openMainChat();
+  setTimeout(()=>handle(q),350)});
+ body.querySelectorAll('[data-connect]').forEach(b=>b.onclick=()=>connectApp(b.dataset.connect));
+}
+window.renderPlugins=renderPlugins;
+window.openPlugins=function(){closeMenu();closePanels();renderPlugins();
+ $id('plugins').classList.add('on');if(window.navPush)navPush('plugins')};
+/* menu: opção Plugins */
+const foco=[...document.querySelectorAll('#menu .opt')].find(o=>/Foco/.test(o.textContent));
+if(foco&&!$id('menuPluginsBtn')){
+ const b=document.createElement('button');b.className='opt';b.id='menuPluginsBtn';
+ b.innerHTML='✦ Plugins<small>Clima, mapa, Wikipedia, câmbio, tradução e notícias — grátis</small>';
+ b.onclick=()=>openPlugins();foco.parentNode.insertBefore(b,foco);
+}
+/* loja de atalhos: atalho para Plugins */
+const storeBody=document.querySelector('#store .panelBody');
+if(storeBody&&!$id('storePluginsBtn')){
+ const b=document.createElement('button');b.className='big';b.id='storePluginsBtn';
+ b.style.cssText='background:linear-gradient(160deg,#0ea5e9,#1d4ed8);color:#fff;margin:4px 0 12px';
+ b.textContent='✦ Plugins grátis da AURA';b.onclick=()=>openPlugins();
+ storeBody.insertBefore(b,storeBody.firstChild);
+}
+/* comandos texto/voz passam pelos plugins primeiro */
+const _handle=window.handle;
+if(_handle)window.handle=async function(text){
+ try{if(await pluginHandle(text))return}catch(e){}
+ return _handle.apply(this,arguments);
+};
+window.__x1plugins={FREE,CONNECT,plugOn,setPlug,pluginHandle,doClima,doMapa,doWiki,doCambio,doTraducao,doNoticias};
+})();
+
+
+/* ===== v19.1: AURA navega por voz na Live, sem clicar ===== */
+(function(){
+const css=document.createElement('style');
+css.textContent='body.live-nav #orbWrap{display:none!important}';
+document.head.appendChild(css);
+const TARGETS=[
+ ['home',/^(home|in[ií]cio|tela inicial|p[aá]gina inicial)$/,'Home'],
+ ['menu',/^(menu|menu da aura)$/,'Menu aberto'],
+ ['chat',/^(chat|chat principal|conversa|conversar)$/,'Chat principal aberto'],
+ ['settings',/^(configura[çc][õo]es|ajustes|settings)$/,'Configurações abertas'],
+ ['apps',/^(apps|aplicativos|loja de apps|atalhos)$/,'Apps abertos'],
+ ['mail',/^(e-?mail|correio|caixa de e-?mail)$/,'E-mail aberto'],
+ ['gallery',/^(galeria|fotos|minhas fotos)$/,'Galeria aberta'],
+ ['gcam',/^(c[aâ]mera|gcam|gcam x1)$/,'Câmera aberta'],
+ ['notifs',/^(notifica[çc][õo]es|avisos)$/,'Notificações abertas'],
+ ['upgrade',/^(planos|upgrade|assinatura|planos e upgrade)$/,'Planos abertos'],
+ ['plugins',/^(plugins|conex[õo]es)$/,'Plugins abertos'],
+ ['live',/^(live|ao vivo|volta pra live|voltar pra live)$/,'Live de volta']];
+function parseNav(text){
+ let t=String(text||'').trim().toLowerCase().replace(/[.!?]+$/,'')
+  .replace(/^aura[,\s]+/,'').replace(/\s+por favor$/,'');
+ if(/^(sim|confirmo|pode|pode fazer|faz isso)$/.test(t))return{act:'yes'};
+ if(/^(n[aã]o|cancela|cancelar|deixa pra l[aá])$/.test(t))return{act:'no'};
+ if(/^(encerra|encerrar|fecha|fechar|para|parar|sai|sair)( a| o)? (live|ao vivo|escuta)?$/.test(t)&&/live|ao vivo|escuta/.test(t))return{act:'endLive'};
+ if(/^(volta|voltar|volta atr[aá]s|tela anterior|anterior)$/.test(t))return{act:'back'};
+ const close=t.match(/^(fecha|fechar|sai|sair)( d[aeo])?\s+(.+)$/);
+ const open=t.match(/^(?:abre|abrir|vai para|vai pra|ir para|ir pra|mostra|mostrar|entra em|entrar em|leva para|leva pra)\s+(?:o\s+|a\s+|os\s+|as\s+)?(.+)$/);
+ const raw=(close?close[3]:(open?open[1]:t)).replace(/^(o|a|os|as)\s+/,'');
+ for(const[id,re,label]of TARGETS)if(re.test(raw.trim()))return{act:close?'close':'open',id,label};
+ if(close)return{act:'back'};
+ return null;
+}
+function confirmNav(msg){
+ const msgs=document.getElementById('msgs');
+ if(msgs){const m=document.createElement('div');m.className='msg';m.textContent=msg;msgs.appendChild(m);msgs.scrollTop=1e9}
+ toast(msg);
+ if(typeof speakAura==='function')speakAura(msg,true);
+}
+function keepListening(){if(window._liveOn)document.body.classList.add('live-nav')}
+function openTarget(id,label){
+ if(id==='home'){document.body.classList.remove('live-nav');goHome();
+  confirmNav('Pronto, Home.');return}
+ if(id==='live'){document.body.classList.remove('live-nav');closePanels();closeMenu();
+  if(window._liveOn){document.getElementById('orbWrap').classList.add('on');
+   document.body.classList.add('live-on','agent-on')}else startLive();
+  confirmNav('Live de volta. Pode pedir.');return}
+ keepListening();
+ ({menu:()=>openMenu(),chat:()=>openMainChat(),settings:()=>openSettings(),
+   apps:()=>openStore(),mail:()=>openMail(),gallery:()=>openGallery(),
+   gcam:()=>openGcam(),notifs:()=>openNotifs(),upgrade:()=>openUpgrade(),
+   plugins:()=>openPlugins()}[id]||(()=>{}))();
+ confirmNav('Pronto, '+label.toLowerCase()+'. Pode pedir a próxima tela.');
+}
+async function navHandle(text){
+ const cmd=parseNav(text);if(!cmd)return false;
+ const confirmOpen=document.getElementById('confirm').classList.contains('on');
+ if(cmd.act==='yes'||cmd.act==='no'){
+  if(!confirmOpen)return false; /* sim/não solto segue conversa normal */
+  answer(cmd.act==='yes');
+  confirmNav(cmd.act==='yes'?'Sim recebido. Executando.':'Não recebido. Não fiz nada.');
+  return true}
+ if(cmd.act==='endLive'){document.body.classList.remove('live-nav');endLive();
+  confirmNav('Live encerrada. Estou na Home.');return true}
+ if(cmd.act==='back'){
+  navBack();
+  setTimeout(()=>{const st=window._navStack?window._navStack():[];
+   const top=st[st.length-1];
+   if(top==='live'||top==='home'||!top)document.body.classList.remove('live-nav')},80);
+  confirmNav('Pronto, voltei uma tela.');return true}
+ if(cmd.act==='close'){
+  if(cmd.id==='home'||cmd.id==='live'){document.body.classList.remove('live-nav');goHome();
+   confirmNav('Pronto, Home.');return true}
+  navBack();confirmNav('Pronto, fechei.');return true}
+ if(cmd.act==='open'){openTarget(cmd.id,cmd.label);return true}
+ return false;
+}
+const _handle=window.handle;
+if(_handle)window.handle=async function(text){
+ try{if(await navHandle(text))return}catch(e){}
+ return _handle.apply(this,arguments);
+};
+window.__x1nav={parseNav,navHandle};
 })();
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
