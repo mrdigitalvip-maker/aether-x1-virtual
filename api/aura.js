@@ -240,13 +240,20 @@ module.exports = async (req, res) => {
     mem.name ? 'Nome do usuário: ' + String(mem.name).slice(0, 60) + '.' : '',
     facts ? 'Memória local compartilhada pelo app: ' + facts : ''
   ].filter(Boolean).join(' ');
+  /* v46: historico curto da conversa (fio continuo, sem virar custo):
+     so chat, max 10 turnos validados; criacao segue sem historico. */
+  const history = (k === 'chat' && Array.isArray(body.history) ? body.history : [])
+    .filter(h => h && (h.role === 'user' || h.role === 'assistant') &&
+      typeof h.content === 'string' && h.content.trim())
+    .slice(-10)
+    .map(h => ({ role: h.role, content: h.content.slice(0, 500) }));
   try {
     const r = await fetchUp('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
       body: JSON.stringify({
         model: process.env.OPENAI_MODEL || 'gpt-4o-mini',
-        messages: [{ role: 'system', content: system }, { role: 'user', content: text }],
+        messages: [{ role: 'system', content: system }, ...history, { role: 'user', content: text }],
         max_tokens: caps.tokens,
         temperature: 0.75
       })
