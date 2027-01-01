@@ -6118,4 +6118,354 @@ if('serviceWorker' in navigator&&navigator.serviceWorker.controller){
  navigator.serviceWorker.getRegistration().then(r=>{if(r)r.update()}).catch(()=>{})}
 })();
 </script>
+<script>
+/* ===== v46: precisao — conversa continua fluida, criacao Sim/Nao, areas =====
+   Bruno: "a AURA esta descontrolada... conversa nao funcionou de verdade".
+   Causa raiz do descontrole (achada no codigo v44):
+   A Live esperava a voz terminar olhando so se o AUDIO ja estava tocando.
+   Mas say() tinha 650ms de atraso e o TTS ainda buscava o audio na rede:
+   nesse intervalo "ninguem estava falando", entao a Live comecava a gravar
+   e ouvia a PROPRIA voz da AURA (saudacao/resposta), transcrevia, respondia
+   a si mesma e entrava em loop. Correcao: estado de fala rastreado desde o
+   pedido (fetch) ate o fim, say() imediato, Live com maquina de estados
+   (ouvindo/pensando/falando), interrupcao por voz (barge-in), descarte de
+   eco/frase propria, fila de conversa sem sobreposicao, Sim/Nao por voz
+   decidindo a criacao, historico de conversa no backend e anuncio de
+   trabalho pronto guardado. Camera/galeria/apps/menu/config/chat auditados. */
+(function(){
+const $id=id=>document.getElementById(id);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+
+/* ---------- CSS de precisao: confirmacao sempre na frente, areas firmes ---------- */
+const css=document.createElement('style');css.id='v46css';css.textContent=`
+#confirm{z-index:90!important;bottom:calc(env(safe-area-inset-bottom) + 96px)}
+#confirm .yesno{display:flex;gap:12px}
+#confirm .yesno button{flex:1;min-height:58px;border-radius:18px;font-size:18px;font-weight:850;cursor:pointer}
+#liveState{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 86px);z-index:44;display:none;padding:7px 14px;border-radius:999px;background:rgba(4,12,26,.82);border:1px solid rgba(147,197,253,.35);color:#dbeafe;font-size:12.5px;font-weight:700;letter-spacing:.04em;pointer-events:none;backdrop-filter:blur(10px)}
+body.live-on #liveState{display:block}
+#msgs{padding-bottom:10px}
+.msg{overflow-wrap:break-word;white-space:pre-wrap}
+.panel .panelBody{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#menu{overscroll-behavior:contain}
+#galGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.galCell{aspect-ratio:1;overflow:hidden;border-radius:16px;padding:0;position:relative}
+.galCell img{width:100%;height:100%;object-fit:cover;display:block}
+#gcamVideo{width:100%;height:100%;object-fit:cover;background:#000}
+button{touch-action:manipulation}
+@media (max-height:700px){#menu .opt{padding-top:9px;padding-bottom:9px}}
+`;
+document.head.appendChild(css);
+const liveState=document.createElement('div');liveState.id='liveState';liveState.textContent='Ouvindo…';
+document.body.appendChild(liveState);
+function setLiveState(t){liveState.textContent=t}
+
+/* ---------- estado de fala: ocupado desde o pedido ate o fim ---------- */
+let speechChain=Promise.resolve(),speechBusyUntil=0,lastSpoken={text:'',at:0};
+const _speak=window.speakAura;
+if(typeof _speak==='function')window.speakAura=function(text,force,choice){
+ const t=String(text||'').trim();if(!t)return Promise.resolve();
+ lastSpoken={text:t,at:Date.now()};
+ speechBusyUntil=Date.now()+45000; /* teto; limpa ao terminar */
+ const run=()=>Promise.resolve(_speak.call(this,t,force,choice)).catch(()=>{});
+ const p=speechChain.then(run,run);
+ speechChain=p.then(()=>{speechBusyUntil=0},()=>{speechBusyUntil=0});
+ return p;
+};
+function speechBusy(){
+ return Date.now()<speechBusyUntil||
+  !!(_voiceAudio&&!_voiceAudio.paused&&!_voiceAudio.ended)||
+  ('speechSynthesis' in window&&speechSynthesis.speaking);
+}
+async function waitSpeech(capMs){
+ const t0=Date.now();
+ while(speechBusy()&&Date.now()-t0<(capMs||60000))await sleep(150);
+ await sleep(180); /* respiro anti-eco */
+}
+
+/* ---------- say imediato, sem duplicar, sem atraso que quebra a Live ---------- */
+let lastSay={text:'',at:0};
+const _say=window.say;
+window.say=function(t){
+ t=String(t||'').trim();if(!t)return;
+ const now=Date.now();
+ if(norm(t)===norm(lastSay.text)&&now-lastSay.at<2500)return; /* anti-loop */
+ lastSay={text:t,at:now};
+ try{
+  document.body.classList.add('talking');
+  const mini=$id('mini');if(mini)mini.classList.add('on');
+  const typing=$id('typing');if(typing)typing.style.display='none';
+  const box=$id('msgs');
+  if(box){const m=document.createElement('div');m.className='msg';m.textContent=t;
+   box.appendChild(m);box.scrollTop=1e9;
+   while(box.children.length>160)box.removeChild(box.firstChild)}
+  const r=$id('reply');if(r){r.textContent=t;r.style.display='block'}
+ }catch(e){if(typeof _say==='function')return _say.call(this,t)}
+ return window.speakAura(t);
+};
+
+/* ---------- historico de conversa: ela lembra do fio ---------- */
+const _backend=window.auraBackend;
+if(typeof _backend==='function')window.auraBackend=async function(text,kind){
+ if(kind&&kind!=='chat')return _backend.apply(this,arguments);
+ try{
+  const hist=[];
+  document.querySelectorAll('#msgs .msg').forEach(m=>{
+   const clone=m.cloneNode(true);clone.querySelectorAll('.catTag').forEach(x=>x.remove());
+   const c=clone.textContent.trim();if(!c)return;
+   hist.push({role:m.classList.contains('me')?'user':'assistant',content:c.slice(0,500)})});
+  const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),20000);
+  const r=await fetch('/api/aura',{method:'POST',headers:{'Content-Type':'application/json'},
+   signal:ctl.signal,body:JSON.stringify({message:text,kind:'chat',plan:plan(),
+    lang:(typeof currentLang==='function'?currentLang():'pt'),
+    memory:{name:auraMemory().name,facts:auraMemory().facts.slice(-8)},
+    history:hist.slice(-11,-1)})});
+  clearTimeout(to);
+  if(!r.ok)return _backend.apply(this,arguments);
+  const d=await r.json();
+  return d&&d.reply?String(d.reply):_backend.apply(this,arguments);
+ }catch(e){return _backend.apply(this,arguments)}
+};
+
+/* ---------- criacao: frases naturais tambem entram; Sim/Nao por voz decide ---------- */
+function confirmOpen(){const c=$id('confirm');return !!(c&&c.classList.contains('on')&&pending)}
+function isYes(t){return /^(sim|pode|pode criar|cria|cria sim|confirmo|confirmado|beleza|fechado|isso|exato|manda|faz|faz sim|quero|quero sim|ok|ta bom|tá bom|positivo)$/.test(norm(t))}
+function isNo(t){return /^(nao|não|cancela|cancelar|deixa|deixa pra la|para|negativo|nao cria|não cria|esquece)$/.test(norm(t))}
+function looksLikeCreate(t){
+ const n=norm(t);
+ if(/^(me )?(faz|cria|monta|escreve|gera|agenda|anota|lembra|prepara|organiza)\b/.test(n))return true;
+ if(/^(quero|preciso de|preciso|me ajuda com)\s+(um|uma|o|a)?\s*(site|loja|lista|nota|tarefa|lembrete|agenda|agendamento|email|e mail|legenda|prompt|rascunho|app|aplicativo|arquivo|texto|roteiro)\b/.test(n))return true;
+ if(/\b(cria|faz|monta|escreve|gera)\s+(pra mim|para mim)\b/.test(n))return true;
+ return false;
+}
+
+/* ---------- conversa serializada: sem sobreposicao, sem eco, sem loop ---------- */
+let handleChain=Promise.resolve(),lastHeard={text:'',at:0};
+const _handle=window.handle;
+if(typeof _handle==='function')window.handle=function(text){
+ const t=String(text||'').trim();if(!t)return Promise.resolve();
+ const now=Date.now(),n=norm(t);
+ /* eco da propria voz / transcricao repetida: ignora */
+ if(n&&n===norm(lastSpoken.text)&&now-lastSpoken.at<20000)return Promise.resolve();
+ if(n&&n===lastHeard.text&&now-lastHeard.at<4000)return Promise.resolve();
+ lastHeard={text:n,at:now};
+ const run=async()=>{
+  /* Sim/Nao decide a criacao aberta (antes "sim" virava conversa fiada) */
+  if(confirmOpen()&&(isYes(t)||isNo(t))){
+   if(typeof userBubble==='function')userBubble(t);
+   await Promise.resolve(window.answer(isYes(t))).catch(()=>{});
+   return;
+  }
+  if(looksLikeCreate(t)&&window.__x1jobs&&!__x1jobs.isWork(t)){
+   if(typeof userBubble==='function')userBubble(t);
+   __x1jobs.enqueue(t);
+   return;
+  }
+  await Promise.resolve(_handle.call(this,t)).catch(()=>{});
+ };
+ const p=handleChain.then(run,run);
+ handleChain=p.catch(()=>{});
+ return p;
+};
+
+/* ---------- trabalho pronto: avisa falando + chat, uma vez ---------- */
+const announced=new Set();
+try{(store.get('x1_jobs_v21',[])||[]).forEach(j=>{if(j.status==='done'||j.status==='failed')announced.add(j.id+':'+j.status)})}catch(e){}
+setInterval(()=>{
+ try{
+  if(!window.__x1jobs||!session())return;
+  __x1jobs.jobs().forEach(j=>{
+   const k=j.id+':'+j.status;
+   if((j.status==='done'||j.status==='failed')&&!announced.has(k)){
+    announced.add(k);
+    if(j.status==='done'){
+     const msg='Pronto: “'+j.title+'” criado e guardado aqui.';
+     /* a fila ja deixa a nota no chat + notificacao; aqui so a voz avisa */
+     if(window._liveOn)window.speakAura(msg,true);
+     else if(typeof toast==='function')toast(msg+' Toca em Trabalhos para abrir.');
+    }
+   }});
+ }catch(e){}
+},3000);
+
+/* ---------- Live v46: maquina de estados + interrupcao por voz ---------- */
+let liveGen=0;
+function pickMime46(){
+ const cands=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus',''];
+ for(const c of cands){if(!c)return '';try{if(MediaRecorder.isTypeSupported(c))return c}catch(e){}}
+ return '';
+}
+function micToast46(e){
+ const n=e&&e.name||'';
+ if(n==='NotAllowedError'||n==='SecurityError')toast('Microfone bloqueado. Permite o microfone do X1 nas permissões e toca de novo.');
+ else if(n==='NotFoundError'||n==='OverconstrainedError')toast('Nenhum microfone encontrado neste aparelho.');
+ else if(n==='NotReadableError')toast('Microfone ocupado por outro app. Fecha o outro app e tenta de novo.');
+ else toast('Não consegui abrir o microfone agora. Tenta de novo.');
+}
+window.endLive=function(silent){
+ liveGen++;window._liveOn=false;
+ if(_liveRec){try{_liveRec.ondataavailable=null;_liveRec.onstop=null;
+  if(_liveRec.state==='recording')_liveRec.stop()}catch(e){}_liveRec=null}
+ if(_liveStream){try{_liveStream.getTracks().forEach(t=>t.stop())}catch(e){}_liveStream=null}
+ if(_liveCtx){try{_liveCtx.close()}catch(e){}_liveCtx=null}
+ speechBusyUntil=0;
+ if(typeof stopAuraVoice==='function')stopAuraVoice();
+ document.body.classList.remove('live-on','agent-on','live-nav');
+ document.body.style.setProperty('--voice',0);
+ const ow=$id('orbWrap');if(ow)ow.classList.remove('on');
+ if(window.navDrop)try{navDrop('live')}catch(e){}
+ if(!silent&&typeof goHome==='function')goHome();
+};
+window.startLive=async function(){
+ if(window._liveOn)return;
+ if(window.__x1unlockAudio)__x1unlockAudio();
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){
+  toast('Este navegador não libera microfone/gravador aqui. Abre o X1 na APK ou num navegador atualizado.');
+  return}
+ if(typeof activate==='function')activate();
+ document.body.classList.add('live-on','agent-on');
+ if(window.__x1v43&&__x1v43.apply)__x1v43.apply(); /* LED verde fem / azul masc */
+ const gen=++liveGen;window._liveOn=true;
+ if(window.navPush&&window._navStack&&_navStack().slice(-1)[0]!=='live')
+  try{navPush('live')}catch(e){}
+ setLiveState('Ligando…');
+ let s;
+ try{s=await navigator.mediaDevices.getUserMedia(
+   {audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}
+ catch(e){if(gen===liveGen){window._liveOn=false;
+   document.body.classList.remove('live-on','agent-on');
+   const ow=$id('orbWrap');if(ow)ow.classList.remove('on');
+   micToast46(e)}return}
+ if(gen!==liveGen||!window._liveOn){s.getTracks().forEach(t=>t.stop());return}
+ _liveStream=s;
+ let an=null;
+ try{_liveCtx=new (window.AudioContext||window.webkitAudioContext)();
+  if(_liveCtx.state==='suspended')_liveCtx.resume().catch(()=>{});
+  an=_liveCtx.createAnalyser();an.fftSize=512;
+  _liveCtx.createMediaStreamSource(s).connect(an)}catch(e){}
+ const buf=an?new Uint8Array(an.frequencyBinCount):null;
+ const level=()=>{if(!an)return 0;an.getByteFrequencyData(buf);
+  let sum=0;for(let i=0;i<buf.length;i++)sum+=buf[i];
+  return sum/buf.length/90};
+ (function lvl(){if(gen!==liveGen||!window._liveOn)return;
+  document.body.style.setProperty('--voice',Math.min(1,level()).toFixed(2));
+  requestAnimationFrame(lvl)})();
+ /* saudacao curta e AGUARDADA: nunca grava por cima da propria voz */
+ setLiveState('Falando…');
+ await window.speakAura('Tô ouvindo. Pode falar.',true);
+ await waitSpeech(20000);
+ let failures=0;
+ const alive=()=>gen===liveGen&&window._liveOn;
+ /* interrupcao: usuario fala por cima -> ela para e ouve */
+ async function waitSpeechOrBarge(){
+  let loudSince=0;
+  while(alive()&&speechBusy()){
+   setLiveState('Falando… fala por cima que eu paro');
+   const v=level();
+   if(v>0.34){if(!loudSince)loudSince=Date.now();
+    if(Date.now()-loudSince>420){
+     if(typeof stopAuraVoice==='function')stopAuraVoice();
+     speechBusyUntil=0;setLiveState('Ouvindo…');return true}}
+   else loudSince=0;
+   await sleep(90);
+  }
+  await sleep(180);
+  return false;
+ }
+ const segment=async()=>{
+  if(!alive())return;
+  await waitSpeechOrBarge();
+  if(!alive())return;
+  setLiveState('Ouvindo…');
+  let rec;
+  try{rec=new MediaRecorder(s,pickMime46()?{mimeType:pickMime46()}:undefined)}
+  catch(e){toast('Gravador não disponível neste aparelho.');endLive(true);return}
+  _liveRec=rec;const chunks=[];let spoke=false,silenceSince=0,peak=0;
+  const t0=Date.now();let floor=0.03,floorN=0;
+  rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+  rec.onstop=async()=>{
+   if(!alive())return;
+   const blob=new Blob(chunks,{type:rec.mimeType||'audio/webm'});
+   if(spoke&&peak>0.09&&blob.size>1200){
+    setLiveState('Pensando…');
+    try{
+     let text=await window.__x1transcribe(blob);
+     /* transcricao repetida em loop (eco/ruido): fica so a primeira frase */
+     const parts=text.split(/(?<=[.!?])\s+/).filter(Boolean);
+     if(parts.length>2&&parts.every(p=>norm(p)===norm(parts[0])))text=parts[0];
+     failures=0;
+     if(text&&alive()){
+      await window.handle(text);
+      await waitSpeechOrBarge();
+     }
+    }catch(e){
+     failures++;
+     if(alive()&&failures===1)toast('Não consegui transcrever agora. Fala de novo, estou ouvindo.');
+     await sleep(Math.min(3000,500*failures));
+    }
+   }
+   if(alive())setTimeout(segment,120);
+  };
+  try{rec.start(250)}catch(e){if(alive())setTimeout(segment,700);return}
+  (function watch(){
+   if(!alive()||rec.state!=='recording')return;
+   const v=level(),now=Date.now();peak=Math.max(peak,v);
+   if(now-t0<700&&!spoke){floor=(floor*floorN+v)/(floorN+1);floorN++}
+   const thr=Math.max(0.065,Math.min(floor,0.05)*2.4);
+   if(v>thr){spoke=true;silenceSince=0;setLiveState('Ouvindo você…')}
+   else if(spoke&&!silenceSince)silenceSince=now;
+   if((spoke&&silenceSince&&now-silenceSince>950&&now-t0>800)||
+      now-t0>15000||(!spoke&&now-t0>8000)){
+    try{rec.stop()}catch(e){}return}
+   setTimeout(watch,90)})();
+ };
+ segment();
+};
+
+/* ---------- camera/galeria: sem travar a tela em foto gigante ---------- */
+const _snap=window.snapPhoto;
+if(typeof _snap==='function')window.snapPhoto=function(){
+ const v=$id('gcamVideo');
+ if(v&&v.videoWidth>1920){ /* captura no maximo 1920: filtro rapido, sem congelar */
+  const c=document.createElement('canvas');
+  const s=1920/v.videoWidth;c.width=1920;c.height=Math.round(v.videoHeight*s);
+  const x=c.getContext('2d');
+  const trk=_gcamStream&&_gcamStream.getVideoTracks()[0];
+  if(!trk||trk.readyState!=='live'){toast('Câmera ainda abrindo…');return}
+  if(typeof _gcamFacing!=='undefined'&&_gcamFacing==='user'){x.translate(c.width,0);x.scale(-1,1)}
+  x.drawImage(v,0,0,c.width,c.height);
+  _shot=c;_base=cloneCanvas(c);_history=[];
+  closeGcam();$id('gcamPreview').classList.add('on');applyFilter('beleza');
+  return;
+ }
+ return _snap.apply(this,arguments);
+};
+const _renderGal=window.renderGallery;
+if(typeof _renderGal==='function')window.renderGallery=async function(){
+ const r=await Promise.resolve(_renderGal.apply(this,arguments)).catch(()=>{});
+ try{const g=$id('galGrid');
+  if(g&&g.children.length>90){ /* grade leve: mostra as 90 mais recentes */
+   [...g.children].slice(90).forEach(el=>el.remove());
+   const cnt=$id('galCount');if(cnt)cnt.textContent+=' · mostrando as 90 mais recentes';
+  }}catch(e){}
+ return r;
+};
+/* sair da camera/galeria sempre para o stream (sem camera ligada escondida) */
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden&&typeof stopGcamStream==='function'){
+  const g=$id('gcam');if(g&&!g.classList.contains('on'))stopGcamStream();
+ }});
+
+window.__x1v46={speechBusy,confirmOpen,looksLikeCreate,isYes,isNo,
+ live:()=>!!window._liveOn,
+ color:()=>document.body.classList.contains('voice-masc')?'azul':'verde'};
+/* SW novo assume e recarrega uma vez (sai do cache v44) */
+if('serviceWorker' in navigator&&navigator.serviceWorker.controller){
+ let reloaded=false;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{
+  if(reloaded||sessionStorage.getItem('x1_sw_v46'))return;
+  reloaded=true;sessionStorage.setItem('x1_sw_v46','1');location.reload()});
+ navigator.serviceWorker.getRegistration().then(r=>{if(r)r.update()}).catch(()=>{})}
+})();
+</script>
 </body></html>
