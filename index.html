@@ -43,11 +43,13 @@ body.talking .bigtime,body.talking .date{opacity:0}
 .ask{display:flex;gap:8px;align-items:center;background:rgba(10,16,28,.94);border:1.5px solid #3b82f6;border-radius:999px;padding:6px 6px 6px 16px;margin-top:10px;box-shadow:0 0 24px rgba(59,130,246,.38)}
 .ask input{flex:1;background:none;border:0;outline:0;color:#fff;font-size:16px;min-width:0}
 .ask button{border:0;border-radius:50%;width:42px;height:42px;background:#12233f;color:#fff;font-size:18px;cursor:pointer;flex:0 0 auto}
-#orbWrap{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;z-index:25;background:rgba(0,0,0,.25)}
+#orbWrap{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;z-index:40;background:radial-gradient(900px 700px at 50% 38%,#0a1a38 0%,#02040a 58%,#000 100%)}
+body.live-on .status,body.live-on .date,body.live-on .bigtime,body.live-on .clock,body.live-on #created,body.live-on #centerBtn,body.live-on #dock,body.live-on #pageDots,body.live-on .homebar,body.live-on #mini,body.live-on #reply,body.live-on #composer,body.live-on .arc{display:none!important}
+#liveEnd{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 42px);transform:translateX(-50%);border:1px solid rgba(248,113,113,.65);background:rgba(69,10,10,.72);color:#fff;border-radius:999px;padding:16px 44px;font-size:17px;font-weight:700;cursor:pointer;box-shadow:0 18px 44px rgba(0,0,0,.65);backdrop-filter:blur(14px)}
+#liveEnd:active{transform:translateX(-50%) scale(.95);background:rgba(153,27,27,.85)}
 #orbWrap.on{display:flex}
-#orb{width:min(56vw,272px);height:min(56vw,272px);border-radius:50%;background:radial-gradient(circle at 35% 30%,#dbeafe,#60a5fa 28%,#1d4ed8 58%,#020617 78%);box-shadow:0 0 0 2px rgba(147,197,253,.5),0 0 70px rgba(59,130,246,.75),inset 0 0 60px rgba(255,255,255,.25);animation:breathe 3.2s ease-in-out infinite;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:700;letter-spacing:.12em}
+#orb{width:min(74vw,348px);height:min(74vw,348px);cursor:pointer;border-radius:50%;background:radial-gradient(circle at 35% 30%,#dbeafe,#60a5fa 28%,#1d4ed8 58%,#020617 78%);box-shadow:0 0 0 2px rgba(147,197,253,.5),0 0 70px rgba(59,130,246,.75),inset 0 0 60px rgba(255,255,255,.25);animation:breathe 3.2s ease-in-out infinite;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:700;letter-spacing:.12em}
 @keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
-#orbLabel{margin-top:22px;color:#dbeafe;letter-spacing:.22em;font-size:12px;text-align:center;padding:0 20px}
 .row{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap;justify-content:center;padding:0 14px}
 .btn{border:1px solid rgba(147,197,253,.5);background:rgba(10,20,40,.88);color:#fff;border-radius:999px;padding:12px 20px;font-size:15px;cursor:pointer}
 .btn.primary{background:#2563eb;border-color:#2563eb}
@@ -214,7 +216,10 @@ body[data-mascot="sleeping"] .mascot .m-zzz{opacity:.95}
 /* ===== v9: uso real completo ===== */
 #dock{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 46px);z-index:19;display:flex;justify-content:space-between;padding:0 34px;pointer-events:none}
 #dock .dockBtn{pointer-events:auto;width:64px;background:none;border:0;color:#fff;cursor:pointer;padding:0;text-align:center}
-#dock .dockBtn .ic{width:56px;height:56px;margin:0 auto 5px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:25px;background:linear-gradient(160deg,rgba(37,60,105,.92),rgba(7,12,24,.92));border:1px solid rgba(147,197,253,.55);box-shadow:0 16px 34px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.14)}
+#dock .dockBtn .ic{width:60px;height:60px;padding:0;overflow:hidden;background:#01040a;margin:0 auto 5px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:25px;background:linear-gradient(160deg,rgba(37,60,105,.92),rgba(7,12,24,.92));border:1px solid rgba(147,197,253,.55);box-shadow:0 16px 34px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.14)}
+#dock .dockBtn .ic svg{width:100%;height:100%;display:block}
+.x1ic{width:25px;height:25px;vertical-align:-7px;border-radius:7px}
+.x1icSm{width:21px;height:21px;vertical-align:-5px;border-radius:6px}
 #dock .dockBtn b{font-size:11px;font-weight:600;text-shadow:0 2px 10px #000}
 #dock .dockBtn:active .ic{transform:scale(.93)}
 #created{left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 150px);overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 0 0;gap:0}
@@ -295,21 +300,19 @@ body.talking #dock,body.talking #pageDots{opacity:0;pointer-events:none}
 <span class="mascot-slot" id="menuMascot"></span><div class="agentname">AURA<span>◠</span></div>
 <div class="sub">Eu sou a AURA<br>sua agente no AETHER X1</div>
 <div class="wave" id="wave"></div>
-<button class="opt" onclick="activate()">✦ Como posso te ajudar agora?</button>
+<button class="opt" onclick="startLive()">✦ Como posso te ajudar agora?</button>
 <button class="opt" onclick="startText()">💬 Conversar<small>Pergunte, planeje, execute</small></button>
 <button class="opt" onclick="quick('criar uma tarefa para hoje')">▦ Executar tarefa<small>Crie, organize, acompanhe</small></button>
 <button class="opt" onclick="quick('agendar um compromisso')">▣ Agendar<small>Reuniões, lembretes, rotinas</small></button>
 <button class="opt" id="menuAppsBtn" onclick="openStore()">▦ Apps<small>WhatsApp, Instagram e mais, instalados na Home</small></button>
 <button class="opt" id="menuMailBtn" onclick="openMail()">✉ E-mail<small>Seu e-mail nativo grátis, caixa aqui dentro</small></button>
 <button class="opt" onclick="openNotifs()">🔔 Notificações<small id="notifSub">Agenda, lembretes e aprovações</small></button>
-<button class="opt" onclick="activate()">⚡ Foco<small>Ativar modo de execução</small></button>
-<div class="voiceRow" style="margin:0 0 10px"><button class="voiceBtn" id="menuVoiceFem" onclick="setVoiceChoice('fem',true)"><b>♀ AURA</b><small>voz feminina elegante</small></button><button class="voiceBtn" id="menuVoiceMasc" onclick="setVoiceChoice('masc',true)"><b>♂ AURA Voz Masculina</b><small>grave, forte, presença</small></button></div>
+<button class="opt" onclick="startLive()">⚡ Foco<small>Ativar modo de execução</small></button>
+<div class="voiceRow" style="margin:0 0 10px"><button class="voiceBtn" id="menuVoiceFem" onclick="setVoiceChoice('fem',true)"><b>♀ AURA</b><small>feminina · elegante e viva</small></button><button class="voiceBtn" id="menuVoiceMasc" onclick="setVoiceChoice('masc',true)"><b>♂ AURA Voz Masculina</b><small>masculina · grave e humana</small></button></div>
 <div class="ask"><span>＋</span><input id="menuInput" placeholder="Fale com a AURA..."><button onclick="sendFrom('menuInput')">🎙</button></div>
 </section>
 
-<div id="orbWrap"><div id="orb"><span class="mascot-slot"></span></div><div id="orbLabel">AO VIVO · OUVINDO VOCÊ</div>
-<div class="row"><button class="btn" id="orbVoiceFem" onclick="setVoiceChoice('fem',true)">♀ Feminina</button><button class="btn" id="orbVoiceMasc" onclick="setVoiceChoice('masc',true)">♂ Masculina</button></div>
-<div class="row"><button class="btn primary" onclick="startLive()">🎙 Live</button><button class="btn" onclick="toggleCam('user')">Câmera frontal</button><button class="btn" onclick="toggleCam('environment')">Câmera traseira</button><button class="btn" onclick="startText()">Texto</button><button class="btn" onclick="goHome()">Fechar</button></div></div>
+<div id="orbWrap"><div id="orb" onclick="orbTap()" title="AURA" aria-label="AURA ao vivo"><span class="mascot-slot"></span></div><button id="liveEnd" onclick="endLive()">Encerrar</button></div>
 
 <div id="mini"><div id="typing"><i></i><i></i><i></i></div><div id="miniOrb"><span class="mascot-slot"></span></div></div>
 <div id="reply"></div>
@@ -320,7 +323,55 @@ body.talking #dock,body.talking #pageDots{opacity:0;pointer-events:none}
 <div class="yesno"><button id="no" onclick="answer(false)">Não</button><button id="yes" onclick="answer(true)">Sim</button></div></div>
 
 <section id="chat"><div style="display:flex;justify-content:space-between;align-items:center"><span><span class="mascot-slot" id="chatMascot"></span><b style="font-size:22px">AURA</b></span><button class="btn" onclick="closeChat()">Voltar</button></div>
-<div id="msgs"></div><div class="ask"><span class="chatTools"><button onclick="chatAttach()" title="Anexar arquivo">＋</button><button onclick="closeChat();openGcam()" title="Câmera">📷</button><button onclick="closeChat();openGallery()" title="Galeria">🖼</button></span><input id="chatInput" placeholder="Mensagem para a AURA..."><button onclick="chatAudio(this)" title="Áudio">🎙</button><button onclick="sendFrom('chatInput')">➤</button></div></section>
+<div id="msgs"></div><div class="ask"><span class="chatTools"><button onclick="chatAttach()" title="Anexar arquivo">＋</button><button onclick="closeChat();openGcam()" title="Câmera"><svg class="x1ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Câmera AETHER X1">
+  <defs>
+    <radialGradient id="body3" cx="72%" cy="12%" r="95%">
+      <stop offset="0%" stop-color="#1e3a5f"/><stop offset="48%" stop-color="#071426"/><stop offset="100%" stop-color="#01040a"/>
+    </radialGradient>
+    <radialGradient id="lens3" cx="38%" cy="30%" r="80%">
+      <stop offset="0%" stop-color="#e0f2fe"/><stop offset="28%" stop-color="#38bdf8"/><stop offset="62%" stop-color="#075985"/><stop offset="100%" stop-color="#01040a"/>
+    </radialGradient>
+    <linearGradient id="rim3" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0284c7"/><stop offset="55%" stop-color="#f0f9ff"/><stop offset="100%" stop-color="#22d3ee"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="88" height="88" rx="24" fill="url(#body3)"/>
+  <rect x="4" y="4" width="88" height="88" rx="24" fill="none" stroke="#7dd3fc" stroke-opacity=".55" stroke-width="1.6"/>
+  <path d="M34 25l7-10h14l7 10" fill="#0b1d33" stroke="#bae6fd" stroke-opacity=".7" stroke-width="1.6" stroke-linejoin="round"/>
+  <rect x="13" y="25" width="70" height="52" rx="15" fill="#04101f" stroke="#7dd3fc" stroke-opacity=".65" stroke-width="1.8"/>
+  <path d="M13 38h70" stroke="#164e8f" stroke-width="2"/>
+  <circle cx="48" cy="52" r="21" fill="#01040a" stroke="url(#rim3)" stroke-width="3.6"/>
+  <circle cx="48" cy="52" r="14.5" fill="url(#lens3)"/>
+  <circle cx="48" cy="52" r="7" fill="#01040a"/>
+  <circle cx="42.5" cy="46" r="3.4" fill="#fff" opacity=".95"/>
+  <path d="M31 40a21 21 0 0 1 27-13" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="74" cy="33" r="3.2" fill="#22d3ee"/>
+  <rect x="18" y="30" width="13" height="4.6" rx="2.3" fill="#bae6fd" opacity=".9"/>
+  <path d="M76 14l1.7 4.2L82 20l-4.3 1.6L76 26l-1.7-4.4L70 20l4.3-1.8z" fill="#e0f2fe"/>
+  <path d="M22 84h52" stroke="#22d3ee" stroke-width="2.6" stroke-linecap="round" opacity=".85"/>
+</svg></button><button onclick="closeChat();openGallery()" title="Galeria"><svg class="x1ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Galeria AETHER X1">
+  <defs>
+    <radialGradient id="sky4" cx="72%" cy="18%" r="90%">
+      <stop offset="0%" stop-color="#164e8f"/><stop offset="45%" stop-color="#07182f"/><stop offset="100%" stop-color="#01040a"/>
+    </radialGradient>
+    <linearGradient id="ring4" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0ea5e9"/><stop offset="55%" stop-color="#e0f2fe"/><stop offset="100%" stop-color="#22d3ee"/>
+    </linearGradient>
+    <linearGradient id="land4" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#082f5f"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="88" height="88" rx="24" fill="url(#sky4)"/>
+  <rect x="4" y="4" width="88" height="88" rx="24" fill="none" stroke="#7dd3fc" stroke-opacity=".55" stroke-width="1.6"/>
+  <circle cx="48" cy="42" r="27" fill="#020617"/>
+  <circle cx="48" cy="42" r="27" fill="none" stroke="url(#ring4)" stroke-width="3.4"/>
+  <path d="M25 38a27 27 0 0 1 38-22" fill="none" stroke="#fff" stroke-width="4.6" stroke-linecap="round"/>
+  <path d="M70 18l2.2 5.4L78 25l-5.8 1.8L70 32l-2.2-5.2L62 25l5.8-1.6z" fill="#e0f2fe"/>
+  <path d="M14 78l18-22 12 13 11-17 27 26z" fill="url(#land4)" opacity=".95"/>
+  <path d="M14 78l18-22 12 13 11-17 27 26" fill="none" stroke="#bae6fd" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M18 84h60" stroke="#22d3ee" stroke-width="2.6" stroke-linecap="round" opacity=".85"/>
+  <circle cx="30" cy="27" r="2" fill="#bae6fd"/><circle cx="78" cy="52" r="1.7" fill="#7dd3fc"/>
+</svg></button></span><input id="chatInput" placeholder="Mensagem para a AURA..."><button onclick="chatAudio(this)" title="Áudio">🎙</button><button onclick="sendFrom('chatInput')">➤</button></div></section>
 
 <!-- TELA DE INÍCIO -->
 <section id="splash" class="screen">
@@ -362,7 +413,33 @@ body.talking #dock,body.talking #pageDots{opacity:0;pointer-events:none}
 <button class="finger" onclick="webauthnUnlock()" title="Digital / desbloquear">🖐</button>
 <div class="lockBottom"><button class="lockRound" onclick="toast('Lanterna: ligue pela central do seu aparelho nesta versão.')" title="Lanterna">🔦</button>
 <span class="lockHint">Deslize para desbloquear</span>
-<button class="lockRound" onclick="tryUnlock(true)" title="Câmera">📷</button></div>
+<button class="lockRound" onclick="tryUnlock(true)" title="Câmera"><svg class="x1ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Câmera AETHER X1">
+  <defs>
+    <radialGradient id="body5" cx="72%" cy="12%" r="95%">
+      <stop offset="0%" stop-color="#1e3a5f"/><stop offset="48%" stop-color="#071426"/><stop offset="100%" stop-color="#01040a"/>
+    </radialGradient>
+    <radialGradient id="lens5" cx="38%" cy="30%" r="80%">
+      <stop offset="0%" stop-color="#e0f2fe"/><stop offset="28%" stop-color="#38bdf8"/><stop offset="62%" stop-color="#075985"/><stop offset="100%" stop-color="#01040a"/>
+    </radialGradient>
+    <linearGradient id="rim5" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0284c7"/><stop offset="55%" stop-color="#f0f9ff"/><stop offset="100%" stop-color="#22d3ee"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="88" height="88" rx="24" fill="url(#body5)"/>
+  <rect x="4" y="4" width="88" height="88" rx="24" fill="none" stroke="#7dd3fc" stroke-opacity=".55" stroke-width="1.6"/>
+  <path d="M34 25l7-10h14l7 10" fill="#0b1d33" stroke="#bae6fd" stroke-opacity=".7" stroke-width="1.6" stroke-linejoin="round"/>
+  <rect x="13" y="25" width="70" height="52" rx="15" fill="#04101f" stroke="#7dd3fc" stroke-opacity=".65" stroke-width="1.8"/>
+  <path d="M13 38h70" stroke="#164e8f" stroke-width="2"/>
+  <circle cx="48" cy="52" r="21" fill="#01040a" stroke="url(#rim5)" stroke-width="3.6"/>
+  <circle cx="48" cy="52" r="14.5" fill="url(#lens5)"/>
+  <circle cx="48" cy="52" r="7" fill="#01040a"/>
+  <circle cx="42.5" cy="46" r="3.4" fill="#fff" opacity=".95"/>
+  <path d="M31 40a21 21 0 0 1 27-13" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="74" cy="33" r="3.2" fill="#22d3ee"/>
+  <rect x="18" y="30" width="13" height="4.6" rx="2.3" fill="#bae6fd" opacity=".9"/>
+  <path d="M76 14l1.7 4.2L82 20l-4.3 1.6L76 26l-1.7-4.4L70 20l4.3-1.8z" fill="#e0f2fe"/>
+  <path d="M22 84h52" stroke="#22d3ee" stroke-width="2.6" stroke-linecap="round" opacity=".85"/>
+</svg></button></div>
 </section>
 
 <div id="pinpad"><div style="letter-spacing:.3em;font-size:13px;color:#cbd5e1">DIGITE SEU PIN</div>
@@ -437,9 +514,9 @@ body.talking #dock,body.talking #pageDots{opacity:0;pointer-events:none}
 
 <div class="sec">Agente e versão</div>
 <div class="card"><div class="cardRow"><div><h3>AURA · Versão 9</h3><p>Agente nova e própria do AETHER X1, com voz única dela. Kivryn fora do produto; ponte opcional só por login/conexões. Evolui nas próximas versões dentro do mesmo aparelho.</p></div>
-<button class="miniBtn" onclick="closePanels();activate()">Abrir</button><button class="miniBtn" onclick="speakAura('Olá. Eu sou a AURA, a agente do seu AETHER X1. Estou aqui, viva dentro do seu aparelho, para criar, organizar e trabalhar por você.',true)">Ouvir a AURA</button></div></div>
+<button class="miniBtn" onclick="closePanels();startLive()">Abrir</button><button class="miniBtn" onclick="speakAura('Oi... eu sou a AURA. Estou aqui, viva dentro do seu aparelho, pra criar, organizar e trabalhar por você.',true)">Ouvir a AURA</button></div></div>
 <div class="card"><div class="cardRow"><div><h3>Voz da AURA</h3><p>Duas vozes super fortes para chamar atenção pela voz. Troca imediata; com backend ligado fala premium, sem ele usa voz local deste aparelho.</p></div><button class="switch on" id="swVoice" onclick="toggleSetting('voice')"></button></div>
-<div class="voiceRow"><button class="voiceBtn" id="setVoiceFem" onclick="setVoiceChoice('fem')"><b>♀ AURA</b><small>Feminina · elegante e atraente</small></button><button class="voiceBtn" id="setVoiceMasc" onclick="setVoiceChoice('masc')"><b>♂ AURA Voz Masculina</b><small>Grave · forte · presença</small></button></div>
+<div class="voiceRow"><button class="voiceBtn" id="setVoiceFem" onclick="setVoiceChoice('fem')"><b>♀ AURA</b><small>Feminina · elegante, calorosa e viva</small></button><button class="voiceBtn" id="setVoiceMasc" onclick="setVoiceChoice('masc')"><b>♂ AURA Voz Masculina</b><small>Masculina · grave, firme e humana</small></button></div>
 <div class="row" style="justify-content:flex-start;padding:0;margin-top:12px"><button class="miniBtn" onclick="hearVoice('fem')">Ouvir feminina</button><button class="miniBtn" onclick="hearVoice('masc')">Ouvir masculina</button></div></div>
 <div class="card"><h3>Memória da AURA</h3><p id="memoryInfo">Memória local da sua conta, neste aparelho.</p><div class="row" style="justify-content:flex-start;padding:0;margin-top:12px"><button class="miniBtn danger" onclick="clearMemory()">Apagar memória</button></div></div>
 <div class="card"><h3>Planos AETHER</h3><p id="planInfo"></p><div class="row" style="justify-content:flex-start;padding:0;margin-top:12px"><button class="miniBtn" onclick="setPlan('X1')">X1 grátis</button><button class="miniBtn" onclick="setPlan('X2')">X2 US$12/mês</button><button class="miniBtn" onclick="setPlan('X3')">X3 US$24/mês</button><button class="miniBtn" onclick="setPlan('X4')">X4 US$249/ano</button></div><p>Limites aplicados aqui no aparelho. Assinatura paga entra depois; trocar aqui só simula o plano para testar os limites.</p><div class="row" style="justify-content:flex-start;padding:0;margin-top:12px"><button class="miniBtn" style="background:#2563eb;font-weight:700" onclick="openUpgrade()">⬆ Upgrade de plano</button></div></div>
@@ -467,15 +544,63 @@ body.talking #dock,body.talking #pageDots{opacity:0;pointer-events:none}
 <button class="miniBtn" onclick="exportData()">Exportar meus dados</button></div></div>
 
 <div class="sec">Sobre</div>
-<div class="card"><h3>AETHER X1</h3><p>Your personal AI operating system.<br><b style="color:#fff">AETHER Systems</b> · Edição virtual v9 · AURA</p></div>
+<div class="card"><h3>AETHER X1</h3><p>Your personal AI operating system.<br><b style="color:#fff">AETHER Systems</b> · Edição virtual v10 · AURA</p></div>
 </div>
 </section>
 
 
 <!-- v9 dock nativo: Galeria e Câmera lado a lado do botão central -->
 <div id="dock">
-<button class="dockBtn" onclick="openGallery()"><span class="ic">🖼</span><b>Galeria</b></button>
-<button class="dockBtn" onclick="openGcam()"><span class="ic">📷</span><b>Câmera</b></button>
+<button class="dockBtn" onclick="openGallery()"><span class="ic"><svg class="" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Galeria AETHER X1">
+  <defs>
+    <radialGradient id="sky1" cx="72%" cy="18%" r="90%">
+      <stop offset="0%" stop-color="#164e8f"/><stop offset="45%" stop-color="#07182f"/><stop offset="100%" stop-color="#01040a"/>
+    </radialGradient>
+    <linearGradient id="ring1" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0ea5e9"/><stop offset="55%" stop-color="#e0f2fe"/><stop offset="100%" stop-color="#22d3ee"/>
+    </linearGradient>
+    <linearGradient id="land1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#082f5f"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="88" height="88" rx="24" fill="url(#sky1)"/>
+  <rect x="4" y="4" width="88" height="88" rx="24" fill="none" stroke="#7dd3fc" stroke-opacity=".55" stroke-width="1.6"/>
+  <circle cx="48" cy="42" r="27" fill="#020617"/>
+  <circle cx="48" cy="42" r="27" fill="none" stroke="url(#ring1)" stroke-width="3.4"/>
+  <path d="M25 38a27 27 0 0 1 38-22" fill="none" stroke="#fff" stroke-width="4.6" stroke-linecap="round"/>
+  <path d="M70 18l2.2 5.4L78 25l-5.8 1.8L70 32l-2.2-5.2L62 25l5.8-1.6z" fill="#e0f2fe"/>
+  <path d="M14 78l18-22 12 13 11-17 27 26z" fill="url(#land1)" opacity=".95"/>
+  <path d="M14 78l18-22 12 13 11-17 27 26" fill="none" stroke="#bae6fd" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M18 84h60" stroke="#22d3ee" stroke-width="2.6" stroke-linecap="round" opacity=".85"/>
+  <circle cx="30" cy="27" r="2" fill="#bae6fd"/><circle cx="78" cy="52" r="1.7" fill="#7dd3fc"/>
+</svg></span><b>Galeria</b></button>
+<button class="dockBtn" onclick="openGcam()"><span class="ic"><svg class="" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Câmera AETHER X1">
+  <defs>
+    <radialGradient id="body2" cx="72%" cy="12%" r="95%">
+      <stop offset="0%" stop-color="#1e3a5f"/><stop offset="48%" stop-color="#071426"/><stop offset="100%" stop-color="#01040a"/>
+    </radialGradient>
+    <radialGradient id="lens2" cx="38%" cy="30%" r="80%">
+      <stop offset="0%" stop-color="#e0f2fe"/><stop offset="28%" stop-color="#38bdf8"/><stop offset="62%" stop-color="#075985"/><stop offset="100%" stop-color="#01040a"/>
+    </radialGradient>
+    <linearGradient id="rim2" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0284c7"/><stop offset="55%" stop-color="#f0f9ff"/><stop offset="100%" stop-color="#22d3ee"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="88" height="88" rx="24" fill="url(#body2)"/>
+  <rect x="4" y="4" width="88" height="88" rx="24" fill="none" stroke="#7dd3fc" stroke-opacity=".55" stroke-width="1.6"/>
+  <path d="M34 25l7-10h14l7 10" fill="#0b1d33" stroke="#bae6fd" stroke-opacity=".7" stroke-width="1.6" stroke-linejoin="round"/>
+  <rect x="13" y="25" width="70" height="52" rx="15" fill="#04101f" stroke="#7dd3fc" stroke-opacity=".65" stroke-width="1.8"/>
+  <path d="M13 38h70" stroke="#164e8f" stroke-width="2"/>
+  <circle cx="48" cy="52" r="21" fill="#01040a" stroke="url(#rim2)" stroke-width="3.6"/>
+  <circle cx="48" cy="52" r="14.5" fill="url(#lens2)"/>
+  <circle cx="48" cy="52" r="7" fill="#01040a"/>
+  <circle cx="42.5" cy="46" r="3.4" fill="#fff" opacity=".95"/>
+  <path d="M31 40a21 21 0 0 1 27-13" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="74" cy="33" r="3.2" fill="#22d3ee"/>
+  <rect x="18" y="30" width="13" height="4.6" rx="2.3" fill="#bae6fd" opacity=".9"/>
+  <path d="M76 14l1.7 4.2L82 20l-4.3 1.6L76 26l-1.7-4.4L70 20l4.3-1.8z" fill="#e0f2fe"/>
+  <path d="M22 84h52" stroke="#22d3ee" stroke-width="2.6" stroke-linecap="round" opacity=".85"/>
+</svg></span><b>Câmera</b></button>
 </div>
 <div id="pageDots"></div>
 
@@ -524,11 +649,59 @@ body.talking #dock,body.talking #pageDots{opacity:0;pointer-events:none}
 
 <!-- GALERIA NATIVA -->
 <section id="gallery" class="panel">
-<div class="panelHead"><h2>🖼 Galeria</h2><button class="btn" onclick="closePanels()">Fechar</button></div>
+<div class="panelHead"><h2><svg class="x1ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Galeria AETHER X1">
+  <defs>
+    <radialGradient id="sky6" cx="72%" cy="18%" r="90%">
+      <stop offset="0%" stop-color="#164e8f"/><stop offset="45%" stop-color="#07182f"/><stop offset="100%" stop-color="#01040a"/>
+    </radialGradient>
+    <linearGradient id="ring6" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0ea5e9"/><stop offset="55%" stop-color="#e0f2fe"/><stop offset="100%" stop-color="#22d3ee"/>
+    </linearGradient>
+    <linearGradient id="land6" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#082f5f"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="88" height="88" rx="24" fill="url(#sky6)"/>
+  <rect x="4" y="4" width="88" height="88" rx="24" fill="none" stroke="#7dd3fc" stroke-opacity=".55" stroke-width="1.6"/>
+  <circle cx="48" cy="42" r="27" fill="#020617"/>
+  <circle cx="48" cy="42" r="27" fill="none" stroke="url(#ring6)" stroke-width="3.4"/>
+  <path d="M25 38a27 27 0 0 1 38-22" fill="none" stroke="#fff" stroke-width="4.6" stroke-linecap="round"/>
+  <path d="M70 18l2.2 5.4L78 25l-5.8 1.8L70 32l-2.2-5.2L62 25l5.8-1.6z" fill="#e0f2fe"/>
+  <path d="M14 78l18-22 12 13 11-17 27 26z" fill="url(#land6)" opacity=".95"/>
+  <path d="M14 78l18-22 12 13 11-17 27 26" fill="none" stroke="#bae6fd" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M18 84h60" stroke="#22d3ee" stroke-width="2.6" stroke-linecap="round" opacity=".85"/>
+  <circle cx="30" cy="27" r="2" fill="#bae6fd"/><circle cx="78" cy="52" r="1.7" fill="#7dd3fc"/>
+</svg> Galeria</h2><button class="btn" onclick="closePanels()">Fechar</button></div>
 <div class="panelBody">
 <div class="row" style="justify-content:flex-start;padding:0;margin:6px 0">
 <button class="miniBtn" onclick="importPhotos()">＋ Trazer do aparelho</button>
-<button class="miniBtn" onclick="closePanels();openGcam()">📷 Tirar foto</button></div>
+<button class="miniBtn" onclick="closePanels();openGcam()"><svg class="x1icSm" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Câmera AETHER X1">
+  <defs>
+    <radialGradient id="body7" cx="72%" cy="12%" r="95%">
+      <stop offset="0%" stop-color="#1e3a5f"/><stop offset="48%" stop-color="#071426"/><stop offset="100%" stop-color="#01040a"/>
+    </radialGradient>
+    <radialGradient id="lens7" cx="38%" cy="30%" r="80%">
+      <stop offset="0%" stop-color="#e0f2fe"/><stop offset="28%" stop-color="#38bdf8"/><stop offset="62%" stop-color="#075985"/><stop offset="100%" stop-color="#01040a"/>
+    </radialGradient>
+    <linearGradient id="rim7" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0284c7"/><stop offset="55%" stop-color="#f0f9ff"/><stop offset="100%" stop-color="#22d3ee"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="88" height="88" rx="24" fill="url(#body7)"/>
+  <rect x="4" y="4" width="88" height="88" rx="24" fill="none" stroke="#7dd3fc" stroke-opacity=".55" stroke-width="1.6"/>
+  <path d="M34 25l7-10h14l7 10" fill="#0b1d33" stroke="#bae6fd" stroke-opacity=".7" stroke-width="1.6" stroke-linejoin="round"/>
+  <rect x="13" y="25" width="70" height="52" rx="15" fill="#04101f" stroke="#7dd3fc" stroke-opacity=".65" stroke-width="1.8"/>
+  <path d="M13 38h70" stroke="#164e8f" stroke-width="2"/>
+  <circle cx="48" cy="52" r="21" fill="#01040a" stroke="url(#rim7)" stroke-width="3.6"/>
+  <circle cx="48" cy="52" r="14.5" fill="url(#lens7)"/>
+  <circle cx="48" cy="52" r="7" fill="#01040a"/>
+  <circle cx="42.5" cy="46" r="3.4" fill="#fff" opacity=".95"/>
+  <path d="M31 40a21 21 0 0 1 27-13" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="74" cy="33" r="3.2" fill="#22d3ee"/>
+  <rect x="18" y="30" width="13" height="4.6" rx="2.3" fill="#bae6fd" opacity=".9"/>
+  <path d="M76 14l1.7 4.2L82 20l-4.3 1.6L76 26l-1.7-4.4L70 20l4.3-1.8z" fill="#e0f2fe"/>
+  <path d="M22 84h52" stroke="#22d3ee" stroke-width="2.6" stroke-linecap="round" opacity=".85"/>
+</svg> Tirar foto</button></div>
 <p style="color:#93a3bb;font-size:13px;line-height:1.5">Ao trazer do aparelho, você permite e escolhe na galeria nativa do celular. As fotos ficam guardadas aqui dentro do X1.</p>
 <input type="file" id="galFile" accept="image/*" multiple style="display:none" onchange="galFromFiles(this)">
 <div class="galGrid" id="galGrid"></div>
@@ -540,7 +713,29 @@ body.talking #dock,body.talking #pageDots{opacity:0;pointer-events:none}
 <video id="gcamVideo" autoplay playsinline muted></video>
 <div id="gcamTop"><button class="roundBtn" onclick="closeGcam()">×</button><span class="brand2">GCAM · X1</span><button class="roundBtn" id="torchBtn" onclick="toggleTorch()">🔦</button></div>
 <div id="gcamBar"><div class="gcamRow">
-<button class="roundBtn" onclick="closeGcam();openGallery()">🖼</button>
+<button class="roundBtn" onclick="closeGcam();openGallery()"><svg class="x1ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Galeria AETHER X1">
+  <defs>
+    <radialGradient id="sky8" cx="72%" cy="18%" r="90%">
+      <stop offset="0%" stop-color="#164e8f"/><stop offset="45%" stop-color="#07182f"/><stop offset="100%" stop-color="#01040a"/>
+    </radialGradient>
+    <linearGradient id="ring8" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0ea5e9"/><stop offset="55%" stop-color="#e0f2fe"/><stop offset="100%" stop-color="#22d3ee"/>
+    </linearGradient>
+    <linearGradient id="land8" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#082f5f"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="88" height="88" rx="24" fill="url(#sky8)"/>
+  <rect x="4" y="4" width="88" height="88" rx="24" fill="none" stroke="#7dd3fc" stroke-opacity=".55" stroke-width="1.6"/>
+  <circle cx="48" cy="42" r="27" fill="#020617"/>
+  <circle cx="48" cy="42" r="27" fill="none" stroke="url(#ring8)" stroke-width="3.4"/>
+  <path d="M25 38a27 27 0 0 1 38-22" fill="none" stroke="#fff" stroke-width="4.6" stroke-linecap="round"/>
+  <path d="M70 18l2.2 5.4L78 25l-5.8 1.8L70 32l-2.2-5.2L62 25l5.8-1.6z" fill="#e0f2fe"/>
+  <path d="M14 78l18-22 12 13 11-17 27 26z" fill="url(#land8)" opacity=".95"/>
+  <path d="M14 78l18-22 12 13 11-17 27 26" fill="none" stroke="#bae6fd" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M18 84h60" stroke="#22d3ee" stroke-width="2.6" stroke-linecap="round" opacity=".85"/>
+  <circle cx="30" cy="27" r="2" fill="#bae6fd"/><circle cx="78" cy="52" r="1.7" fill="#7dd3fc"/>
+</svg></button>
 <button class="shutter" onclick="snapPhoto()" aria-label="Tirar foto"></button>
 <button class="roundBtn" onclick="flipGcam()">⇄</button>
 </div><p style="text-align:center;color:#c4cddd;font-size:12.5px;margin:12px 0 0" id="gcamHint">Frontal ou traseira do seu aparelho. A foto fica no X1; só vai pra galeria do celular com seu Sim.</p></div>
@@ -665,7 +860,7 @@ function tryUnlock(cam){unlockCam=!!cam;
 if(store.get('x1_pin',null)){pinEntry='';drawPin();$('pinpad').classList.add('on')}
 else unlock()}
 function unlock(){show(null);$('pinpad').classList.remove('on');toast('Desbloqueado');
-if(unlockCam){activate();toggleCam('environment')}unlockCam=false}
+if(unlockCam){openGcam()}unlockCam=false}
 function closePin(){$('pinpad').classList.remove('on')}
 function drawPin(){document.querySelectorAll('#pinDots i').forEach((d,i)=>d.classList.toggle('full',i<pinEntry.length))}
 [1,2,3,4,5,6,7,8,9,'',0,'⌫'].forEach(k=>{const b=document.createElement('button');b.textContent=k;
@@ -706,9 +901,10 @@ function toast(t){const el=$('toast');el.textContent=t;el.style.display='block';
 /* botão central abre o menu */
 function openMenu(){setMascot('calm');$('menu').classList.add('open')}
 function closeMenu(){$('menu').classList.remove('open')}
-function activate(){setMascot('live');if(!store.get('x1_aura_intro',false)){store.set('x1_aura_intro',true);setTimeout(()=>speakAura('Eu sou a AURA, a agente do seu AETHER X1.'),350)}closeMenu();closePanels();document.body.classList.remove('talking');$('reply').style.display='none';$('mini').classList.remove('on');$('composer').classList.remove('on');$('orbWrap').classList.add('on')}
-function goHome(){setMascot('calm');closeMenu();closePanels();closeGcam&&closeGcam();const gp=$('gcamPreview');if(gp)gp.classList.remove('on');$('orbWrap').classList.remove('on');$('mini').classList.remove('on');$('composer').classList.remove('on');$('chat').classList.remove('on');$('reply').style.display='none';document.body.classList.remove('talking');stopCam();renderCreated()}
-function startText(){setMascot('thinking');closeMenu();closePanels();$('orbWrap').classList.remove('on');document.body.classList.add('talking');$('mini').classList.add('on');$('composer').classList.add('on');setTimeout(()=>$('textInput').focus(),250)}
+function activate(){setMascot('live');closeMenu();closePanels();document.body.classList.remove('talking');document.body.classList.add('live-on');$('reply').style.display='none';$('mini').classList.remove('on');$('composer').classList.remove('on');$('orbWrap').classList.add('on')}
+function orbTap(){if(window._awaitingProfile){clearTimeout(window._onboardTimer);window._awaitingProfile=false;endLive(true);startText();openChat();return}if(!window._liveOn)startLive()}
+function goHome(){if(window._liveOn)endLive(true);document.body.classList.remove('live-on');setMascot('calm');closeMenu();closePanels();closeGcam&&closeGcam();const gp=$('gcamPreview');if(gp)gp.classList.remove('on');$('orbWrap').classList.remove('on');$('mini').classList.remove('on');$('composer').classList.remove('on');$('chat').classList.remove('on');$('reply').style.display='none';document.body.classList.remove('talking');stopCam();renderCreated()}
+function startText(){document.body.classList.remove('live-on');setMascot('thinking');closeMenu();closePanels();$('orbWrap').classList.remove('on');document.body.classList.add('talking');$('mini').classList.add('on');$('composer').classList.add('on');setTimeout(()=>$('textInput').focus(),250)}
 function openChat(){$('chat').classList.add('on')}
 function closeChat(){$('chat').classList.remove('on')}
 function openSettings(){closeMenu();refreshSettings();$('settings').classList.add('on')}
@@ -783,12 +979,12 @@ const femRe=/female|maria|luciana|francisca|camila|vitoria|vitória|google portu
 const mascRe=/male|daniel|felipe|ricardo|antonio|antônio|joão|joao|diego/i;
 return (masc?pt.find(v=>mascRe.test(v.name)&&!femRe.test(v.name)):pt.find(v=>femRe.test(v.name)))||pt[0]||vs[0]||null}
 function refreshVoiceUI(){const c=voiceChoice();
-[['menuVoiceFem','fem'],['setVoiceFem','fem'],['orbVoiceFem','fem'],['menuVoiceMasc','masc'],['setVoiceMasc','masc'],['orbVoiceMasc','masc']].forEach(([id,v])=>{const el=$(id);if(el)el.classList.toggle('on',c===v)})}
+[['menuVoiceFem','fem'],['setVoiceFem','fem'],['menuVoiceMasc','masc'],['setVoiceMasc','masc']].forEach(([id,v])=>{const el=$(id);if(el)el.classList.toggle('on',c===v)})}
 function setVoiceChoice(c,hear){store.set('x1_voice_choice',c==='masc'?'masc':'fem');refreshVoiceUI();stopAuraVoice();
-toast(c==='masc'?'AURA Voz Masculina ativa: grave, forte, presença.':'AURA feminina ativa: elegante e atraente.');
+toast(c==='masc'?'AURA Voz Masculina ativa: masculina · grave e humana.':'AURA feminina ativa: elegante, calorosa e viva.');
 if(hear)hearVoice(c)}
 function hearVoice(c){const prev=voiceChoice();store.set('x1_voice_choice',c);refreshVoiceUI();
-speakAura(c==='masc'?'Eu sou a AURA. Voz grave, forte e com presença, viva dentro do seu AETHER X1 para comandar e criar por você.':'Olá. Eu sou a AURA, elegante e viva dentro do seu AETHER X1, para criar, organizar e trabalhar por você.',true)}
+speakAura(c==='masc'?'Oi. Eu sou a AURA... Estou aqui, dentro do seu X1. É só me chamar, que eu resolvo.':'Oi... eu sou a AURA. Estou aqui com você, dentro do seu X1. Me pede o que precisar.',true)}
 /* Voz premium AURA: backend /api/aura (OpenAI TTS, chave só em env Vercel).
    Sem chave/offline: fallback honesto speechSynthesis local, nunca fingindo premium. */
 const _voiceCache=new Map();let _voiceAudio=null,_voiceCtx=null,_voiceRaf=0,_voiceSeq=0;
@@ -807,36 +1003,85 @@ document.querySelectorAll('.mascot .m-mouth').forEach(m=>m.style.transform=`scal
 if(!audio.paused&&!audio.ended)_voiceRaf=requestAnimationFrame(tick);
 else{document.documentElement.style.setProperty('--voice',0);document.querySelectorAll('.mascot .m-mouth').forEach(m=>m.style.transform='')}};
 tick()}catch(e){/* sem WebAudio: animação talking segue */}}
+/* Prepara o texto para soar como gente falando: sem símbolos/markdown/link,
+   frases curtas, pontuação de respiro. A voz lê isso, não o texto da tela. */
+function prepareSpeech(text){
+ let t=String(text||'')
+  .replace(/<[^>]+>/g,' ')
+  .replace(/https?:\/\/\S+/g,' ')
+  .replace(/[*_`#>|~]/g,' ')
+  .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu,' ')
+  .replace(/\bUS\$\s?(\d+)/g,'$1 dólares')
+  .replace(/\bR\$\s?(\d+)/g,'$1 reais')
+  .replace(/\s*[-–—]\s*/g,', ')
+  .replace(/\s*;\s*/g,'. ')
+  .replace(/\s+/g,' ').trim();
+ if(t&&!/[.!?…]$/.test(t))t+='.';
+ return t}
+function speechChunks(text,max){
+ const parts=prepareSpeech(text).match(/[^.!?…]+[.!?…]+|[^.!?…]+$/g)||[];
+ const out=[];let cur='';
+ for(const part of parts){const piece=part.trim();if(!piece)continue;
+  if(cur&&((cur+' '+piece).length>max)){out.push(cur);cur=piece}
+  else cur=cur?cur+' '+piece:piece;
+  while(cur.length>max){let cut=cur.lastIndexOf(',',max);if(cut<60)cut=cur.lastIndexOf(' ',max);
+   if(cut<40)cut=max;
+   out.push(cur.slice(0,cut).trim()+'.');cur=cur.slice(cut+1).trim()}}
+ if(cur)out.push(cur);
+ return out.filter(Boolean)}
 function speakLocal(text,force,seq){if(seq!==_voiceSeq)return;
-if(!('speechSynthesis' in window)){if(force)toast('Voz não disponível neste navegador.');setMascot('calm');return}
-try{const u=new SpeechSynthesisUtterance(text);
-u.lang=(typeof locale==='function'?locale():'pt-BR');if(voiceChoice()==='masc'){u.pitch=0.55;u.rate=0.9}else{u.pitch=0.86;u.rate=0.93}u.volume=1;const v=auraVoice();if(v)u.voice=v;
-u.onstart=()=>{if(seq===_voiceSeq)setMascot('talking')};
-u.onend=()=>{if(seq===_voiceSeq)setMascot('calm')};
-u.onerror=()=>{if(seq===_voiceSeq)setMascot('calm')};
-speechSynthesis.speak(u)}catch(e){setMascot('calm')}}
-async function speakAura(text,force){text=String(text||'').replace(/<[^>]+>/g,'').trim();if(!text)return;
-if(!settings().voice||(!_userActivated&&!force))return;
-const seq=++_voiceSeq;stopAuraVoice();
-const p=plan(),L=PLANS[p],u=usage(),spoken=text.slice(0,L.voiceChars);
-if((u.voice||0)>=L.voiceDay){if(force)toast(`Limite de voz do plano ${p} atingido hoje (${L.voiceDay} falas).`);return}
-const cacheKey=p+'|'+voiceChoice()+'|'+spoken;
-try{let url=_voiceCache.get(cacheKey);
-if(!url){const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),20000);
-const r=await fetch('/api/aura',{method:'POST',headers:{'Content-Type':'application/json'},signal:ctl.signal,
-body:JSON.stringify({action:'tts',text:spoken,plan:p,voiceChoice:voiceChoice()})});clearTimeout(to);
-if(!r.ok)throw new Error('tts_'+r.status);
-const blob=await r.blob();if(!blob.size||!/audio/.test(blob.type||'audio/mpeg'))throw new Error('tts_empty');
-url=URL.createObjectURL(blob);
-if(spoken.length<=320){_voiceCache.set(cacheKey,url);
-if(_voiceCache.size>24){const first=_voiceCache.keys().next().value;URL.revokeObjectURL(_voiceCache.get(first));_voiceCache.delete(first)}}}
-if(seq!==_voiceSeq)return;
-const audio=new Audio(url);_voiceAudio=audio;audio.preload='auto';
-audio.onplay=()=>{if(seq===_voiceSeq){setMascot('talking');mouthByLevel(audio)}};
-audio.onended=()=>{if(seq===_voiceSeq){setMascot('calm');document.documentElement.style.setProperty('--voice',0)}};
-audio.onerror=()=>{if(seq===_voiceSeq)speakLocal(spoken,force,seq)};
-const uu=usage();uu.voice=(uu.voice||0)+1;store.set('x1_usage',uu);
-await audio.play()}catch(e){if(seq===_voiceSeq)speakLocal(spoken,force,seq)}}
+ if(!('speechSynthesis' in window)){if(force)toast('Voz não disponível neste navegador.');setMascot('calm');return}
+ /* fallback honesto: voz do aparelho, sem pitch forçado (pitch extremo = robô),
+    frase por frase com respiro natural entre elas */
+ try{const chunks=speechChunks(text,180);let i=0;
+ const next=()=>{if(seq!==_voiceSeq)return;
+  if(i>=chunks.length){setMascot(document.body.classList.contains('live-on')?'live':'calm');return}
+  const u=new SpeechSynthesisUtterance(chunks[i++]);
+  u.lang=(typeof locale==='function'?locale():'pt-BR');
+  if(voiceChoice()==='masc'){u.pitch=0.78;u.rate=0.97}else{u.pitch=1.0;u.rate=0.98}
+  u.volume=1;const v=auraVoice();if(v)u.voice=v;
+  u.onstart=()=>{if(seq===_voiceSeq)setMascot('talking')};
+  u.onend=()=>setTimeout(next,140);
+  u.onerror=()=>setTimeout(next,60);
+  speechSynthesis.speak(u)};
+ next()}catch(e){setMascot('calm')}}
+async function fetchVoiceChunk(chunk,p){
+ const cacheKey=p+'|'+voiceChoice()+'|'+chunk;
+ let url=_voiceCache.get(cacheKey);if(url)return url;
+ const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),25000);
+ const r=await fetch('/api/aura',{method:'POST',headers:{'Content-Type':'application/json'},signal:ctl.signal,
+ body:JSON.stringify({action:'tts',text:chunk,plan:p,voiceChoice:voiceChoice(),
+  lang:(typeof currentLang==='function'?currentLang():'pt')})});clearTimeout(to);
+ if(!r.ok)throw new Error('tts_'+r.status);
+ const blob=await r.blob();if(!blob.size||!/audio/.test(blob.type||'audio/mpeg'))throw new Error('tts_empty');
+ url=URL.createObjectURL(blob);
+ if(chunk.length<=320){_voiceCache.set(cacheKey,url);
+  if(_voiceCache.size>32){const first=_voiceCache.keys().next().value;URL.revokeObjectURL(_voiceCache.get(first));_voiceCache.delete(first)}}
+ return url}
+function playVoiceChunk(url,seq){return new Promise((resolve,reject)=>{
+ const audio=new Audio(url);_voiceAudio=audio;audio.preload='auto';
+ audio.onplay=()=>{if(seq===_voiceSeq){setMascot('talking');mouthByLevel(audio)}};
+ audio.onended=()=>resolve();
+ audio.onerror=()=>reject(new Error('audio_error'));
+ audio.play().catch(reject)})}
+async function speakAura(text,force){text=prepareSpeech(text);if(!text)return;
+ if(!settings().voice||(!_userActivated&&!force))return;
+ const seq=++_voiceSeq;stopAuraVoice();
+ const p=plan(),L=PLANS[p],u=usage(),spoken=text.slice(0,L.voiceChars);
+ if((u.voice||0)>=L.voiceDay){if(force)toast(`Limite de voz do plano ${p} atingido hoje (${L.voiceDay} falas).`);return}
+ const chunks=speechChunks(spoken,220);if(!chunks.length)return;
+ const uu=usage();uu.voice=(uu.voice||0)+1;store.set('x1_usage',uu);
+ try{/* busca a próxima frase enquanto a atual toca: começa rápido, sem buraco */
+  let pending=fetchVoiceChunk(chunks[0],p);
+  for(let i=0;i<chunks.length;i++){
+   const url=await pending;if(seq!==_voiceSeq)return;
+   pending=(i+1<chunks.length)?fetchVoiceChunk(chunks[i+1],p):null;
+   if(pending)pending.catch(()=>{});
+   await playVoiceChunk(url,seq);if(seq!==_voiceSeq)return;
+   if(i+1<chunks.length)await new Promise(r=>setTimeout(r,120))}
+  if(seq===_voiceSeq){document.documentElement.style.setProperty('--voice',0);
+   setMascot(document.body.classList.contains('live-on')?'live':'calm')}}
+ catch(e){if(seq===_voiceSeq)speakLocal(spoken,force,seq)}}
 if('speechSynthesis' in window)speechSynthesis.onvoiceschanged=()=>auraVoice();
 async function auraBackend(text,kind){/* /api/aura serverless: chave só em env da Vercel, nunca aqui */
 try{const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),kind&&kind!=='chat'?25000:9000);
@@ -930,20 +1175,45 @@ const v=$('cam');v.srcObject=stream;v.style.display='block';
 toast(mode==='user'?'Câmera frontal do seu aparelho ligada':'Câmera traseira do seu aparelho ligada')}
 catch(e){toast('Câmera não liberada neste aparelho. Sem permissão, não ligo nada.')}}
 function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$('cam').style.display='none'}
+/* Live limpa v10: só a AURA grande viva no centro e o botão Encerrar.
+   Entra ouvindo, conversa por voz sem sair da tela, Encerrar desliga tudo. */
+let _liveStream=null,_liveRec=null,_liveCtx=null;window._liveOn=false;
+function endLive(silent){window._liveOn=false;
+ if(_liveRec){try{_liveRec.onresult=null;_liveRec.onerror=null;_liveRec.onend=null;_liveRec.stop()}catch(e){}_liveRec=null}
+ if(_liveStream){_liveStream.getTracks().forEach(t=>t.stop());_liveStream=null}
+ if(_liveCtx){try{_liveCtx.close()}catch(e){}_liveCtx=null}
+ _voiceSeq++;stopAuraVoice();document.body.style.setProperty('--voice',0);
+ if(!silent)goHome()}
 async function startLive(){activate();setMascot('live');
-try{const s=await navigator.mediaDevices.getUserMedia({audio:true});
-try{const AC=new (window.AudioContext||window.webkitAudioContext)(),an=AC.createAnalyser();an.fftSize=256;
-AC.createMediaStreamSource(s).connect(an);const buf=new Uint8Array(an.frequencyBinCount);
-(function lvl(){if(!s.active)return;an.getByteFrequencyData(buf);
-const v=buf.reduce((a,b)=>a+b,0)/buf.length/90;document.body.style.setProperty('--voice',Math.min(1,v).toFixed(2));
-requestAnimationFrame(lvl)})()}catch(e){}
-setTimeout(()=>s.getTracks().forEach(t=>t.stop()),120000);
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-if(SR){const r=new SR();r.lang=(typeof locale==='function'?locale():'pt-BR');r.interimResults=false;$('orbLabel').textContent='AO VIVO · FALA COMIGO';
-r.onresult=e=>{const t=e.results[0][0].transcript;$('orbLabel').textContent='VOCÊ DISSE: '+t.toUpperCase();startText();handle(t)};
-r.onerror=()=>toast('Não consegui ouvir agora. Tenta de novo ou usa texto.');r.start()}
-else toast('Microfone liberado. Reconhecimento de voz não disponível neste navegador; usa texto por enquanto.')}
-catch(e){toast('Microfone não liberado. Sem permissão, a Live não começa.')}}
+ if(window._liveOn)return;window._liveOn=true;
+ try{const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
+  if(!window._liveOn){s.getTracks().forEach(t=>t.stop());return}
+  _liveStream=s;
+  try{_liveCtx=new (window.AudioContext||window.webkitAudioContext)();
+   const an=_liveCtx.createAnalyser();an.fftSize=256;
+   _liveCtx.createMediaStreamSource(s).connect(an);
+   const buf=new Uint8Array(an.frequencyBinCount);
+   (function lvl(){if(!window._liveOn||!s.active)return;
+    an.getByteFrequencyData(buf);
+    const v=buf.reduce((a,b)=>a+b,0)/buf.length/90;
+    document.body.style.setProperty('--voice',Math.min(1,v).toFixed(2));
+    requestAnimationFrame(lvl)})()}catch(e){}
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){toast('Microfone liberado, mas este navegador não transcreve voz. Toca nela para escrever.');return}
+  const listen=()=>{if(!window._liveOn)return;
+   if((_voiceAudio&&!_voiceAudio.paused)||('speechSynthesis' in window&&speechSynthesis.speaking)){setTimeout(listen,600);return}
+   const r=new SR();_liveRec=r;
+   r.lang=(typeof locale==='function'?locale():'pt-BR');
+   r.interimResults=false;r.maxAlternatives=1;
+   r.onresult=e=>{const t=e.results[0][0].transcript.trim();if(!t)return;
+    setMascot('thinking');handle(t)};
+   r.onerror=e=>{if(window._liveOn&&e.error!=='aborted'&&e.error!=='no-speech')
+    toast('Não consegui ouvir agora. Fala de novo, estou aqui.')};
+   r.onend=()=>{if(window._liveOn)setTimeout(listen,450)};
+   try{r.start()}catch(e){}};
+  listen()}
+ catch(e){window._liveOn=false;
+  toast('Microfone não liberado. Sem permissão, a Live não começa.')}}
 /* ---------- v7: base de comandos completa, local e forte sem plugins ---------- */
 ICONS.legenda='✦';ICONS.prompt='⌘';ICONS.rascunho='✎';
 function classify(t){t=String(t||'').toLowerCase();
@@ -1118,16 +1388,12 @@ function applyI18n(){const t=tr(),l=currentLang();document.documentElement.lang=
 /* boas-vindas: AURA ativa sozinha, pergunta nome/perfil, botão branco, some em 3 min */
 let _onboardTimer=null,_awaitingProfile=false;
 function v9Onboard(){if(!session())return;const m=auraMemory();const known=m.name||'';
- activate();setMascot('talking');
- const q=tr().greet(known);$('orbLabel').textContent=q.toUpperCase().slice(0,140);
- const wrap=$('orbWrap');let btn=$('onboardBtn');
- if(!btn){btn=document.createElement('button');btn.id='onboardBtn';
-  btn.style.cssText='margin-top:26px;background:#fff;color:#020617;border:0;border-radius:999px;padding:18px 44px;font-size:18px;font-weight:800;cursor:pointer;box-shadow:0 0 0 3px rgba(84,216,255,.85),0 18px 50px rgba(255,255,255,.45)';
-  btn.onclick=()=>{clearTimeout(_onboardTimer);btn.remove();_awaitingProfile=true;startText();openChat()};
-  wrap.appendChild(btn)}
- btn.textContent=tr().answer;btn.style.display='block';
+ activate();setMascot('talking');window._awaitingProfile=true;
+ const q=tr().greet(known);
  say(q);speakAura(q,true);
- clearTimeout(_onboardTimer);_onboardTimer=setTimeout(()=>{if(btn)btn.remove();if($('orbWrap').classList.contains('on'))goHome()},180000)}
+ clearTimeout(_onboardTimer);window._onboardTimer=_onboardTimer=setTimeout(()=>{
+  window._awaitingProfile=false;
+  if($('orbWrap').classList.contains('on'))endLive()},180000)}
 function saveProfileAnswer(text){const m=auraMemory();const t=text.trim();
  const nm=t.match(/(?:me chama de|pode me chamar de|meu nome é|call me|my name is|llámame|me llamo|appelez-moi|je m'appelle|nenn mich|ich heiße|chiamami|mi chiamo|呼んで|불러|叫我|मुझे|نادني|зови меня|меня зовут)\s+([^\s,.!?;]{2,30})/i);
  const name=nm?nm[1]:(t.split(/\s+/).length<=3&&t.length<=30?t.replace(/[.!]/g,''):'');
@@ -1410,7 +1676,7 @@ function askUpgrade(k){pending={type:'upgrade',title:k};$('confirmWhen').style.d
 /* ---------- comandos v9 + memória contextual ---------- */
 function shoppingList(){return items().find(i=>i.type==='lista'&&/compra|mercado|shopping/i.test(i.title+' '+(i.body||'')))}
 async function __v9Handle(text){const t=text.toLowerCase();
- if(_awaitingProfile){_awaitingProfile=false;return saveProfileAnswer(text)}
+ if(window._awaitingProfile){window._awaitingProfile=false;return saveProfileAnswer(text)}
  if(/onde (eu )?estou|where am i|dónde estoy|où suis-je|wo bin ich|dove sono/.test(t)){
   const loc=myLocation();if(loc)say('Você está em '+(loc.place||loc.lat.toFixed(3)+', '+loc.lon.toFixed(3))+'. Guardei com sua permissão.');
   else askLocation();return true}
@@ -1458,7 +1724,7 @@ function chatAttach(){const inp=document.createElement('input');inp.type='file';
  inp.onchange=()=>{const f=inp.files[0];if(!f)return;
   if(f.type.startsWith('image/')){const img=new Image();img.onload=async()=>{
     const data=downscale(img,1400);await photoPut({id:Date.now()+Math.random(),data,name:f.name,at:Date.now(),src:'chat'});
-    const m=document.createElement('div');m.className='msg me';m.innerHTML='🖼 '+escHtml(f.name)+'<img class="attachPrev" src="'+data+'">';
+    const m=document.createElement('div');m.className='msg me';m.innerHTML=escHtml(f.name)+'<img class="attachPrev" src="'+data+'">';
     $('msgs').appendChild(m);say('Recebi e guardei na galeria do X1. Quer que eu crie uma legenda, melhore ou use de papel de parede?')};
    img.src=URL.createObjectURL(f)}
   else{const m=document.createElement('div');m.className='msg me';m.textContent='📎 '+f.name;$('msgs').appendChild(m);
