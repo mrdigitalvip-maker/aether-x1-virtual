@@ -5825,4 +5825,297 @@ if('serviceWorker' in navigator&&navigator.serviceWorker.controller){
  navigator.serviceWorker.getRegistration().then(r=>{if(r)r.update()}).catch(()=>{})}
 })();
 </script>
+
+<script>
+/* ===== v44: voz e Live de verdade (correcao raiz) =====
+   Bruno: "a voz nao ta funcionando e nem live".
+   Causas encontradas:
+   1) Live dependia de SpeechRecognition quando ele EXISTE (Brave/Chrome):
+      no Brave o servico nao responde (erro em loop, toast repetido) e nunca
+      caia para a transcricao no servidor. Agora a Live usa SEMPRE
+      MediaRecorder + STT no servidor (/api/aura action stt), igual APK.
+   2) O analisador de boca (createMediaElementSource) era ligado mesmo com
+      AudioContext suspenso: o audio era desviado para um contexto parado
+      e a voz ficava muda tocando. Agora so desvia com contexto rodando,
+      destravado no gesto do usuario.
+   3) Falha/limite de voz eram silenciosos e a cota era queimada antes de
+      tocar. Agora conta so depois que toca, limite avisa na tela e o
+      botao Ouvir (force) sempre fala (teto do servidor continua valendo).
+   LED: feminina verde, masculina azul (v43 mantida). */
+(function(){
+const $id=id=>document.getElementById(id);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let shared=null,pendingPlay=null,lastLimitToast=0;
+
+function ensureCtx(){
+ try{
+  if(!_voiceCtx)_voiceCtx=new (window.AudioContext||window.webkitAudioContext)();
+  if(_voiceCtx.state==='suspended')_voiceCtx.resume().catch(()=>{});
+  return _voiceCtx;
+ }catch(e){return null}
+}
+function unlock(){
+ try{
+  ensureCtx();
+  if(!shared){shared=new Audio();shared.preload='auto';shared.setAttribute('playsinline','');
+   shared.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+   const p=shared.play();if(p)p.catch(()=>{});}
+  if(pendingPlay){const f=pendingPlay;pendingPlay=null;f()}
+ }catch(e){}
+}
+addEventListener('pointerdown',unlock,{passive:true});
+addEventListener('touchstart',unlock,{passive:true});
+addEventListener('keydown',unlock);
+window.__x1unlockAudio=unlock;
+
+/* boca/LED pelo nivel real, sem nunca silenciar a voz */
+function safeMouth(audio){
+ try{
+  const ctx=ensureCtx();
+  if(!ctx||ctx.state!=='running')return; /* contexto parado = nao desvia */
+  if(!audio._x1Analyser){
+   const src=ctx.createMediaElementSource(audio),an=ctx.createAnalyser();
+   an.fftSize=256;audio._x1Analyser=an;src.connect(an);an.connect(ctx.destination);
+  }
+  const an=audio._x1Analyser,data=new Uint8Array(an.frequencyBinCount);
+  const tick=()=>{an.getByteTimeDomainData(data);let sum=0;
+   for(let i=0;i<data.length;i++){const v=(data[i]-128)/128;sum+=v*v}
+   document.documentElement.style.setProperty('--voice',
+    Math.min(1,Math.sqrt(sum/data.length)*3.2).toFixed(3));
+   if(!audio.paused&&!audio.ended)_voiceRaf=requestAnimationFrame(tick);
+   else document.documentElement.style.setProperty('--voice',0)};
+  tick();
+ }catch(e){/* sem WebAudio a voz toca direto, sem desvio */}
+}
+window.mouthByLevel=safeMouth;
+
+window.playVoiceChunk=function(url,seq){
+ return new Promise((resolve,reject)=>{
+  unlock();
+  const audio=shared||new Audio();shared=audio;_voiceAudio=audio;
+  audio.onplay=()=>{if(seq===_voiceSeq){try{setMascot('talking')}catch(e){}safeMouth(audio)}};
+  audio.onended=()=>resolve();
+  audio.onpause=()=>{if(seq!==_voiceSeq)resolve()};
+  audio.onerror=()=>reject(new Error('audio_error'));
+  audio.src=url;audio.load();
+  const tryPlay=()=>{const p=audio.play();if(p)p.catch(err=>{
+   if(err&&err.name==='NotAllowedError'&&seq===_voiceSeq){
+    toast('Toca na tela pra eu falar.');
+    pendingPlay=()=>{audio.play().catch(reject)};
+    setTimeout(()=>{if(pendingPlay){pendingPlay=null;reject(err)}},20000);
+   }else reject(err)})};
+  tryPlay();
+ })};
+
+window.speakAura=async function(text,force,choice){
+ text=prepareSpeech(text);if(!text)return;
+ if(!force&&!window._liveOn&&!window._chatVoiceOn&&
+    !(window._audioReplyUntil&&Date.now()<window._audioReplyUntil))return;
+ if(!force&&typeof settings==='function'&&!settings().voice)return;
+ stopAuraVoice();const seq=++_voiceSeq;
+ const abortCtl=new AbortController();_voiceAbort=abortCtl;
+ const p=plan(),L=PLANS[p],spoken=text.slice(0,L.voiceChars);
+ const u0=usage();
+ if(!force&&(u0.voice||0)>=L.voiceDay){
+  if(Date.now()-lastLimitToast>60000){lastLimitToast=Date.now();
+   toast('Limite de voz de hoje atingido ('+L.voiceDay+' falas no '+p+'). Amanha libera, ou sobe de plano.')}
+  return}
+ const chunks=speechChunks(spoken,220);if(!chunks.length)return;
+ let counted=false;
+ const countOnce=()=>{if(counted)return;counted=true;
+  const uu=usage();uu.voice=(uu.voice||0)+1;store.set('x1_usage',uu)};
+ try{
+  let pending=fetchVoiceChunk(chunks[0],p,choice,abortCtl.signal);
+  for(let i=0;i<chunks.length;i++){
+   const url=await pending;if(seq!==_voiceSeq)return;
+   pending=(i+1<chunks.length)?fetchVoiceChunk(chunks[i+1],p,choice,abortCtl.signal):null;
+   if(pending)pending.catch(()=>{});
+   countOnce();
+   await playVoiceChunk(url,seq);if(seq!==_voiceSeq)return;
+   if(i+1<chunks.length)await sleep(120)}
+  if(seq===_voiceSeq){document.documentElement.style.setProperty('--voice',0);
+   try{setMascot(document.body.classList.contains('live-on')?'live':'calm')}catch(e){}}
+ }catch(e){
+  if(seq===_voiceSeq){
+   if(force)toast('Voz premium nao respondeu agora, uso a voz do aparelho.');
+   speakLocal(spoken,force,seq,choice)}
+ }finally{if(_voiceAbort===abortCtl)_voiceAbort=null}
+};
+
+/* transcricao com timeout e erro claro */
+window.__x1transcribe=async function(blob){
+ const buf=await blob.arrayBuffer();const bytes=new Uint8Array(buf);let bin='';
+ for(let i=0;i<bytes.length;i+=32768)
+  bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+32768));
+ const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),30000);
+ try{
+  const r=await fetch('/api/aura',{method:'POST',
+   headers:{'Content-Type':'application/json'},signal:ctl.signal,
+   body:JSON.stringify({action:'stt',audio:btoa(bin),
+    mime:(blob.type||'audio/webm').split(';')[0],
+    lang:(typeof currentLang==='function'?currentLang():'pt')})});
+  if(!r.ok)throw new Error('stt_'+r.status);
+  const d=await r.json();return (d&&d.text||'').trim();
+ }finally{clearTimeout(to)}
+};
+const transcribeBlob=window.__x1transcribe;
+
+function pickMime(){
+ const cands=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus',''];
+ for(const c of cands){if(!c)return '';try{if(MediaRecorder.isTypeSupported(c))return c}catch(e){}}
+ return '';
+}
+function micErrorToast(e){
+ const n=e&&e.name||'';
+ if(n==='NotAllowedError'||n==='SecurityError')
+  toast('Microfone bloqueado. Permite o microfone do X1 nas permissoes do navegador/app e toca de novo.');
+ else if(n==='NotFoundError'||n==='OverconstrainedError')
+  toast('Nenhum microfone encontrado neste aparelho.');
+ else if(n==='NotReadableError')
+  toast('Microfone ocupado por outro app. Fecha o outro app e tenta de novo.');
+ else toast('Nao consegui abrir o microfone agora. Tenta de novo.');
+}
+function speakingNow(){
+ return !!((_voiceAudio&&!_voiceAudio.paused&&!_voiceAudio.ended)||
+  ('speechSynthesis' in window&&speechSynthesis.speaking));
+}
+async function waitSpeechDone(capMs){
+ const t0=Date.now();await sleep(350);
+ while(speakingNow()&&Date.now()-t0<(capMs||45000))await sleep(250);
+ await sleep(250);
+}
+
+/* mic do chat: grava, para, transcreve no servidor e envia */
+window.chatAudio=async function(btn){
+ if(window._rec44&&window._rec44.state==='recording'){window._rec44.stop();return}
+ window._audioReplyUntil=Date.now()+60000;
+ let s;try{s=await navigator.mediaDevices.getUserMedia({audio:true})}
+ catch(e){micErrorToast(e);return}
+ let rec;try{rec=new MediaRecorder(s,pickMime()?{mimeType:pickMime()}:undefined)}
+ catch(e){s.getTracks().forEach(t=>t.stop());toast('Gravador nao disponivel neste aparelho.');return}
+ window._rec44=rec;const chunks=[];
+ btn.classList.add('recDot');const old=btn.innerHTML;btn.textContent='⏹';
+ rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+ rec.onstop=async()=>{s.getTracks().forEach(t=>t.stop());
+  btn.classList.remove('recDot');btn.innerHTML=old;
+  const blob=new Blob(chunks,{type:rec.mimeType||'audio/webm'});
+  if(blob.size<800){toast('Audio muito curto. Toca e fala de novo.');return}
+  toast('Transcrevendo seu audio...');
+  try{const text=await transcribeBlob(blob);
+   if(text)handle(text);else toast('Nao entendi o audio. Fala de novo, estou aqui.')}
+  catch(e){toast('Nao consegui transcrever agora. Tenta de novo.')}};
+ rec.start();toast('Gravando... toca de novo para enviar.');
+};
+
+/* ===== Live v44: sempre MediaRecorder + STT servidor, tela livre, LED ===== */
+let liveGen=0;
+window.endLive=function(silent){
+ liveGen++;window._liveOn=false;
+ if(_liveRec){try{_liveRec.ondataavailable=null;_liveRec.onstop=null;
+  if(_liveRec.state==='recording')_liveRec.stop()}catch(e){}_liveRec=null}
+ if(_liveStream){try{_liveStream.getTracks().forEach(t=>t.stop())}catch(e){}_liveStream=null}
+ if(_liveCtx){try{_liveCtx.close()}catch(e){}_liveCtx=null}
+ stopAuraVoice();
+ document.body.classList.remove('live-on','agent-on','live-nav');
+ document.body.style.setProperty('--voice',0);
+ const ow=$id('orbWrap');if(ow)ow.classList.remove('on');
+ if(window.navDrop)try{navDrop('live')}catch(e){}
+ if(!silent&&typeof goHome==='function')goHome();
+};
+window.startLive=async function(){
+ if(window._liveOn)return;
+ unlock();
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){
+  toast('Este navegador nao libera microfone/gravador aqui. Abre o X1 na APK ou num navegador atualizado.');
+  return}
+ if(typeof activate==='function')activate();
+ document.body.classList.add('live-on','agent-on');
+ if(window.__x1v43&&__x1v43.apply)__x1v43.apply(); /* LED verde fem / azul masc */
+ const gen=++liveGen;window._liveOn=true;
+ if(window.navPush&&window._navStack&&_navStack().slice(-1)[0]!=='live')
+  try{navPush('live')}catch(e){}
+ let s;
+ try{s=await navigator.mediaDevices.getUserMedia(
+   {audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}
+ catch(e){if(gen===liveGen){window._liveOn=false;
+   document.body.classList.remove('live-on','agent-on');
+   const ow=$id('orbWrap');if(ow)ow.classList.remove('on');
+   micErrorToast(e)}return}
+ if(gen!==liveGen||!window._liveOn){s.getTracks().forEach(t=>t.stop());return}
+ _liveStream=s;
+ let an=null;
+ try{_liveCtx=new (window.AudioContext||window.webkitAudioContext)();
+  if(_liveCtx.state==='suspended')_liveCtx.resume().catch(()=>{});
+  an=_liveCtx.createAnalyser();an.fftSize=512;
+  _liveCtx.createMediaStreamSource(s).connect(an)}catch(e){}
+ const buf=an?new Uint8Array(an.frequencyBinCount):null;
+ const level=()=>{if(!an)return 0;an.getByteFrequencyData(buf);
+  let sum=0;for(let i=0;i<buf.length;i++)sum+=buf[i];
+  return sum/buf.length/90};
+ (function lvl(){if(gen!==liveGen||!window._liveOn)return;
+  document.body.style.setProperty('--voice',Math.min(1,level()).toFixed(2));
+  requestAnimationFrame(lvl)})();
+ /* prova viva: fala que esta ouvindo (force: sempre fala) */
+ speakAura('To ouvindo. Pode falar.',true);
+ let failures=0;
+ const segment=async()=>{
+  if(gen!==liveGen||!window._liveOn)return;
+  await waitSpeechDone(45000);
+  if(gen!==liveGen||!window._liveOn)return;
+  let rec;
+  try{rec=new MediaRecorder(s,pickMime()?{mimeType:pickMime()}:undefined)}
+  catch(e){toast('Gravador nao disponivel neste aparelho.');endLive(true);return}
+  _liveRec=rec;const chunks=[];let spoke=false,silenceSince=0,peak=0;
+  const t0=Date.now();let floor=0.03,floorN=0;
+  rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+  rec.onstop=async()=>{
+   if(gen!==liveGen||!window._liveOn)return;
+   const blob=new Blob(chunks,{type:rec.mimeType||'audio/webm'});
+   if(spoke&&blob.size>1200){
+    try{setMascot('thinking')}catch(e){}
+    try{
+     const text=await transcribeBlob(blob);
+     failures=0;
+     if(text&&gen===liveGen&&window._liveOn){
+      await handle(text);
+      await waitSpeechDone(60000);
+     }
+    }catch(e){
+     failures++;
+     if(window._liveOn&&failures===1)
+      toast('Nao consegui transcrever agora. Fala de novo, estou ouvindo.');
+     await sleep(Math.min(4000,600*failures));
+    }
+    try{setMascot('live')}catch(e){}
+   }
+   if(gen===liveGen&&window._liveOn)setTimeout(segment,200);
+  };
+  try{rec.start(250)}catch(e){if(window._liveOn)setTimeout(segment,800);return}
+  (function watch(){
+   if(gen!==liveGen||!window._liveOn||rec.state!=='recording')return;
+   const v=level(),now=Date.now();peak=Math.max(peak,v);
+   if(now-t0<700&&!spoke){floor=(floor*floorN+v)/(floorN+1);floorN++}
+   const thr=Math.max(0.07,Math.min(floor,0.05)*2.4);
+   if(v>thr){spoke=true;silenceSince=0}
+   else if(spoke&&!silenceSince)silenceSince=now;
+   if((spoke&&silenceSince&&now-silenceSince>1200&&now-t0>900)||
+      now-t0>15000||(!spoke&&now-t0>7000)){
+    try{rec.stop()}catch(e){}return}
+   setTimeout(watch,100)})();
+ };
+ segment();
+};
+window.__x1v44={live:()=>!!window._liveOn,
+ color:()=>document.body.classList.contains('voice-masc')?'azul':'verde',
+ ctx:()=>_voiceCtx?_voiceCtx.state:'none',
+ speaking:speakingNow};
+/* SW novo assume e recarrega uma vez (sai do cache v43) */
+if('serviceWorker' in navigator&&navigator.serviceWorker.controller){
+ let reloaded=false;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{
+  if(reloaded||sessionStorage.getItem('x1_sw_v44'))return;
+  reloaded=true;sessionStorage.setItem('x1_sw_v44','1');location.reload()});
+ navigator.serviceWorker.getRegistration().then(r=>{if(r)r.update()}).catch(()=>{})}
+})();
+</script>
 </body></html>

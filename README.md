@@ -267,3 +267,10 @@ Corpo simétrico novo sem orelha/rosto embutido, olhos/boca azuis centrados, mot
 - Troca em tempo real: mudar a voz nas Configurações, por comando de voz ("voz masculina"/"voz feminina") ou em outra aba reflete na hora, inclusive com a Live já ligada, sem reiniciar a Live.
 - Botões de voz ganham ponto de cor (verde na feminina, azul na masculina).
 - Cache `aether-x1-v43` + SW recarrega uma vez.
+
+## v44 — voz e Live de verdade (correção raiz, sem publicar nesta etapa)
+- Bruno: "a voz não tá funcionando e nem live". APIs de produção conferidas reais: status/chat/TTS feminina+masculina/STT 200 (áudio MPEG, transcrição correta).
+- Causa 1 (Live): dependia de SpeechRecognition quando ele existe — no Brave o serviço não responde (erro em loop) e nunca caía para a transcrição no servidor. Agora a Live usa sempre MediaRecorder + STT no servidor (`/api/aura` action stt), igual à APK, com detecção de silêncio adaptativa (piso de ruído), espera a AURA terminar de falar antes de gravar (não se ouve), saudação falada "Tô ouvindo. Pode falar.", erros de permissão claros (bloqueado/ocupado/sem microfone) e sem toast em loop.
+- Causa 2 (voz muda): o analisador de boca desviava o áudio para AudioContext mesmo suspenso — tocava sem som. Agora só desvia com contexto rodando, destravado no gesto; sem contexto, voz toca direto. Play bloqueado por autoplay pede toque e retoma no toque.
+- Causa 3 (silêncio sem explicação): cota de voz era queimada antes de tocar e limite/falha eram silenciosos. Agora conta só depois que toca, limite avisa na tela e Ouvir (force) sempre fala (teto do servidor continua). Falha premium avisa e cai para voz do aparelho.
+- LED mantido: feminina verde, masculina azul; Encerrar discreto e voz "desliga" seguem. Cache `aether-x1-v44`.
