@@ -219,3 +219,8 @@ Corpo simétrico novo sem orelha/rosto embutido, olhos/boca azuis centrados, mot
 - EYVA oficial do Kivryn (lilás felpuda, headset prateado, olhos ciano, bolha) copiada como asset, sem tocar no app Kivryn.
 - Seletor AURA/EYVA no menu e em Configurações → Agente e versão, persistido em `x1_agent_choice`.
 - Mesmos estados/movimentos do motor vivo: Live, chat, trabalho com notebook, comemoração, descanso, fala e olhar.
+
+## v35 — mascotes alta qualidade AURA + EYVA (sem publicar nesta etapa)
+- Folhas de estados 2048px geradas a partir das referências oficiais (AURA capuz azul/gema vermelha; EYVA lilás felpuda/headset prateado sem bolha): idle acenando, trabalho com notebook de vidro e mãos/pata visíveis, comemoração braços/pata levantados, descanso olhos fechados.
+- Recorte transparente alinhado 1024px, WebP 768px embutido; mesma base de código/motor vivo para as duas (respiração, olhar, estados, crossfade de pose), seletor AURA/EYVA mantido.
+- Área pública Google conferida: robots.txt, sitemap.xml, canonical/OpenGraph/Twitter/JSON-LD e og-image 1200x630 no projeto; Search Console já tinha sitemap enviado e indexação pedida na v31 (indexação depende do Google).
