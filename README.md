@@ -232,3 +232,11 @@ Corpo simétrico novo sem orelha/rosto embutido, olhos/boca azuis centrados, mot
 - Gcam: sem play gigante do WebView, `play()` explícito, fallback de constraints, erro fica na tela com dica.
 - Voltar determinístico: botão/gesto pela pilha interna (`__x1Back`), APK chama a pilha em vez do histórico do WebView.
 - Cache `aether-x1-v38`. Comparativo: `v38-web-vs-apk.png`.
+
+## v39 — AURA viva, menu limpo, navegação reconciliada
+- Só AURA (branca, capuz azul): EYVA oculta por enquanto, seletor removido do menu e das Configurações, padrão forçado AURA mesmo com escolha antiga salva.
+- Pose nova `calm` (braço descansado, olhos abertos) como padrão; acena/comemora de vez em quando e volta ao descanso. Coordenação motora: transferência de peso, respiração, inclinação e aceno de cabeça sincronizado à voz.
+- Menu sem mascote grande e sem campo inferior, compacto e sem rolagem (412×915 e 360×740 conferidos).
+- Home: clique rápido no vazio não dispara nada; segurar ~650ms abre opções/área (ícone: segurar 600ms para mover).
+- Navegação ida/volta reconciliada com as telas visíveis antes de voltar (pilha sem entradas mortas), voltar nativo `__x1Back` idem.
+- Cache `aether-x1-v39`.
