@@ -75,3 +75,12 @@ Beleza forte natural (pele suave só onde há tom de pele, luz no rosto, cor sau
 - Formulário de personalização: nome/contato, voz (feminina/masculina/do meu jeito + descrição), nome do aparelho/agente, cores, funções, limites, referência por imagem (guardada no aparelho, prévia), link e texto/observações.
 - Enviar: pedido guardado local (`x1_custom_plan_orders` + item nas criações), confirmação na tela e e-mail pronto com um clique para o Bruno (`mailto:`, sem cobrança nesta tela; imagem de referência pode ser anexada pelo cliente no e-mail).
 - Limites CUSTOM no app e backend acima do X4. Navegação ida/volta v15 mantida (Upgrade → Personalizado → voltar → Upgrade).
+
+
+## v17 — Home viva e motores
+
+- Segurar ícone de app/criação entra em edição e arrasta para qualquer posição/página; posição salva no aparelho, troca com o ocupante do destino.
+- Tocar no vazio da Home abre opções (nova área, criar atalho, personalização, mover ícones); duplo toque no vazio cria área em branco direto. Páginas deslizam com pontinhos.
+- Botão + na Home abre a loja de atalhos com busca e atalho personalizado (nome + endereço, instala com Sim). Pedir à AURA por texto/voz (“instala o WhatsApp”, “cria atalho para site.com”, “nova área”, “move o Spotify para a área 2”) executa ou deixa pronto com Sim.
+- Motores/memória: card em Configurações com cérebro AURA, armazenamento, proteção contra limpeza, criações/apps/áreas e notificações; memória persistente pedida na abertura.
+- Navegação ida/volta da v15 mantida.

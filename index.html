@@ -691,7 +691,7 @@ body:not(.agent-on) .status,body:not(.agent-on) .date,body:not(.agent-on) .clock
 <button class="miniBtn" onclick="exportData()">Exportar meus dados</button></div></div>
 
 <div class="sec">Sobre</div>
-<div class="card"><h3>AETHER X1</h3><p>Your personal AI operating system.<br><b style="color:#fff">AETHER Systems</b> · Edição virtual v16 · AURA</p></div>
+<div class="card"><h3>AETHER X1</h3><p>Your personal AI operating system.<br><b style="color:#fff">AETHER Systems</b> · Edição virtual v17 · AURA</p></div>
 </div>
 </section>
 
@@ -2497,6 +2497,295 @@ renderChips();filterChat();
   return _handle.apply(this,arguments);
  };
  applyDeviceName();
+})();
+
+
+/* ===== v17: Home viva — mover ícones, novas áreas, atalhos, motores ===== */
+(function(){
+const $id=id=>document.getElementById(id);
+const css=document.createElement('style');css.textContent=`
+#addShortcutBtn{position:absolute;right:18px;bottom:calc(env(safe-area-inset-bottom) + 238px);z-index:20;width:52px;height:52px;border-radius:50%;border:1px solid rgba(125,211,252,.75);background:linear-gradient(160deg,rgba(14,165,233,.92),rgba(29,78,216,.92));color:#fff;font-size:30px;line-height:1;cursor:pointer;box-shadow:0 16px 38px rgba(2,132,199,.5),inset 0 1px 0 rgba(255,255,255,.35)}
+#addShortcutBtn:active{transform:scale(.92)}
+body.live-on #addShortcutBtn,body.agent-on #addShortcutBtn,body.talking #addShortcutBtn{display:none!important}
+#created .slot{width:76px;height:92px;border-radius:20px}
+body.home-edit #created .slot{border:1px dashed rgba(125,211,252,.35);background:rgba(14,165,233,.05)}
+body.home-edit #created .shortcut{animation:wiggle .28s ease-in-out infinite alternate}
+@keyframes wiggle{from{transform:rotate(-1.6deg)}to{transform:rotate(1.6deg)}}
+#created .shortcut{touch-action:pan-x;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#created .shortcut.dragging{opacity:.25}
+.dragClone{position:fixed;z-index:90;width:76px;pointer-events:none;transform:translate(-50%,-60%) scale(1.12);filter:drop-shadow(0 22px 30px rgba(0,0,0,.7))}
+#editDone{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 238px);z-index:21;display:none;border:0;border-radius:999px;padding:13px 34px;background:#fff;color:#020617;font-weight:850;font-size:15px;cursor:pointer;box-shadow:0 16px 40px rgba(0,0,0,.55)}
+body.home-edit #editDone{display:block}
+body.home-edit #addShortcutBtn{display:none}
+#homeSheet{position:absolute;inset:0;z-index:45;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.45);backdrop-filter:blur(6px)}
+#homeSheet.on{display:flex}
+#homeSheet .sheetCard{width:min(94vw,440px);margin-bottom:calc(env(safe-area-inset-bottom) + 18px);background:linear-gradient(165deg,rgba(16,25,44,.97),rgba(5,8,14,.98));border:1px solid rgba(125,211,252,.4);border-radius:30px;padding:20px;box-shadow:0 34px 90px rgba(0,0,0,.75)}
+#homeSheet h3{margin:0 0 4px;font-size:20px}#homeSheet p{color:#aeb8c9;margin:0 0 14px;line-height:1.5;font-size:14px}
+#homeSheet .sheetOpt{width:100%;text-align:left;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.06);color:#fff;border-radius:18px;padding:15px 16px;margin:7px 0;font-size:16px;cursor:pointer}
+#homeSheet .sheetOpt small{display:block;color:#93c5fd;margin-top:2px;font-size:12.5px}
+#homeSheet .sheetCancel{width:100%;border:0;background:none;color:#cbd5e1;padding:12px;font-size:15px;cursor:pointer}
+.emptyPage{grid-column:1/-1;text-align:center;color:rgba(203,213,225,.55);font-size:13px;letter-spacing:.08em;padding-top:34px}
+#storeSearch{width:100%;box-sizing:border-box;margin:10px 0;padding:14px 16px;border-radius:16px;border:1px solid rgba(125,211,252,.45);background:rgba(8,15,30,.9);color:#fff;font-size:16px;outline:0}
+.customShortcutForm input{width:100%;box-sizing:border-box;margin:6px 0;padding:13px 15px;border-radius:15px;border:1px solid rgba(255,255,255,.16);background:rgba(8,15,30,.9);color:#fff;font-size:15px;outline:0}
+`;document.head.appendChild(css);
+
+/* ---- atalhos personalizados entram no catálogo ---- */
+function customApps(){return store.get('x1_custom_apps',[])}
+customApps().forEach(a=>{if(!APPS.find(x=>x.id===a.id))APPS.push(a)});
+
+/* ---- layout da Home: ordem, página e posição salvas ---- */
+const PER=8;
+function layout(){return store.get('x1_home_layout',{pages:1,pos:{}})}
+function saveLayout(l){store.set('x1_home_layout',l)}
+function homeCells(){
+ const cells=[];
+ installedApps().forEach(id=>{const a=appById(id);if(a)cells.push({key:'app:'+id,icon:a.icon,bg:a.bg,label:a.name,sub:'app',fn:()=>openApp(id)})});
+ [...items()].reverse().forEach(it=>cells.push({key:'item:'+it.id,icon:ICONS[it.type]||'✦',label:it.title,sub:it.type,done:it.done,fn:()=>openItem(it.id)}));
+ return cells;
+}
+function ensurePos(cells){
+ const l=layout();l.pos=l.pos||{};
+ const used=new Set(Object.values(l.pos).map(p=>p.page+':'+p.slot));
+ let changed=false;
+ cells.forEach(c=>{
+  if(!l.pos[c.key]){let p=0,s=0;while(used.has(p+':'+s)){s++;if(s>=PER){s=0;p++}}
+   l.pos[c.key]={page:p,slot:s};used.add(p+':'+s);changed=true}
+ });
+ Object.keys(l.pos).forEach(k=>{if(!cells.find(c=>c.key===k)){delete l.pos[k];changed=true}});
+ const need=cells.length?Math.max(...cells.map(c=>l.pos[c.key].page))+1:1;
+ l.pages=Math.max(1,l.pages||1,need);
+ if(changed)saveLayout(l);
+ return l;
+}
+let suppressClick=false;
+window.renderCreated=function(){
+ const box=$id('created');if(!box)return;
+ const cells=homeCells();const l=ensurePos(cells);
+ const curPage=Math.round((box.scrollLeft||0)/Math.max(1,box.clientWidth||1));
+ box.innerHTML='';
+ box.classList.toggle('on',(cells.length>0||l.pages>1)&&!document.body.classList.contains('talking'));
+ for(let p=0;p<l.pages;p++){
+  const pg=document.createElement('div');pg.className='page';pg.dataset.page=p;
+  const inPage=cells.filter(c=>l.pos[c.key].page===p);
+  if(!inPage.length){const e=document.createElement('div');e.className='emptyPage';e.textContent='ÁREA '+(p+1)+' · segure um ícone e arraste para cá';pg.appendChild(e)}
+  for(let s=0;s<PER;s++){
+   const c=inPage.find(x=>l.pos[x.key].slot===s);
+   if(!c){const sl=document.createElement('div');sl.className='slot';sl.dataset.page=p;sl.dataset.slot=s;pg.appendChild(sl);continue}
+   const b=document.createElement('button');
+   b.className='shortcut'+(c.done?' doneItem':'');b.dataset.key=c.key;b.dataset.page=p;b.dataset.slot=s;
+   b.innerHTML=`<div class="ic" ${c.bg?`style="background:${c.bg}"`:''}>${c.icon}</div><small>${c.sub}</small><b></b>`;
+   b.querySelector('b').textContent=c.label;
+   b.onclick=()=>{if(suppressClick||document.body.classList.contains('home-edit'))return;c.fn()};
+   attachDrag(b,c.key);
+   pg.appendChild(b);
+  }
+  box.appendChild(pg);
+ }
+ const dots=$id('pageDots');dots.innerHTML='';
+ dots.style.display=l.pages>1?'flex':'none';
+ for(let p=0;p<l.pages;p++){const i=document.createElement('i');if(p===curPage)i.className='on';dots.appendChild(i)}
+ box.onscroll=()=>{const p=Math.round(box.scrollLeft/Math.max(1,box.clientWidth));
+  [...dots.children].forEach((d,i)=>d.classList.toggle('on',i===p))};
+ if(curPage>0&&box.clientWidth)box.scrollLeft=curPage*box.clientWidth;
+};
+
+/* ---- segurar e mover ---- */
+function attachDrag(btn,key){
+ let timer=null,startX=0,startY=0,dragging=false,clone=null;
+ btn.addEventListener('pointerdown',e=>{
+  startX=e.clientX;startY=e.clientY;dragging=false;
+  timer=setTimeout(()=>{
+   dragging=true;document.body.classList.add('home-edit');
+   btn.classList.add('dragging');
+   clone=btn.cloneNode(true);clone.className='shortcut dragClone';
+   clone.style.left=e.clientX+'px';clone.style.top=e.clientY+'px';
+   document.body.appendChild(clone);
+   if(navigator.vibrate)navigator.vibrate(18);
+   try{btn.setPointerCapture(e.pointerId)}catch(err){}
+  },450);
+ });
+ btn.addEventListener('pointermove',e=>{
+  if(!dragging){if(Math.hypot(e.clientX-startX,e.clientY-startY)>12)clearTimeout(timer);return}
+  e.preventDefault();
+  if(clone){clone.style.left=e.clientX+'px';clone.style.top=e.clientY+'px'}
+  const box=$id('created');
+  if(e.clientX<44&&box.scrollLeft>0)box.scrollBy({left:-box.clientWidth,behavior:'smooth'});
+  if(e.clientX>innerWidth-44)box.scrollBy({left:box.clientWidth,behavior:'smooth'});
+ });
+ const finish=e=>{
+  clearTimeout(timer);
+  if(!dragging)return;
+  dragging=false;suppressClick=true;setTimeout(()=>suppressClick=false,350);
+  btn.classList.remove('dragging');if(clone)clone.remove();clone=null;
+  /* destino: slot ou ícone sob o dedo */
+  const els=document.elementsFromPoint(e.clientX,e.clientY);
+  const target=els.find(el=>el!==btn&&el.dataset&&(el.dataset.slot!==undefined)&&(el.classList.contains('slot')||el.classList.contains('shortcut')));
+  if(target){
+   const l=layout();const from=l.pos[key];
+   const toPage=+target.dataset.page,toSlot=+target.dataset.slot;
+   const otherKey=Object.keys(l.pos).find(k=>k!==key&&l.pos[k].page===toPage&&l.pos[k].slot===toSlot);
+   if(otherKey&&from)l.pos[otherKey]={page:from.page,slot:from.slot};
+   l.pos[key]={page:toPage,slot:toSlot};
+   l.pages=Math.max(l.pages||1,toPage+1);
+   saveLayout(l);toast('Ícone movido. Posição guardada.');
+  }
+  renderCreated();
+ };
+ btn.addEventListener('pointerup',finish);
+ btn.addEventListener('pointercancel',finish);
+ btn.addEventListener('contextmenu',e=>e.preventDefault());
+}
+
+/* ---- botão + criar atalhos, concluir edição, folha da Home ---- */
+const addBtn=document.createElement('button');addBtn.id='addShortcutBtn';addBtn.textContent='+';
+addBtn.title='Criar atalho';addBtn.setAttribute('aria-label','Criar atalho');
+addBtn.onclick=()=>openStore();document.body.appendChild(addBtn);
+setInterval(()=>{const blocked=['splash','login','lock'].some(id=>{const e=$id(id);return e&&e.classList.contains('on')});
+ addBtn.style.display=(session()&&!blocked)?'block':'none'},400);
+const doneBtn=document.createElement('button');doneBtn.id='editDone';doneBtn.textContent='Concluir';
+doneBtn.onclick=()=>{document.body.classList.remove('home-edit');renderCreated()};
+document.body.appendChild(doneBtn);
+const sheet=document.createElement('div');sheet.id='homeSheet';
+sheet.innerHTML=`<div class="sheetCard"><h3>Sua Home</h3><p>Organiza do seu jeito. Segura um ícone para mover; toca no vazio para criar.</p>
+<button class="sheetOpt" id="hsNewArea">▦ Nova área<small>Página em branco para mais apps e criações</small></button>
+<button class="sheetOpt" id="hsShortcut">＋ Criar atalho<small>Apps prontos ou atalho seu, com Sim</small></button>
+<button class="sheetOpt" id="hsPersonalize">◐ Personalização<small>Nome, papel de parede, cor, relógio e ícones</small></button>
+<button class="sheetOpt" id="hsEdit">✥ Mover ícones<small>Segura e arrasta para onde quiser</small></button>
+<button class="sheetCancel" id="hsCancel">Cancelar</button></div>`;
+document.body.appendChild(sheet);
+function closeSheet(){sheet.classList.remove('on')}
+window.openHomeSheet=function(){sheet.classList.add('on')};
+sheet.addEventListener('click',e=>{if(e.target===sheet)closeSheet()});
+$id('hsCancel').onclick=closeSheet;
+window.newHomeArea=function(){
+ const l=layout();l.pages=(l.pages||1)+1;saveLayout(l);renderCreated();
+ const box=$id('created');setTimeout(()=>box.scrollTo({left:(l.pages-1)*box.clientWidth,behavior:'smooth'}),60);
+ toast('Nova área criada. Arrasta ícones para cá ou instala novos.');
+ return l.pages;
+};
+$id('hsNewArea').onclick=()=>{closeSheet();newHomeArea()};
+$id('hsShortcut').onclick=()=>{closeSheet();openStore()};
+$id('hsPersonalize').onclick=()=>{closeSheet();openSettings()};
+$id('hsEdit').onclick=()=>{closeSheet();document.body.classList.add('home-edit');toast('Segura um ícone e arrasta. Concluir quando terminar.')};
+window.addEventListener('popstate',()=>{closeSheet();document.body.classList.remove('home-edit')});
+
+/* tocar no vazio da Home abre opções; duplo toque cria área direto */
+let lastEmptyTap=0,emptyTimer=null;
+document.addEventListener('pointerdown',e=>{
+ if(document.body.classList.contains('live-on')||document.body.classList.contains('agent-on'))return;
+ if(!session())return;
+ const t=e.target;
+ const onHome=t.id==='app'||t.id==='wall'||t.classList.contains('arc')||t.classList.contains('clock')||
+  t.id==='created'||t.classList.contains('page')||t.classList.contains('slot')||t.classList.contains('emptyPage');
+ if(!onHome)return;
+ if(document.body.classList.contains('home-edit')){document.body.classList.remove('home-edit');renderCreated();return}
+ const now=Date.now();
+ if(now-lastEmptyTap<380){clearTimeout(emptyTimer);lastEmptyTap=0;newHomeArea();return}
+ lastEmptyTap=now;
+ emptyTimer=setTimeout(()=>{if(Date.now()-lastEmptyTap>=360)openHomeSheet()},400);
+},{passive:true});
+
+/* ---- loja: busca + atalho personalizado ---- */
+const _renderStore=window.renderStore;
+window.renderStore=function(){
+ _renderStore.apply(this,arguments);
+ const body=document.querySelector('#store .panelBody');if(!body||$id('storeSearch'))return;
+ const search=document.createElement('input');search.id='storeSearch';
+ search.placeholder='Buscar app para instalar...';
+ search.oninput=()=>{
+  const q=search.value.toLowerCase();
+  document.querySelectorAll('#storeGrid .appCell').forEach(c=>{
+   c.style.display=c.textContent.toLowerCase().includes(q)?'':'none'});
+ };
+ body.insertBefore(search,body.children[1]||null);
+ const form=document.createElement('div');form.className='card customShortcutForm';
+ form.innerHTML=`<h3>＋ Atalho seu</h3><p>Qualquer site vira atalho na Home, com seu Sim.</p>
+ <input id="csName" placeholder="Nome (ex.: Minha loja)">
+ <input id="csUrl" placeholder="Endereço (ex.: minhaloja.com.br)" inputmode="url">
+ <button class="big" style="background:#2563eb;color:#fff" id="csCreate">Criar atalho</button>`;
+ body.appendChild(form);
+ $id('csCreate').onclick=()=>{
+  const name=$id('csName').value.trim();let url=$id('csUrl').value.trim();
+  if(!name||!url){toast('Preenche nome e endereço do atalho.');return}
+  if(!/^https?:\/\//i.test(url))url='https://'+url;
+  const id='custom-'+Date.now().toString(36);
+  const app={id,name,icon:name[0].toUpperCase(),bg:'linear-gradient(160deg,#0ea5e9,#1d4ed8)',url,frame:false,custom:true};
+  const list=customApps();list.push(app);store.set('x1_custom_apps',list);APPS.push(app);
+  renderStore();askInstall(id);
+ };
+};
+
+/* ---- comandos à AURA: atalhos, áreas, mover ---- */
+function findApp(text){
+ const t=text.toLowerCase();
+ return APPS.find(a=>t.includes(a.name.toLowerCase()))||
+  APPS.find(a=>a.name.toLowerCase().split(' ').some(w=>w.length>3&&t.includes(w)));
+}
+const _handle=window.handle;
+if(_handle)window.handle=function(text){
+ const t=String(text||'').toLowerCase();
+ if(/nova (área|area|página|pagina)|cria(r)? (uma )?(área|area|página|pagina)|new (area|page)/.test(t)){
+  const n=newHomeArea();say('Criei a área '+n+' em branco. Arrasta ícones para lá ou me pede um app.');return}
+ const moveM=t.match(/move(?:r)?\s+(?:o\s+|a\s+)?(.+?)\s+para\s+(?:a\s+)?(?:página|pagina|área|area)\s*(\d+)/);
+ if(moveM){const a=findApp(moveM[1]);const page=Math.max(0,parseInt(moveM[2],10)-1);
+  if(a){const l=layout();const key='app:'+a.id;
+   const used=new Set(Object.entries(l.pos).filter(([k])=>k!==key).map(([,p])=>p.page+':'+p.slot));
+   let s=0;while(used.has(page+':'+s)&&s<PER)s++;
+   if(s>=PER){say('A área '+(page+1)+' está cheia. Crio outra se quiser.');return}
+   l.pos[key]={page,slot:s};l.pages=Math.max(l.pages||1,page+1);saveLayout(l);renderCreated();
+   say(a.name+' movido para a área '+(page+1)+'.');return}}
+ if(/atalho|instala|instalar|install/.test(t)){
+  const a=findApp(t);
+  if(a){installedApps().includes(a.id)?openApp(a.id):askInstall(a.id);return}
+  const urlM=t.match(/([a-z0-9-]+\.[a-z]{2,}(?:\.[a-z]{2})?)/);
+  if(urlM){openStore();setTimeout(()=>{const n=$id('csName'),u=$id('csUrl');
+   if(u)u.value=urlM[1];if(n&&!n.value)n.value=urlM[1].split('.')[0];
+   toast('Confere nome e endereço e toca Criar atalho.')},250);
+   say('Deixei o atalho quase pronto na loja. Confere e confirma com Sim.');return}
+  openStore();say('Abri os atalhos. Toca no app ou cria o seu; eu instalo com seu Sim.');return}
+ return _handle.apply(this,arguments);
+};
+
+/* ---- motores e memória em alto nível ---- */
+async function engineStatus(){
+ let storage='memória local ativa',persist='não confirmado';
+ try{if(navigator.storage&&navigator.storage.estimate){
+  const e=await navigator.storage.estimate();
+  storage='uso '+(e.usage/1048576).toFixed(1)+' MB de '+(e.quota/1073741824).toFixed(1)+' GB';
+ }
+ if(navigator.storage&&navigator.storage.persist){
+  persist=(await navigator.storage.persist())?'protegida contra limpeza':'proteção pedida';
+ }}catch(e){}
+ let backend='verificando';
+ try{const r=await fetch('/api/aura',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'',plan:plan()})});
+  backend=r.status===501?'cérebro local (chave não ligada)':'cérebro AURA ligado';
+ }catch(e){backend='cérebro local (sem rede agora)'}
+ return {storage,persist,backend,
+  items:items().length,apps:installedApps().length,pages:layout().pages||1,
+  notif:('Notification' in window)?Notification.permission:'indisponível'};
+}
+window.engineStatus=engineStatus;
+(function injectEngine(){
+ const body=document.querySelector('#settings .panelBody');if(!body||$id('engineCard'))return;
+ const card=document.createElement('div');card.className='card';card.id='engineCard';
+ card.innerHTML=`<h3>Motores e memória</h3><p id="engineInfo">Ligando motores...</p>
+ <div class="row" style="justify-content:flex-start;padding:0;margin-top:12px">
+ <button class="miniBtn" id="engineRefresh">Verificar agora</button>
+ <button class="miniBtn" id="engineExport">Exportar tudo</button></div>`;
+ body.appendChild(card);
+ const show=async()=>{const s=await engineStatus();
+  $id('engineInfo').innerHTML='🧠 '+s.backend+'<br>💾 '+s.storage+' · '+s.persist+
+  '<br>▦ '+s.items+' criação(ões) · '+s.apps+' app(s) · '+s.pages+' área(s) na Home'+
+  '<br>🔔 Notificações: '+s.notif+' · agente sempre ativa aqui dentro'};
+ $id('engineRefresh').onclick=show;
+ $id('engineExport').onclick=()=>{if(window.exportData)exportData()};
+ show();
+})();
+/* memória protegida e vozes prontas desde a abertura */
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+try{if(window.speechSynthesis)speechSynthesis.getVoices()}catch(e){}
+renderCreated();
+window.__x1Home={layout,homeCells,newHomeArea,engineStatus};
 })();
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
