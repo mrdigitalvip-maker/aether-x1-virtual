@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#000000"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>AETHER X1 — KIVRYN</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#fff;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button{font-family:inherit}
+#app{position:fixed;inset:0;overflow:hidden;background:#000}
+#wall{position:absolute;inset:0;background:radial-gradient(900px 600px at 85% 18%,#16233d 0%,transparent 55%),radial-gradient(700px 700px at -10% 55%,#0a1a38 0%,transparent 60%),linear-gradient(160deg,#02040a,#000 55%,#05070d);background-size:cover;background-position:center;transition:opacity .5s}
+.arc{position:absolute;left:-58vmax;top:8%;width:95vmax;height:95vmax;border-radius:50%;border:2px solid rgba(120,170,255,.5);box-shadow:0 0 60px rgba(60,120,255,.35),inset 0 0 80px rgba(40,90,220,.16);pointer-events:none}
+.status{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:22px;right:22px;display:flex;justify-content:space-between;font-size:13px;color:#e8ecf5;z-index:8}
+.date{position:absolute;top:15%;left:9%;letter-spacing:.35em;font-size:clamp(11px,3vw,15px);color:#cfd6e4;text-transform:uppercase;z-index:3;text-shadow:0 2px 18px #000}
+.bigtime{position:absolute;top:18.5%;left:8%;font-size:clamp(64px,19vw,110px);font-weight:200;letter-spacing:-.02em;background:linear-gradient(#fff,#9aa7bd);-webkit-background-clip:text;background-clip:text;color:transparent;z-index:3;transition:opacity .4s;filter:drop-shadow(0 4px 24px rgba(0,0,0,.7))}
+body.talking .bigtime,body.talking .date{opacity:0}
+.clock{position:absolute;right:-34vmin;top:24%;width:88vmin;height:88vmin;border-radius:50%;background:radial-gradient(circle at 35% 30%,#2a3140,#0b0e15 55%,#05070b);border:6px solid #1b212e;box-shadow:-30px 40px 80px rgba(0,0,0,.85),inset 0 0 60px rgba(0,0,0,.7),inset 8px 8px 30px rgba(255,255,255,.06);z-index:2}
+.clock:before{content:"";position:absolute;inset:3.5%;border-radius:50%;border:1px solid rgba(255,255,255,.08)}
+.tick{position:absolute;left:50%;top:50%;width:3px;height:14px;background:#c7cedb;border-radius:3px;transform-origin:50% 0}
+.hand{position:absolute;left:50%;bottom:50%;transform-origin:50% 100%;border-radius:6px;background:#e8ecf5}
+#hh{width:6px;height:24%;background:#d7dde8}#mh{width:4px;height:36%}#sh{width:2px;height:40%;background:#7db4ff}
+.center{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px;border-radius:50%;background:#111;border:3px solid #39424f;z-index:3}
+.brand{position:absolute;left:50%;top:63%;transform:translateX(-50%);letter-spacing:.3em;font-size:10px;color:#9aa7bd}
+.daychip{position:absolute;right:16%;top:42%;background:#0d1119;border:1px solid #2a3342;padding:4px 10px;border-radius:20px;font-size:11px;letter-spacing:.15em}
+.homebar{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 8px);left:50%;transform:translateX(-50%);width:140px;height:5px;border-radius:4px;background:#fff;z-index:9;pointer-events:none}
+#edge{position:absolute;right:0;top:42%;width:24px;height:120px;z-index:20;display:flex;align-items:center;justify-content:flex-end;cursor:pointer;touch-action:none}
+#edge i{display:block;width:5px;height:64px;border-radius:4px;background:rgba(255,255,255,.9);box-shadow:0 0 14px rgba(120,180,255,.85);margin-right:3px}
+#edge .badge{position:absolute;top:6px;right:8px;min-width:18px;height:18px;border-radius:9px;background:#2563eb;color:#fff;font-size:11px;font-weight:700;display:none;align-items:center;justify-content:center;padding:0 5px}
+#menu{position:absolute;left:0;top:16%;width:min(88vw,430px);max-height:82%;overflow:auto;background:linear-gradient(165deg,rgba(13,20,34,.97),rgba(5,8,14,.98));border:1px solid rgba(130,170,255,.28);border-left:0;border-radius:0 34px 34px 0;padding:18px;transform:translateX(-106%);transition:transform .45s cubic-bezier(.2,.9,.25,1);z-index:30;box-shadow:40px 0 80px rgba(0,0,0,.65)}
+#menu.open{transform:none}
+#menu .x{float:right;background:none;border:0;color:#fff;font-size:24px;cursor:pointer}
+.gear{float:right;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:#fff;width:42px;height:42px;border-radius:50%;font-size:19px;cursor:pointer;margin-right:8px}
+.agentname{font-size:46px;font-weight:650;margin-top:30px}.agentname span{color:#7db4ff;text-shadow:0 0 18px #3b82f6}
+.sub{color:#c4cddd;line-height:1.45}
+.wave{display:flex;gap:3px;align-items:center;height:26px;margin:16px 0}.wave i{width:3px;background:#7db4ff;border-radius:3px;animation:w 1.1s ease-in-out infinite}
+@keyframes w{0%,100%{height:6px}50%{height:22px}}
+.opt{width:100%;text-align:left;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.07);color:#fff;border-radius:20px;padding:15px 16px;margin:8px 0;font-size:16px;cursor:pointer}
+.opt small{display:block;color:#aeb8c9;margin-top:3px;font-size:13px}
+.ask{display:flex;gap:8px;align-items:center;background:rgba(10,16,28,.92);border:1.5px solid #3b82f6;border-radius:999px;padding:8px 8px 8px 18px;margin-top:14px;box-shadow:0 0 22px rgba(59,130,246,.35)}
+.ask input{flex:1;background:none;border:0;outline:0;color:#fff;font-size:16px;min-width:0}
+.ask button{border:0;border-radius:50%;width:42px;height:42px;background:#12233f;color:#fff;font-size:18px;cursor:pointer;flex:0 0 auto}
+#orbWrap{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;z-index:25;background:rgba(0,0,0,.25)}
+#orbWrap.on{display:flex}
+#orb{width:min(56vw,272px);height:min(56vw,272px);border-radius:50%;background:radial-gradient(circle at 35% 30%,#dbeafe,#60a5fa 28%,#1d4ed8 58%,#020617 78%);box-shadow:0 0 0 2px rgba(147,197,253,.5),0 0 70px rgba(59,130,246,.75),inset 0 0 60px rgba(255,255,255,.25);animation:breathe 3.2s ease-in-out infinite;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:700;letter-spacing:.12em}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+#orbLabel{margin-top:22px;color:#dbeafe;letter-spacing:.22em;font-size:12px;text-align:center;padding:0 20px}
+.row{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap;justify-content:center;padding:0 14px}
+.btn{border:1px solid rgba(147,197,253,.5);background:rgba(10,20,40,.88);color:#fff;border-radius:999px;padding:12px 20px;font-size:15px;cursor:pointer}
+.btn.primary{background:#2563eb;border-color:#2563eb}
+#mini{position:absolute;top:calc(env(safe-area-inset-top) + 44px);right:20px;z-index:26;display:none;align-items:center;gap:10px}
+#mini.on{display:flex}
+#miniOrb{width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#dbeafe,#3b82f6 55%,#020617);box-shadow:0 0 26px rgba(59,130,246,.85);animation:breathe 2.4s infinite}
+#typing{display:none;background:rgba(255,255,255,.14);border-radius:999px;padding:8px 14px}
+#typing i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#fff;margin:0 2px;animation:w .8s infinite}
+#reply{position:absolute;left:8%;right:8%;top:32%;z-index:24;font-size:clamp(23px,6.4vw,37px);line-height:1.32;font-weight:650;text-shadow:0 4px 30px #000;display:none}
+#reply .mailbtn{margin-top:20px}
+#composer{position:absolute;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 26px);z-index:27;display:none}
+#composer.on{display:block}#composer .ask{margin:0}
+#confirm{position:absolute;left:16px;right:16px;bottom:118px;z-index:44;display:none;background:rgba(8,13,24,.97);border:1px solid rgba(147,197,253,.5);border-radius:26px;padding:20px;box-shadow:0 30px 70px rgba(0,0,0,.75)}
+#confirm.on{display:block}#confirm p{margin:0 0 14px;font-size:17px;line-height:1.45}
+#confirm input{width:100%;padding:13px;border-radius:14px;border:1px solid #2b3a55;background:#0a101d;color:#fff;font-size:15px;margin:0 0 14px;color-scheme:dark}
+.yesno{display:flex;gap:12px}.yesno button{flex:1;padding:16px;border-radius:999px;font-size:17px;font-weight:700;border:0;cursor:pointer}
+#yes{background:#2563eb;color:#fff}#no{background:rgba(255,255,255,.13);color:#fff}
+#created{position:absolute;left:16px;right:16px;bottom:36px;z-index:15;display:none;gap:12px;overflow-x:auto;padding:4px;scrollbar-width:none}
+#created.on{display:flex}
+.shortcut{flex:0 0 auto;width:74px;text-align:center;background:none;border:0;color:#fff;cursor:pointer;padding:0}
+.shortcut .ic{width:58px;height:58px;margin:0 auto 6px;border-radius:17px;background:linear-gradient(160deg,rgba(30,48,84,.95),rgba(7,12,24,.95));border:1px solid rgba(147,197,253,.45);display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 14px 30px rgba(0,0,0,.55)}
+.shortcut b{display:block;font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 10px #000}
+.shortcut small{color:#93c5fd;font-size:9px;letter-spacing:.14em;text-transform:uppercase}
+#chat{position:absolute;inset:0;background:rgba(2,4,10,.97);z-index:35;display:none;flex-direction:column;padding:calc(env(safe-area-inset-top) + 16px) 16px 16px}
+#chat.on{display:flex}#msgs{flex:1;overflow:auto;padding:10px 2px}
+.msg{max-width:84%;padding:13px 16px;border-radius:22px;margin:10px 0;line-height:1.45;background:rgba(255,255,255,.08);white-space:pre-wrap}
+.msg.me{margin-left:auto;background:#1d4ed8}
+/* splash / inicio */
+.screen{position:absolute;inset:0;z-index:50;display:none;flex-direction:column;overflow:hidden;background:#000}
+.screen.on{display:flex}
+.eclipseBg{position:absolute;inset:0;background:radial-gradient(820px 620px at 88% -8%,#1a2436 0%,transparent 52%),radial-gradient(760px 760px at -28% 34%,#101a2c 0%,transparent 58%),linear-gradient(165deg,#05070c,#000 52%,#04060b)}
+.eclipseBg:before{content:"";position:absolute;left:-72vmax;top:-24%;width:112vmax;height:112vmax;border-radius:50%;border:1.5px solid rgba(210,225,255,.34);box-shadow:0 0 70px rgba(150,180,255,.22),inset 0 0 90px rgba(120,160,255,.1)}
+.eclipseBg:after{content:"";position:absolute;right:-68vmax;bottom:-42%;width:104vmax;height:104vmax;border-radius:50%;border:1.5px solid rgba(210,225,255,.2);box-shadow:0 0 70px rgba(150,180,255,.16)}
+#splash{align-items:center;text-align:center;padding:calc(env(safe-area-inset-top) + 24px) 28px calc(env(safe-area-inset-bottom) + 26px)}
+.splashMid{position:relative;z-index:2;margin:auto 0}
+.eclipseRing{width:min(62vw,300px);height:min(62vw,300px);margin:0 auto;border-radius:50%;border:1.5px solid rgba(226,236,255,.55);box-shadow:0 0 44px rgba(190,210,255,.28),inset 0 0 60px rgba(140,175,255,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;position:relative}
+.eclipseRing:before{content:"";position:absolute;inset:-1.5px;border-radius:50%;background:conic-gradient(from 38deg,transparent 0 72%,rgba(255,255,255,.95) 84%,transparent 94%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));filter:blur(.4px)}
+.star{font-size:34px;color:#eef3ff;text-shadow:0 0 22px rgba(200,220,255,.9);line-height:1}
+.kivryn{font-size:clamp(34px,10.5vw,52px);font-weight:300;letter-spacing:.42em;margin-right:-.42em;background:linear-gradient(#fff,#8fa0ba);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tagline{margin-top:34px;letter-spacing:.34em;font-size:clamp(10px,3vw,13px);color:#d6deee;text-transform:uppercase}
+.startBtn{position:relative;z-index:2;width:min(82vw,360px);padding:19px;border-radius:999px;border:1.5px solid rgba(226,236,255,.75);background:rgba(8,12,22,.72);color:#fff;font-size:19px;cursor:pointer;box-shadow:0 0 34px rgba(170,200,255,.32),inset 0 0 22px rgba(150,185,255,.14)}
+.company{position:relative;z-index:2;margin-top:26px;letter-spacing:.42em;margin-right:-.42em;font-size:12px;color:#aebbd2;text-transform:uppercase}
+.company b{color:#fff;font-weight:600}
+/* login */
+#login{padding:calc(env(safe-area-inset-top) + 20px) 28px calc(env(safe-area-inset-bottom) + 28px)}
+.countryRow{position:relative;z-index:2;display:flex;justify-content:flex-end}
+.countryRow select{background:rgba(255,255,255,.07);color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:10px 14px;font-size:14px;outline:0;color-scheme:dark}
+.loginMid{position:relative;z-index:2;margin:auto 0;width:100%;max-width:430px;align-self:center}
+.loginMid .kivryn{font-size:clamp(30px,9vw,44px);text-align:center}
+.loginMid .tagline{text-align:center;margin:16px 0 36px}
+.field{width:100%;padding:17px;border-radius:18px;border:1px solid #26324a;background:rgba(10,16,29,.92);color:#fff;font-size:16px;margin:8px 0;outline:0}
+.field:focus{border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.22)}
+.big{width:100%;padding:17px;border-radius:999px;border:0;font-size:16px;font-weight:700;margin:10px 0 0;cursor:pointer}
+.note{color:#93a3bb;font-size:13px;line-height:1.55;text-align:center;margin-top:18px}
+/* lock */
+#lock{z-index:55;padding:calc(env(safe-area-inset-top) + 14px) 24px calc(env(safe-area-inset-bottom) + 30px);touch-action:none}
+#lockWall{position:absolute;inset:0;background-size:cover;background-position:center}
+.lockTop{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;font-size:14px;letter-spacing:.18em}
+.lockMid{position:relative;z-index:2;text-align:center;margin-top:9vh}
+.lockIcon{font-size:30px;opacity:.95}
+.lockTime{font-size:clamp(72px,21vw,118px);font-weight:200;line-height:1.05;text-shadow:0 6px 34px rgba(0,0,0,.8)}
+.lockDate{font-size:17px;color:#e2e8f4}
+.lockEclipse{position:relative;z-index:2;width:min(52vw,240px);height:min(52vw,240px);margin:auto;border-radius:50%;border:1.5px solid rgba(226,236,255,.5);box-shadow:0 0 40px rgba(190,210,255,.26),inset 0 0 54px rgba(140,175,255,.1);display:flex;align-items:center;justify-content:center}
+.lockEclipse span{letter-spacing:.5em;margin-right:-.5em;font-size:17px;color:#eef3ff}
+.finger{position:relative;z-index:2;width:76px;height:76px;margin:0 auto;border-radius:50%;border:1.5px solid rgba(226,236,255,.65);background:rgba(8,12,22,.55);color:#fff;font-size:34px;cursor:pointer;box-shadow:0 0 30px rgba(170,200,255,.3)}
+.lockBottom{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;margin-top:22px}
+.lockRound{width:54px;height:54px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(8,12,22,.55);color:#fff;font-size:21px;cursor:pointer}
+.lockHint{font-size:15px;color:#eef3ff;text-shadow:0 2px 14px #000}
+#pinpad{position:absolute;inset:0;z-index:56;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(0,0,0,.88);backdrop-filter:blur(14px);padding:28px}
+#pinpad.on{display:flex}
+.pinDots{display:flex;gap:16px;margin:26px 0 36px}.pinDots i{width:15px;height:15px;border-radius:50%;border:1.5px solid #cbd5e1}
+.pinDots i.full{background:#fff}
+.pinGrid{display:grid;grid-template-columns:repeat(3,76px);gap:16px}
+.pinGrid button{height:76px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;font-size:27px;cursor:pointer}
+.shake{animation:shake .4s}@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+/* panels: settings / notifications */
+.panel{position:absolute;inset:0;z-index:42;display:none;flex-direction:column;background:linear-gradient(170deg,#0a1120,#02040a 60%);padding:calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 22px)}
+.panel.on{display:flex}
+.panelHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.panelHead h2{margin:0;font-size:27px;font-weight:700}
+.panelBody{overflow:auto;padding:8px 2px 20px}
+.sec{margin:22px 0 8px;letter-spacing:.28em;font-size:11px;color:#93c5fd;text-transform:uppercase}
+.card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:22px;padding:16px;margin:9px 0}
+.card h3{margin:0 0 4px;font-size:16px}.card p{margin:0;color:#aeb8c9;font-size:13.5px;line-height:1.5}
+.cardRow{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.switch{flex:0 0 auto;width:54px;height:32px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);position:relative;cursor:pointer}
+.switch:after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#cbd5e1;transition:.25s}
+.switch.on{background:#2563eb}.switch.on:after{left:25px;background:#fff}
+.miniBtn{border:1px solid rgba(147,197,253,.5);background:rgba(10,20,40,.9);color:#fff;border-radius:999px;padding:10px 16px;font-size:14px;cursor:pointer;flex:0 0 auto}
+.miniBtn.danger{border-color:rgba(248,113,113,.55);color:#fca5a5}
+.panel select,.panel input[type=text],.panel input[type=password],.panel input[type=datetime-local]{width:100%;padding:14px;border-radius:15px;border:1px solid #26324a;background:#0a101d;color:#fff;font-size:15px;margin:8px 0;outline:0;color-scheme:dark}
+.notif{background:rgba(16,25,44,.96);border:1px solid rgba(147,197,253,.35);border-radius:24px;padding:16px;margin:10px 0;box-shadow:0 18px 44px rgba(0,0,0,.5)}
+.notif .nhead{display:flex;justify-content:space-between;color:#93c5fd;font-size:11px;letter-spacing:.22em;text-transform:uppercase;margin-bottom:7px}
+.notif h3{margin:0 0 4px;font-size:16.5px}.notif p{margin:0;color:#c4cddd;font-size:14px;line-height:1.5;white-space:pre-wrap}
+.notif .yesno{margin-top:14px}.notif .yesno button{padding:13px}
+.empty{color:#93a3bb;text-align:center;padding:44px 20px;line-height:1.6}
+video#cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;z-index:1;opacity:.55}
+#toast{position:absolute;left:50%;bottom:178px;transform:translateX(-50%);background:rgba(10,18,34,.96);border:1px solid rgba(147,197,253,.55);padding:12px 18px;border-radius:999px;z-index:70;display:none;max-width:92vw;text-align:center;font-size:14.5px}
+#banner{position:absolute;top:calc(env(safe-area-inset-top) + 12px);left:14px;right:14px;z-index:65;display:none}
+#banner.on{display:block}
+</style></head><body>
+<div id="app">
+<div id="wall"></div><div class="arc"></div><video id="cam" autoplay playsinline muted></video>
+<div class="status"><span id="stime">--:--</span><span>AETHER X1 · <span id="bat">--%</span></span></div>
+<div class="date" id="date"></div><div class="bigtime" id="bigtime">--:--</div>
+<div class="clock" id="clock"><div class="hand" id="hh"></div><div class="hand" id="mh"></div><div class="hand" id="sh"></div><div class="center"></div><div class="brand">AETHER</div><div class="daychip" id="daychip"></div></div>
+<div id="created"></div>
+<div id="edge" title="Arraste para abrir"><span class="badge" id="edgeBadge"></span><i></i></div>
+
+<section id="menu">
+<button class="x" onclick="closeMenu()">×</button>
+<button class="gear" onclick="openSettings()" title="Configurações">⚙</button>
+<div class="agentname">EYVA<span>◠</span></div>
+<div class="sub">Sua agente pessoal<br>no AETHER X1</div>
+<div class="wave" id="wave"></div>
+<button class="opt" onclick="activate()">✦ Como posso te ajudar agora?</button>
+<button class="opt" onclick="startText()">💬 Conversar<small>Pergunte, planeje, execute</small></button>
+<button class="opt" onclick="quick('criar uma tarefa para hoje')">▦ Executar tarefa<small>Crie, organize, acompanhe</small></button>
+<button class="opt" onclick="quick('agendar um compromisso')">▣ Agendar<small>Reuniões, lembretes, rotinas</small></button>
+<button class="opt" onclick="openNotifs()">🔔 Notificações<small id="notifSub">Agenda, lembretes e aprovações</small></button>
+<button class="opt" onclick="activate()">⚡ Foco<small>Ativar modo de execução</small></button>
+<div class="ask"><span>＋</span><input id="menuInput" placeholder="Fale com a EYVA..."><button onclick="sendFrom('menuInput')">🎙</button></div>
+</section>
+
+<div id="orbWrap"><div id="orb">EYVA</div><div id="orbLabel">AO VIVO · OUVINDO VOCÊ</div>
+<div class="row"><button class="btn primary" onclick="startLive()">🎙 Live</button><button class="btn" onclick="toggleCam('user')">Câmera frontal</button><button class="btn" onclick="toggleCam('environment')">Câmera traseira</button><button class="btn" onclick="startText()">Texto</button><button class="btn" onclick="goHome()">Fechar</button></div></div>
+
+<div id="mini"><div id="typing"><i></i><i></i><i></i></div><div id="miniOrb"></div></div>
+<div id="reply"></div>
+<div id="composer"><div class="row" style="margin:0 0 10px"><button class="btn" onclick="openChat()">Abrir chat</button><button class="btn" onclick="goHome()">Fechar</button></div>
+<div class="ask"><span>＋</span><input id="textInput" placeholder="Fale com a EYVA..."><button onclick="sendFrom('textInput')">➤</button></div></div>
+
+<div id="confirm"><p id="confirmText"></p><input id="confirmWhen" type="datetime-local" style="display:none">
+<div class="yesno"><button id="no" onclick="answer(false)">Não</button><button id="yes" onclick="answer(true)">Sim</button></div></div>
+
+<section id="chat"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:22px">EYVA</b><button class="btn" onclick="closeChat()">Voltar</button></div>
+<div id="msgs"></div><div class="ask"><input id="chatInput" placeholder="Mensagem para a EYVA..."><button onclick="sendFrom('chatInput')">➤</button></div></section>
+
+<!-- TELA DE INÍCIO -->
+<section id="splash" class="screen">
+<div class="eclipseBg"></div>
+<div class="splashMid">
+<div class="eclipseRing"><div class="star">✦</div><div class="kivryn">KIVRYN</div></div>
+<div class="tagline">Your personal AI operating system</div>
+</div>
+<button class="startBtn" onclick="showLogin()">Início&nbsp;&nbsp;→</button>
+<div class="company"><b>AETHER</b> Systems</div>
+</section>
+
+<!-- LOGIN -->
+<section id="login" class="screen">
+<div class="eclipseBg"></div>
+<div class="countryRow"><select id="country" onchange="setCountry(this.value)">
+<option value="BR">🇧🇷 Brasil</option><option value="US">🇺🇸 United States</option>
+<option value="ES">🇪🇸 España</option><option value="MX">🇲🇽 México</option>
+<option value="PT">🇵🇹 Portugal</option><option value="AR">🇦🇷 Argentina</option>
+</select></div>
+<div class="loginMid">
+<div class="kivryn">KIVRYN</div>
+<div class="tagline" id="loginTag">Seu celular virtual</div>
+<input class="field" id="email" type="email" placeholder="E-mail" autocomplete="email">
+<input class="field" id="pass" type="password" placeholder="Senha" autocomplete="current-password">
+<button class="big" id="loginBtn" style="background:#2563eb;color:#fff" onclick="doLogin()">Entrar</button>
+<p class="note" id="loginNote">Login direto no aparelho, sem confirmação. Suas criações ficam salvas na sua máquina virtual.</p>
+</div>
+<div class="company" style="text-align:center"><b>AETHER</b> Systems</div>
+</section>
+
+<!-- BLOQUEIO -->
+<section id="lock" class="screen">
+<div id="lockWall"></div><div class="eclipseBg" id="lockBg"></div>
+<div class="lockTop"><span>✦ KIVRYN</span><span><span id="lockBat">--%</span> 🔋</span></div>
+<div class="lockMid"><div class="lockIcon">🔒</div><div class="lockTime" id="lockTime">--:--</div><div class="lockDate" id="lockDate"></div></div>
+<div class="lockEclipse"><span>KIVRYN</span></div>
+<button class="finger" onclick="tryUnlock()" title="Desbloquear">🖐</button>
+<div class="lockBottom"><button class="lockRound" onclick="toast('Lanterna: ligue pela central do seu aparelho nesta versão.')" title="Lanterna">🔦</button>
+<span class="lockHint">Deslize para desbloquear</span>
+<button class="lockRound" onclick="tryUnlock(true)" title="Câmera">📷</button></div>
+</section>
+
+<div id="pinpad"><div style="letter-spacing:.3em;font-size:13px;color:#cbd5e1">DIGITE SEU PIN</div>
+<div class="pinDots" id="pinDots"><i></i><i></i><i></i><i></i></div>
+<div class="pinGrid" id="pinGrid"></div>
+<button class="btn" style="margin-top:26px" onclick="closePin()">Cancelar</button></div>
+
+<!-- NOTIFICAÇÕES -->
+<section id="notifs" class="panel">
+<div class="panelHead"><h2>Notificações</h2><button class="btn" onclick="closePanels()">Fechar</button></div>
+<div class="panelBody" id="notifList"></div>
+</section>
+
+<!-- CONFIGURAÇÕES -->
+<section id="settings" class="panel">
+<div class="panelHead"><h2>⚙ Configurações</h2><button class="btn" onclick="closePanels()">Fechar</button></div>
+<div class="panelBody">
+<div class="sec">Conta</div>
+<div class="card"><div class="cardRow"><div><h3 id="accEmail">Conta local</h3><p id="accMode">Direto no aparelho · máquina virtual local</p></div>
+<button class="miniBtn danger" onclick="logout()">Sair</button></div></div>
+<div class="card"><div class="cardRow"><div><h3>Integração Kivryn</h3><p>Dois modos, sem frescura. Ligada: todas as conexões e plugins do Kivryn trabalhando aqui dentro, como no app nativo. Desligada: nativo seco e vivo, a EYVA cria tudo sozinha neste celular — site, personalização, tarefas, arquivos — sem te levar para outro lugar.</p></div>
+<button class="switch" id="swKivryn" onclick="toggleSetting('kivryn')"></button></div></div>
+
+<div class="sec">País e idioma</div>
+<div class="card"><h3>País</h3><p>Define idioma e região do sistema.</p>
+<select id="country2" onchange="setCountry(this.value)">
+<option value="BR">🇧🇷 Brasil — Português</option><option value="US">🇺🇸 United States — English</option>
+<option value="ES">🇪🇸 España — Español</option><option value="MX">🇲🇽 México — Español</option>
+<option value="PT">🇵🇹 Portugal — Português</option><option value="AR">🇦🇷 Argentina — Español</option>
+</select></div>
+
+<div class="sec">Design</div>
+<div class="card"><h3>Papel de parede</h3><p>Envie uma imagem sua ou peça um estilo para a EYVA criar e trocar automaticamente.</p>
+<input type="file" id="wallFile" accept="image/*" style="display:none" onchange="wallFromFile(this)">
+<div class="row" style="justify-content:flex-start;padding:0;margin-top:12px">
+<button class="miniBtn" onclick="document.getElementById('wallFile').click()">Enviar imagem</button>
+<button class="miniBtn" onclick="wallReset()">Original</button></div>
+<input type="text" id="wallStyle" placeholder="Estilo para a EYVA criar: ex. eclipse azul, roxo profundo, dourado...">
+<button class="miniBtn" onclick="wallFromStyle()">Pedir à EYVA e trocar</button></div>
+
+<div class="sec">Bloqueio</div>
+<div class="card"><h3>PIN de bloqueio</h3><p id="pinState">Sem PIN. Ao sair e voltar, entra direto na Home.</p>
+<input type="password" id="pinInput" inputmode="numeric" maxlength="4" placeholder="Novo PIN de 4 números">
+<div class="row" style="justify-content:flex-start;padding:0;margin-top:6px">
+<button class="miniBtn" onclick="setPin()">Salvar PIN</button>
+<button class="miniBtn" onclick="lockNow()">Bloquear agora</button>
+<button class="miniBtn danger" onclick="removePin()">Remover</button></div></div>
+
+<div class="sec">Notificações</div>
+<div class="card"><div class="cardRow"><div><h3>Notificações do sistema</h3><p>Agenda, lembretes e aprovações com Sim/Não, mesmo com a Home limpa.</p></div>
+<button class="switch on" id="swNotif" onclick="toggleSetting('notif')"></button></div>
+<div class="row" style="justify-content:flex-start;padding:0;margin-top:12px">
+<button class="miniBtn" onclick="askNotifPermission()">Permitir no aparelho</button>
+<button class="miniBtn" onclick="testNotif()">Testar</button></div></div>
+
+<div class="sec">Agente e versão</div>
+<div class="card"><div class="cardRow"><div><h3>EYVA · Versão 1</h3><p>Agente única e fixa do sistema. Evolui nas próximas versões dentro do mesmo aparelho.</p></div>
+<button class="miniBtn" onclick="closePanels();activate()">Abrir</button></div></div>
+<div class="card"><div class="cardRow"><div><h3>Trabalhar sozinha</h3><p>A máquina de IA organiza agenda, lembretes e criações em segundo plano e te chama quando precisar.</p></div>
+<button class="switch on" id="swAuto" onclick="toggleSetting('auto')"></button></div></div>
+
+<div class="sec">Armazenamento</div>
+<div class="card"><h3 id="storageInfo">Máquina virtual local</h3><p>Tarefas, agenda, notas, lembretes, sites, arquivos e criações salvos neste aparelho, sem custo de nuvem. Com a integração Kivryn ligada, sincroniza e usa as conexões existentes; desligada, tudo nasce e vive aqui.</p>
+<div class="row" style="justify-content:flex-start;padding:0;margin-top:12px">
+<button class="miniBtn" onclick="exportData()">Exportar meus dados</button></div></div>
+
+<div class="sec">Sobre</div>
+<div class="card"><h3>AETHER X1</h3><p>Your personal AI operating system.<br><b style="color:#fff">AETHER Systems</b> · Edição virtual v2</p></div>
+</div>
+</section>
+
+<div id="banner"></div>
+<div id="toast"></div><div class="homebar"></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){localStorage.setItem(k,JSON.stringify(v))}};
+/* ---------- relógio vivo ---------- */
+for(let i=0;i<24;i++){const d=document.createElement('i');d.style.animationDelay=(i*0.07)+'s';$('wave').appendChild(d)}
+const clock=$('clock');
+for(let i=0;i<12;i++){const t=document.createElement('div');t.className='tick';clock.appendChild(t)}
+function placeTicks(){const R=clock.clientWidth/2;document.querySelectorAll('.tick').forEach((t,i)=>{t.style.transform=`translate(-50%,0) rotate(${i*30}deg) translateY(${-R*0.88}px)`;t.style.height=(i%3===0?20:12)+'px'})}
+const dias=['DOM','SEG','TER','QUA','QUI','SEX','SÁB'],meses=['JAN','FEV','MAR','ABR','MAI','JUN','JUL','AGO','SET','OUT','NOV','DEZ'];
+const diasLong=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+const mesesLong=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+function tick(){const n=new Date(),h=n.getHours(),m=n.getMinutes(),s=n.getSeconds();
+const hh=String(h).padStart(2,'0'),mm=String(m).padStart(2,'0');
+$('bigtime').textContent=hh+':'+mm;$('stime').textContent=hh+':'+mm;$('lockTime').textContent=hh+':'+mm;
+$('date').textContent=`${dias[n.getDay()]}, ${n.getDate()} DE ${meses[n.getMonth()]}`;
+$('lockDate').textContent=`${diasLong[n.getDay()]}, ${n.getDate()} de ${mesesLong[n.getMonth()]}`;
+$('daychip').textContent=`${dias[n.getDay()]} ${n.getDate()}`;
+$('sh').style.transform=`translateX(-50%) rotate(${(s+n.getMilliseconds()/1000)*6}deg)`;
+$('mh').style.transform=`translateX(-50%) rotate(${(m+s/60)*6}deg)`;
+$('hh').style.transform=`translateX(-50%) rotate(${((h%12)+m/60)*30}deg)`;placeTicks();checkDue()}
+setInterval(tick,250);tick();
+if(navigator.getBattery)navigator.getBattery().then(b=>{const f=()=>{const v=Math.round(b.level*100)+'%';$('bat').textContent=v;$('lockBat').textContent=v};f();b.addEventListener('levelchange',f)});
+/* ---------- país / idioma ---------- */
+const I18N={pt:{tag:'Seu celular virtual',email:'E-mail',pass:'Senha',enter:'Entrar',note:'Login direto no aparelho, sem confirmação. Suas criações ficam salvas na sua máquina virtual.',welcome:'Bem-vindo ao AETHER X1',fill:'Preenche e-mail e senha para entrar.'},
+en:{tag:'Your virtual phone',email:'Email',pass:'Password',enter:'Sign in',note:'Direct sign-in on this device, no confirmation. Your creations stay saved in your virtual machine.',welcome:'Welcome to AETHER X1',fill:'Enter email and password to sign in.'},
+es:{tag:'Tu celular virtual',email:'Correo',pass:'Contraseña',enter:'Entrar',note:'Inicio directo en el aparelho, sin confirmación. Tus creaciones quedan guardadas en tu máquina virtual.',welcome:'Bienvenido a AETHER X1',fill:'Completa correo y contraseña para entrar.'}};
+const LANG={BR:'pt',PT:'pt',US:'en',ES:'es',MX:'es',AR:'es'};
+function setCountry(c){store.set('x1_country',c);$('country').value=c;$('country2').value=c;const t=I18N[LANG[c]||'pt'];
+$('loginTag').textContent=t.tag;$('email').placeholder=t.email;$('pass').placeholder=t.pass;$('loginBtn').textContent=t.enter;$('loginNote').textContent=t.note}
+setCountry(store.get('x1_country','BR'));
+/* ---------- sessão / telas ---------- */
+function session(){return store.get('x1_session',null)}
+function show(id){['splash','login','lock'].forEach(s=>$(s).classList.toggle('on',s===id))}
+function showLogin(){show('login');setTimeout(()=>$('email').focus(),300)}
+function doLogin(){const e=$('email').value.trim(),p=$('pass').value;const t=I18N[LANG[store.get('x1_country','BR')]||'pt'];
+if(!e||!p){toast(t.fill);return}
+store.set('x1_session',{email:e,at:Date.now()});show(null);refreshSettings();toast(t.welcome);
+notify('EYVA','Estou viva aqui dentro. Me pede uma tarefa, lembrete, nota ou e-mail que eu deixo tudo pronto.',null)}
+function logout(){localStorage.removeItem('x1_session');closePanels();closeMenu();goHome();show('splash')}
+function boot(){applyWall();renderCreated();renderNotifs();refreshSettings();
+if(!session()){show('splash');return}
+if(store.get('x1_pin',null)){show('lock');return}
+show(null)}
+/* ---------- bloqueio / PIN ---------- */
+let pinEntry='',unlockCam=false;
+function lockNow(){closePanels();closeMenu();goHome();show('lock')}
+function tryUnlock(cam){unlockCam=!!cam;
+if(store.get('x1_pin',null)){pinEntry='';drawPin();$('pinpad').classList.add('on')}
+else unlock()}
+function unlock(){show(null);$('pinpad').classList.remove('on');toast('Desbloqueado');
+if(unlockCam){activate();toggleCam('environment')}unlockCam=false}
+function closePin(){$('pinpad').classList.remove('on')}
+function drawPin(){document.querySelectorAll('#pinDots i').forEach((d,i)=>d.classList.toggle('full',i<pinEntry.length))}
+[1,2,3,4,5,6,7,8,9,'',0,'⌫'].forEach(k=>{const b=document.createElement('button');b.textContent=k;
+b.onclick=()=>{if(k==='')return;if(k==='⌫')pinEntry=pinEntry.slice(0,-1);else if(pinEntry.length<4)pinEntry+=k;drawPin();
+if(pinEntry.length===4){if(pinEntry===store.get('x1_pin',null))setTimeout(unlock,180);
+else{$('pinDots').classList.add('shake');setTimeout(()=>{$('pinDots').classList.remove('shake');pinEntry='';drawPin()},450)}}};
+$('pinGrid').appendChild(b)});
+let lockY=null;const lockEl=$('lock');
+lockEl.addEventListener('pointerdown',e=>lockY=e.clientY);
+lockEl.addEventListener('pointerup',e=>{if(lockY!==null&&lockY-e.clientY>55)tryUnlock();lockY=null});
+function setPin(){const v=$('pinInput').value.trim();if(!/^\d{4}$/.test(v)){toast('PIN precisa de 4 números.');return}
+store.set('x1_pin',v);$('pinInput').value='';refreshSettings();toast('PIN salvo. Ao sair e voltar, cai na tela de bloqueio.')}
+function removePin(){localStorage.removeItem('x1_pin');refreshSettings();toast('PIN removido.')}
+/* ---------- papel de parede ---------- */
+function applyWall(){const w=store.get('x1_wall',null);
+if(w){$('wall').style.backgroundImage=`url(${w})`;$('lockWall').style.backgroundImage=`url(${w})`;$('lockBg').style.opacity=.25}
+else{$('wall').style.backgroundImage='';$('lockWall').style.backgroundImage='';$('lockBg').style.opacity=1}}
+function wallReset(){localStorage.removeItem('x1_wall');applyWall();toast('Papel de parede original de volta.')}
+function wallFromFile(input){const f=input.files[0];if(!f)return;const img=new Image();
+img.onload=()=>{const c=document.createElement('canvas');const scale=Math.min(1,1080/Math.max(img.width,img.height));
+c.width=img.width*scale;c.height=img.height*scale;c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+try{store.set('x1_wall',c.toDataURL('image/jpeg',.82));applyWall();toast('Papel de parede trocado.')}catch(e){toast('Imagem grande demais para guardar neste aparelho.')}};
+img.src=URL.createObjectURL(f)}
+function wallFromStyle(){const s=($('wallStyle').value||'eclipse azul').toLowerCase();
+const palettes={azul:['#0a1a38','#2563eb'],roxo:['#1b1035','#7c3aed'],verde:['#04231a','#059669'],vermelho:['#2b0a0a','#dc2626'],dourado:['#241a04','#d4a017'],rosa:['#2b0f22','#db2777'],preto:['#05070c','#334155'],prata:['#0b0f16','#94a3b8']};
+let pal=palettes.azul;for(const k in palettes)if(s.includes(k))pal=palettes[k];
+const c=document.createElement('canvas');c.width=720;c.height=1280;const x=c.getContext('2d');
+x.fillStyle='#000';x.fillRect(0,0,720,1280);
+let g=x.createRadialGradient(600,180,40,600,180,760);g.addColorStop(0,pal[1]);g.addColorStop(.45,pal[0]);g.addColorStop(1,'#000');
+x.globalAlpha=.75;x.fillStyle=g;x.fillRect(0,0,720,1280);x.globalAlpha=1;
+x.strokeStyle='rgba(230,238,255,.8)';x.lineWidth=2.5;x.shadowColor=pal[1];x.shadowBlur=34;
+x.beginPath();x.arc(360,560,215,0,Math.PI*2);x.stroke();
+x.beginPath();x.arc(-260,420,520,0,Math.PI*2);x.stroke();
+x.beginPath();x.arc(980,980,560,0,Math.PI*2);x.stroke();
+store.set('x1_wall',c.toDataURL('image/jpeg',.85));applyWall();toast('Criei no estilo “'+s+'” e troquei automaticamente.')}
+/* ---------- menu / agente ---------- */
+function toast(t){const el=$('toast');el.textContent=t;el.style.display='block';clearTimeout(el._t);el._t=setTimeout(()=>el.style.display='none',3800)}
+let sx=null;const edge=$('edge');
+edge.addEventListener('pointerdown',e=>sx=e.clientX);
+window.addEventListener('pointerup',e=>{if(sx!==null&&(sx-e.clientX>28||Math.abs(sx-e.clientX)<8))openMenu();sx=null});
+function openMenu(){$('menu').classList.add('open')}
+function closeMenu(){$('menu').classList.remove('open')}
+function activate(){closeMenu();closePanels();document.body.classList.remove('talking');$('reply').style.display='none';$('mini').classList.remove('on');$('composer').classList.remove('on');$('orbWrap').classList.add('on')}
+function goHome(){closeMenu();$('orbWrap').classList.remove('on');$('mini').classList.remove('on');$('composer').classList.remove('on');$('chat').classList.remove('on');$('reply').style.display='none';document.body.classList.remove('talking');stopCam();renderCreated()}
+function startText(){closeMenu();closePanels();$('orbWrap').classList.remove('on');document.body.classList.add('talking');$('mini').classList.add('on');$('composer').classList.add('on');setTimeout(()=>$('textInput').focus(),250)}
+function openChat(){$('chat').classList.add('on')}
+function closeChat(){$('chat').classList.remove('on')}
+function openSettings(){closeMenu();refreshSettings();$('settings').classList.add('on')}
+function openNotifs(){closeMenu();renderNotifs();$('notifs').classList.add('on')}
+function closePanels(){$('settings').classList.remove('on');$('notifs').classList.remove('on')}
+/* ---------- configurações ---------- */
+function settings(){return store.get('x1_settings',{kivryn:false,notif:true,auto:true})}
+function toggleSetting(k){const s=settings();s[k]=!s[k];store.set('x1_settings',s);refreshSettings();
+toast(k==='kivryn'?(s.kivryn?'Modo conectado: conexões e plugins do Kivryn trabalhando aqui dentro.':'Modo nativo vivo: ela cria tudo sozinha aqui dentro, sem conexão.'):k==='notif'?(s.notif?'Notificações ligadas.':'Notificações pausadas.'):s.auto?'Ela trabalha sozinha em segundo plano.':'Trabalho em segundo plano pausado.')}
+function refreshSettings(){const s=settings(),sess=session();
+$('swKivryn').classList.toggle('on',!!s.kivryn);$('swNotif').classList.toggle('on',!!s.notif);$('swAuto').classList.toggle('on',!!s.auto);
+$('accEmail').textContent=sess?sess.email:'Conta local';
+$('accMode').textContent=s.kivryn?'Integração Kivryn ligada':'Direto no aparelho · máquina virtual local';
+$('pinState').textContent=store.get('x1_pin',null)?'PIN ativo. Ao sair e voltar, cai na tela de bloqueio.':'Sem PIN. Ao sair e voltar, entra direto na Home.';
+const n=items().length;$('storageInfo').textContent=`Máquina virtual local · ${n} criaç${n===1?'ão':'ões'} guardada${n===1?'':'s'}`}
+function exportData(){const blob=new Blob([JSON.stringify({items:items(),notifs:notifs()},null,2)],{type:'application/json'});
+const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='aether-x1-dados.json';a.click()}
+/* ---------- notificações vivas ---------- */
+function notifs(){return store.get('x1_notifs',[])}
+function saveNotifs(n){store.set('x1_notifs',n.slice(-40));renderNotifs()}
+function notify(title,body,action){if(!settings().notif)return;
+const n=notifs();const item={id:Date.now()+Math.random(),title,body,action:action||null,at:Date.now(),read:false};
+n.push(item);saveNotifs(n);showBanner(item);
+if('Notification' in window&&Notification.permission==='granted'){try{new Notification(title,{body,icon:'icons/icon-192.png'})}catch(e){}}}
+function showBanner(item){const b=$('banner');b.innerHTML='';b.appendChild(notifCard(item,true));b.classList.add('on');
+clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('on'),6500)}
+function notifCard(item,banner){const d=document.createElement('div');d.className='notif';
+const when=new Date(item.at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+d.innerHTML=`<div class="nhead"><span>✦ EYVA · AETHER X1</span><span>${when}</span></div><h3></h3><p></p>`;
+d.querySelector('h3').textContent=item.title;d.querySelector('p').textContent=item.body;
+if(item.action&&item.action.type==='confirm'){const row=document.createElement('div');row.className='yesno';
+const no=document.createElement('button');no.id='no';no.textContent='Não';
+const yes=document.createElement('button');yes.id='yes';yes.textContent='Sim';
+yes.onclick=()=>{resolveNotif(item,true);if(banner)$('banner').classList.remove('on')};
+no.onclick=()=>{resolveNotif(item,false);if(banner)$('banner').classList.remove('on')};
+row.append(no,yes);d.appendChild(row)}
+else if(item.action&&item.action.type==='mailto'){const row=document.createElement('div');row.className='yesno';
+const a=document.createElement('button');a.id='yes';a.textContent='Abrir e enviar';
+a.onclick=()=>{location.href=item.action.href};row.appendChild(a);d.appendChild(row)}
+return d}
+function resolveNotif(item,ok){saveNotifs(notifs().filter(n=>n.id!==item.id));
+if(item.action&&item.action.pending){pending=item.action.pending;answer(ok)}}
+function renderNotifs(){const list=notifs(),box=$('notifList');box.innerHTML='';
+const unread=list.filter(n=>!n.read).length;
+$('edgeBadge').style.display=unread?'flex':'none';$('edgeBadge').textContent=unread;
+$('notifSub').textContent=list.length?`${list.length} no sistema · agenda, lembretes e aprovações`:'Agenda, lembretes e aprovações';
+if(!list.length){box.innerHTML='<div class="empty">Nenhuma notificação.<br>Agenda, lembretes e aprovações da EYVA aparecem aqui, com Sim/Não.</div>';return}
+[...list].reverse().forEach(item=>box.appendChild(notifCard(item,false)))}
+function askNotifPermission(){if(!('Notification' in window)){toast('Este navegador não expõe notificações do aparelho. As do sistema virtual seguem funcionando aqui dentro.');return}
+Notification.requestPermission().then(p=>toast(p==='granted'?'Notificações do aparelho permitidas.':'Permissão não concedida. As notificações internas seguem vivas.'))}
+function testNotif(){notify('Teste da EYVA','Notificação viva do seu sistema virtual. Aprova eu guardar um lembrete de teste?',{type:'confirm',pending:{type:'lembrete',title:'Lembrete de teste da EYVA'}})}
+/* ---------- criações / máquina virtual local ---------- */
+let pending=null;
+function items(){return store.get('x1_items',[])}
+const ICONS={tarefa:'▦',agendamento:'▣',lembrete:'⏰',nota:'✎',lista:'☰','app criado':'✦',email:'✉',site:'◎',arquivo:'▤','personalização':'◐'};
+function renderCreated(){const list=items(),box=$('created');box.innerHTML='';
+box.classList.toggle('on',list.length>0&&!document.body.classList.contains('talking'));
+list.slice(-10).forEach(it=>{const c=document.createElement('button');c.className='shortcut';
+c.innerHTML=`<div class="ic">${ICONS[it.type]||'✦'}</div><small>${it.type}</small><b></b>`;
+c.querySelector('b').textContent=it.title;
+c.onclick=()=>{startText();say(it.due?`${it.title} — ${new Date(it.due).toLocaleString('pt-BR')}. Está guardado aqui e eu te notifico.`:`${it.title} — guardado aqui na sua máquina virtual.`)};
+box.appendChild(c)})}
+function classify(t){t=t.toLowerCase();
+if(/e-?mail|correio/.test(t))return'email';
+if(/lembrete|lembra|avisa/.test(t))return'lembrete';
+if(/agend|reuni|compromisso/.test(t))return'agendamento';
+if(/lista/.test(t))return'lista';
+if(/nota|anota/.test(t))return'nota';
+if(/site|página|pagina|landing/.test(t))return'site';
+if(/arquivo|documento|planilha|apresentação|apresentacao/.test(t))return'arquivo';
+if(/personaliza|tema|visual/.test(t))return'personalização';
+if(/app|aplicativo|tela/.test(t))return'app criado';
+return'tarefa'}
+function cleanTitle(text){return text.replace(/^(cria|criar|faz|fazer|monta|montar|agenda|agendar|anota|anotar|lembra|lembrar|avisa|avisar|escreve|escrever|manda|mandar)\s+/i,'').trim()||text}
+function askCreate(text){const type=classify(text);
+pending={type,title:cleanTitle(text)};
+const needsWhen=type==='agendamento'||type==='lembrete';
+$('confirmWhen').style.display=needsWhen?'block':'none';
+if(needsWhen){const d=new Date(Date.now()+60*60*1000);d.setMinutes(0,0,0);
+$('confirmWhen').value=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)}
+$('confirmText').textContent=type==='email'
+?`Deixo o e-mail pronto e guardado aqui, com botão para você só clicar e enviar? “${pending.title}”`
+:`Posso criar ${type==='app criado'?'o app':'a '+type} “${pending.title}” e guardar aqui no seu celular virtual?`;
+$('confirm').classList.add('on');
+notify('Aprovação da EYVA',`Posso criar ${type} “${pending.title}”?`,{type:'confirm',pending:{...pending}})}
+function answer(ok){$('confirm').classList.remove('on');if(!pending)return;
+const p=pending;pending=null;
+saveNotifs(notifs().filter(n=>!(n.action&&n.action.type==='confirm'&&n.action.pending&&n.action.pending.title===p.title)));
+if(!ok){say('Beleza, não criei nada.');return}
+if(p.type==='agendamento'||p.type==='lembrete'){const v=$('confirmWhen').value;if(v)p.due=new Date(v).getTime()}
+const list=items();list.push({...p,at:Date.now(),fired:false});store.set('x1_items',list);renderCreated();refreshSettings();
+if(p.type==='email'){const subject=encodeURIComponent(p.title);
+const body=encodeURIComponent('Olá,\n\n'+p.title+'\n\n— Enviado do meu AETHER X1');
+const href=`mailto:?subject=${subject}&body=${body}`;
+sayMail(`E-mail pronto e guardado. É só clicar e enviar.`,href);
+notify('E-mail pronto','“'+p.title+'” montado. Um clique e você envia.',{type:'mailto',href})}
+else if(p.due){say(`Pronto. ${p.type==='lembrete'?'Lembrete':'Agendamento'} guardado para ${new Date(p.due).toLocaleString('pt-BR')}. Eu te notifico aqui dentro.`)}
+else say(`Pronto. Criei e guardei aqui: ${p.title}`)}
+function checkDue(){if(!settings().auto||!session())return;const list=items();let changed=false;
+list.forEach(it=>{if(it.due&&!it.fired&&Date.now()>=it.due){it.fired=true;changed=true;
+notify(it.type==='lembrete'?'⏰ Lembrete':'▣ Agenda',it.title+' — chegou a hora.',null)}});
+if(changed)store.set('x1_items',list)}
+function say(t){document.body.classList.add('talking');$('mini').classList.add('on');$('typing').style.display='block';$('reply').style.display='none';
+const m=document.createElement('div');m.className='msg';m.textContent=t;$('msgs').appendChild(m);$('msgs').scrollTop=1e9;
+setTimeout(()=>{$('typing').style.display='none';const r=$('reply');r.textContent=t;r.style.display='block'},650)}
+function sayMail(t,href){say(t);setTimeout(()=>{const r=$('reply');
+const b=document.createElement('button');b.className='btn primary mailbtn';b.textContent='✉ Abrir e enviar';
+b.onclick=()=>{location.href=href};r.appendChild(document.createElement('br'));r.appendChild(b);
+if(navigator.share){const s=document.createElement('button');s.className='btn mailbtn';s.style.marginLeft='10px';s.textContent='Compartilhar';
+s.onclick=()=>navigator.share({title:'E-mail pronto',text:t}).catch(()=>{});r.appendChild(s)}},700)}
+function handle(text){if(!text.trim())return;const m=document.createElement('div');m.className='msg me';m.textContent=text;$('msgs').appendChild(m);
+if(/papel de parede|fundo|wallpaper/i.test(text)){const style=text.replace(/.*(papel de parede|fundo|wallpaper)\s*(de|em|no estilo)?\s*/i,'')||'eclipse azul';
+$('wallStyle').value=style;wallFromStyle();say('Criei o papel de parede no estilo “'+style+'” e já troquei.');return}
+if(/cria|criar|faz|fazer|monta|montar|agenda|agendar|anota|anotar|lembra|lembrar|avisa|lista|tarefa|nota|app|site|arquivo|documento|personaliza|e-?mail|escreve/i.test(text)){
+say('Entendi. Confirma para mim:');setTimeout(()=>askCreate(text),450)}
+else say('Estou aqui, viva dentro do seu celular virtual — o segundo celular, o baixado. Me pede site, personalização, tarefa, arquivo, lembrete, agendamento, nota, lista, app ou e-mail: eu crio tudo aqui dentro, guardo e te notifico, sem te levar para outro lugar.')}
+function sendFrom(id){const v=$(id).value;$(id).value='';if(id==='menuInput')startText();handle(v)}
+function quick(t){closeMenu();startText();handle(t)}
+['menuInput','textInput','chatInput'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter')sendFrom(id)}));
+/* ---------- live / câmera real ---------- */
+let stream=null;
+async function toggleCam(mode){try{stopCam();stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:mode},audio:false});
+const v=$('cam');v.srcObject=stream;v.style.display='block';
+toast(mode==='user'?'Câmera frontal do seu aparelho ligada':'Câmera traseira do seu aparelho ligada')}
+catch(e){toast('Câmera não liberada neste aparelho. Sem permissão, não ligo nada.')}}
+function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$('cam').style.display='none'}
+async function startLive(){activate();
+try{const s=await navigator.mediaDevices.getUserMedia({audio:true});s.getTracks().forEach(t=>t.stop());
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SR){const r=new SR();r.lang='pt-BR';r.interimResults=false;$('orbLabel').textContent='AO VIVO · FALA COMIGO';
+r.onresult=e=>{const t=e.results[0][0].transcript;$('orbLabel').textContent='VOCÊ DISSE: '+t.toUpperCase();startText();handle(t)};
+r.onerror=()=>toast('Não consegui ouvir agora. Tenta de novo ou usa texto.');r.start()}
+else toast('Microfone liberado. Reconhecimento de voz não disponível neste navegador; usa texto por enquanto.')}
+catch(e){toast('Microfone não liberado. Sem permissão, a Live não começa.')}}
+boot();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
