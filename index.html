@@ -5565,4 +5565,198 @@ window.openKivrynHome=function(){
  }
 })();
 </script>
+<script>
+/* ===== v42: sem agente visual, Live LED verde tela livre, apps dentro =====
+   Bruno: remover agentes visuais; Live continua existindo sem mascote,
+   bordas com LED verde suave sombreado indicando ligado, tela livre para
+   navegar/trabalhar/conversar ao mesmo tempo, Encerrar discreto, voz
+   desliga. Apps: APK abre TODOS na janela nativa do X1 (login dentro);
+   web abre dentro na melhor rota real (janela incorporada ou leitura
+   pública) e só login bloqueado pelo navegador ganha tela mínima. */
+(function(){
+const $id=id=>document.getElementById(id);
+const css=document.createElement('style');css.id='v42css';css.textContent=`
+/* sem agente visual em lugar nenhum */
+.mascot,#miniOrb,#orb{display:none!important}
+/* botão central: orbe limpo com ondas, sem mascote */
+#centerBtn{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;gap:3.5px;
+ background:radial-gradient(circle at 35% 28%,rgba(219,234,254,.95),#60a5fa 34%,#1d4ed8 68%,#0b1e4b 100%);
+ border:1.5px solid rgba(226,236,255,.8);
+ box-shadow:0 14px 38px rgba(2,6,23,.65),0 0 34px rgba(59,130,246,.45),inset 0 1px 0 rgba(255,255,255,.55);
+ cursor:pointer;transition:transform .18s ease,box-shadow .35s ease}
+#centerBtn:active{transform:translateX(-50%) scale(.93)}
+#centerBtn .x1Bar{width:4px;border-radius:4px;background:#fff;opacity:.95;animation:x1Wave 1.6s ease-in-out infinite}
+#centerBtn .x1Bar:nth-child(2){height:14px}#centerBtn .x1Bar:nth-child(3){height:22px;animation-delay:.15s}
+#centerBtn .x1Bar:nth-child(4){height:28px;animation-delay:.3s}#centerBtn .x1Bar:nth-child(5){height:22px;animation-delay:.45s}
+#centerBtn .x1Bar:nth-child(6){height:14px;animation-delay:.6s}
+@keyframes x1Wave{0%,100%{transform:scaleY(.72)}50%{transform:scaleY(1.08)}}
+body.live-on #centerBtn{box-shadow:0 14px 38px rgba(2,6,23,.65),0 0 0 2px rgba(74,222,128,.75),0 0 42px rgba(34,197,94,.65),inset 0 1px 0 rgba(255,255,255,.55)}
+/* LED verde suave sombreado nas bordas: ligado, sem incomodar */
+#liveLed{position:fixed;inset:0;z-index:1200;pointer-events:none;border-radius:30px;opacity:0;transition:opacity .9s ease;
+ box-shadow:inset 0 0 0 2px rgba(110,231,160,.5),inset 0 0 34px rgba(52,211,110,.32),inset 0 0 110px rgba(22,163,74,.20)}
+body.live-on #liveLed{opacity:1;animation:ledBreath 4.6s ease-in-out infinite}
+@keyframes ledBreath{0%,100%{opacity:.72}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){body.live-on #liveLed,#centerBtn .x1Bar{animation:none}}
+/* Live: tela livre, nada some, nada cobre */
+#orbWrap{background:transparent!important;pointer-events:none;z-index:40}
+body.live-on .status{display:flex!important}
+body.live-on .date,body.live-on .bigtime,body.live-on .clock,body.live-on .arc,body.live-on .homebar{display:block!important}
+body.live-on #centerBtn{display:flex!important}
+body.live-on #dock{display:flex!important}
+body.live-on #created.on{display:flex!important}
+body.live-on #pageDots{display:flex!important}
+body.live-on #mini.on{display:flex!important}
+body.live-on #composer.on{display:block!important}
+body.live-on.talking .bigtime,body.live-on.talking .date{opacity:1!important}
+body.live-on.talking #dock,body.live-on.talking #pageDots{opacity:1!important}
+/* Encerrar discreto: pílula pequena no canto, acima de tudo, sem atrapalhar */
+#liveEnd{position:fixed;left:auto;right:14px;bottom:calc(env(safe-area-inset-bottom) + 104px);transform:none;z-index:1300;
+ display:none;padding:9px 16px;font-size:13px;font-weight:700;border-radius:999px;color:#d1fae5;
+ border:1px solid rgba(74,222,128,.55);background:rgba(6,32,18,.62);backdrop-filter:blur(12px);
+ box-shadow:0 8px 26px rgba(0,0,0,.45);cursor:pointer;pointer-events:auto}
+body.live-on #liveEnd{display:block}
+#liveEnd:active{transform:scale(.94)}
+/* botões melhores, menos coisas */
+.navBack,.miniBtn{min-height:44px;padding:10px 18px;border-radius:999px;font-weight:750;cursor:pointer;transition:transform .15s ease}
+.navBack:active,.miniBtn:active{transform:scale(.95)}
+#appWinBar{gap:12px}
+#appWinBar .navBack{background:rgba(255,255,255,.07);border:1px solid rgba(147,197,253,.4);color:#fff}
+#appShell .shellBtns button{min-height:54px}
+#appShell .shellBtns .shellSmall{display:flex;gap:10px}
+#appShell .shellBtns .shellSmall button{flex:1;min-height:46px;font-size:14px;background:transparent;border-color:rgba(125,211,252,.28);color:#c7d2e4}
+`;document.head.appendChild(css);
+
+/* LED + Encerrar fora das pilhas de tela (visíveis navegando) */
+const led=document.createElement('div');led.id='liveLed';led.setAttribute('aria-hidden','true');
+document.body.appendChild(led);
+const endBtn=$id('liveEnd');if(endBtn)document.body.appendChild(endBtn);
+
+/* remove mascotes do DOM e troca o botão central pelo orbe */
+document.querySelectorAll('.mascot').forEach(m=>m.remove());
+if(typeof window.mascotSVG==='function')window.mascotSVG=function(){return ''};
+const cb=$id('centerBtn');
+if(cb){const badge=$id('edgeBadge');
+ cb.innerHTML='<span class="x1Bar"></span><span class="x1Bar"></span><span class="x1Bar"></span><span class="x1Bar"></span><span class="x1Bar"></span>';
+ if(badge)cb.appendChild(badge);
+ cb.title='AURA';cb.setAttribute('aria-label','Abrir menu da AURA');}
+const help=document.querySelector('.optHelp small');
+if(help)help.textContent='Live sem mascote: LED verde, tela livre';
+const sub=document.querySelector('#menu .sub');
+if(sub)sub.innerHTML='Live com LED verde, tela livre<br>para navegar e conversar';
+
+/* barra da janela do app: só Voltar (menos coisas) */
+document.querySelectorAll('#appWinBar .miniBtn').forEach(b=>b.remove());
+
+/* navegar/trabalhar/conversar ao mesmo tempo: Home e texto não desligam a Live */
+const _goHome=window.goHome;
+if(typeof _goHome==='function')window.goHome=function(){
+ if(window._liveOn){const el=window.endLive;window.endLive=function(){};
+  try{_goHome.apply(this,arguments)}finally{window.endLive=el}
+  document.body.classList.add('live-on');
+  const ow=$id('orbWrap');if(ow)ow.classList.add('on');
+  return}
+ return _goHome.apply(this,arguments)};
+const _startText=window.startText;
+if(typeof _startText==='function')window.startText=function(){
+ const r=_startText.apply(this,arguments);
+ if(window._liveOn){document.body.classList.add('live-on');
+  const ow=$id('orbWrap');if(ow)ow.classList.add('on')}
+ return r};
+
+/* voz desliga: "desliga", "tchau", "encerra a live"... só durante a Live */
+const _handle=window.handle;
+if(typeof _handle==='function')window.handle=async function(text){
+ const t=String(text||'').trim().toLowerCase().replace(/[.!?]+$/,'')
+  .replace(/^aura[,\\s]+/,'').replace(/\\s+por favor$/,'');
+ if(window._liveOn&&/^(desliga|desligar|pode desligar|desliga a live|desliga o live|encerra|encerrar|encerra a live|fecha a live|para de ouvir|tchau|tchau aura|estou indo|vou sair)$/.test(t)){
+  if(typeof userBubble==='function')userBubble(text);
+  endLive();toast('Live desligada.');return}
+ return _handle.apply(this,arguments)};
+
+/* ===== apps: todos dentro =====
+   APK: janela nativa do X1 para TODOS (top-level, login normal dentro,
+   inclusive os que aceitam incorporada: login/cookies funcionam melhor).
+   Web: incorporada direta onde o serviço aceita; leitura pública dentro
+   onde há página pública; login que o navegador bloqueia em janela
+   incorporada ganha tela mínima com 1 botão principal. Nunca sai. */
+const EMBED={
+ maps:'https://maps.google.com/maps?q=&output=embed',
+ waze:'https://embed.waze.com/iframe?zoom=12&lat=-12.09&lon=-45.79',
+ google:'https://www.google.com/search?igu=1'};
+const READER=new Set(['youtube','spotify','telegram','discord','canva','notion','todoist',
+ 'mercado-pago','wise','serasa','wellhub','google-tradutor','outlook','instagram','x',
+ 'tiktok','facebook','netflix','github','wikipedia']);
+function showWin(key,a,dl,label){
+ closeMenu();closePanels();
+ $id('appWinIcon').innerHTML=appIconHTML(a);
+ $id('appWinIcon').style.background=safeBg(a.bg);
+ $id('appWinTitle').textContent=label+(dl?' · Dual '+(dl.badge||2):'');
+ $id('appWin').classList.add('on');
+ const sh=$id('appShell');if(sh)sh.classList.remove('on');
+ const fr=$id('appFrame');fr.style.display='block';
+ if(dl)fr.setAttribute('sandbox','allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads');
+ else fr.removeAttribute('sandbox');
+ return fr}
+function minimalShell(key,a,dl,label,url){
+ showWin(key,a,dl,label);
+ const fr=$id('appFrame');fr.style.display='none';fr.src='about:blank';
+ let sh=$id('appShell');
+ if(!sh){sh=document.createElement('div');sh.id='appShell';fr.parentNode.insertBefore(sh,fr)}
+ sh.innerHTML='<div class="shellIc" style="background:'+escHtml(safeBg(a.bg))+'">'+appIconHTML(a)+
+  (dl?'<span class="dualBadge">'+(dl.badge||2)+'</span>':'')+'</div>'+
+  '<h3>'+escHtml(label)+'</h3><p>Login aqui dentro, sem sair do X1.'+
+  (dl?' Cópia Dual, perfil '+escHtml(dl.profile)+'.':'')+'</p>'+
+  '<div class="shellBtns"><button class="primary" id="shellOpen">Abrir aqui dentro</button>'+
+  '<div class="shellSmall">'+(!dl&&installedApps().includes(a.id)?'<button id="shellClone">Clonar no Dual</button>':'')+
+  '<button id="shellPin">Tela do celular</button></div></div>';
+ sh.classList.add('on');
+ const note=$id('appWinNote');if(note)note.style.display='none';
+ $id('shellOpen').onclick=()=>{sh.classList.remove('on');
+  const f=showWin(key,a,dl,label);f.src=url;
+  if(note){note.style.display='block';
+   note.textContent='Se o '+a.name+' bloquear esta janela no navegador, na APK ele abre na janela nativa do X1 com login normal. Nada te joga para fora.'}};
+ const cl=$id('shellClone');if(cl)cl.onclick=()=>{closeAppWin();askAddAccount(a.id)};
+ $id('shellPin').onclick=()=>pinToPhone(key)}
+const _openPrev=window.__x1v29Open;
+window.__x1v29Open=function(key,a,dl,label,url){
+ if(!a)return false;
+ /* APK: todos na janela nativa do X1, login dentro, sem sair */
+ if(window.AetherNative&&AetherNative.openAppWindow){
+  try{const ok=AetherNative.openAppWindow(url,label,dl?dl.profile:'');
+   if(ok!==false&&ok!=='0'){closeMenu();closePanels();return true}}catch(e){}}
+ /* web: incorporada direta */
+ if(EMBED[a.id]||a.mode==='frame'||a.frame){
+  const fr=showWin(key,a,dl,label);
+  const note=$id('appWinNote');if(note)note.style.display='none';
+  fr.src=EMBED[a.id]||url;return true}
+ /* web: leitura pública dentro, direto, sem tela de opções */
+ if(READER.has(a.id)||a.reader){
+  const fr=showWin(key,a,dl,label);
+  fr.removeAttribute('sandbox');
+  fr.src='/api/reader?url='+encodeURIComponent(url);
+  const note=$id('appWinNote');
+  if(note){note.style.display='block';
+   note.textContent=a.name+' aqui dentro (página pública). Login completo na janela nativa da APK.'}
+  return true}
+ /* web: login bloqueado em incorporada -> tela mínima, 1 botão principal */
+ minimalShell(key,a,dl,label,url);return true};
+window.__x1v29Options=function(key){const dl=dualByKey(key);const a=appById(dl?dl.appId:key);
+ if(a)minimalShell(key,a,dl,dl?dualLabel(dl):a.name,safeHttpUrl(a.url))};
+/* boas-vindas sem orbe: campo de texto aparece para responder */
+const _onboard=window.v9Onboard;
+if(typeof _onboard==='function')window.v9Onboard=function(){
+ const r=_onboard.apply(this,arguments);
+ if(window._awaitingProfile){const c=$id('composer');if(c)c.classList.add('on')}
+ return r};
+window.__x1v42={led:true,mascot:false,
+ route:id=>{const a=appById(id);return EMBED[id]||(a&&(a.mode==='frame'||a.frame))?'embed':(READER.has(id)||(a&&a.reader))?'reader':'shell'}};
+/* SW novo assume e recarrega uma vez (sai do cache v41) */
+if('serviceWorker' in navigator&&navigator.serviceWorker.controller){
+ let reloaded=false;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{
+  if(reloaded||sessionStorage.getItem('x1_sw_v42'))return;
+  reloaded=true;sessionStorage.setItem('x1_sw_v42','1');location.reload()});
+ navigator.serviceWorker.getRegistration().then(r=>{if(r)r.update()}).catch(()=>{})}
+})();
+</script>
 </body></html>
