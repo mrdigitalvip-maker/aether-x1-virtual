@@ -338,6 +338,37 @@ body:not(.agent-on) .status,body:not(.agent-on) .date,body:not(.agent-on) .clock
 .segRow button{flex:1;min-width:92px;padding:13px 8px;border-radius:999px;border:1px solid rgba(147,197,253,.45);background:rgba(10,20,40,.9);color:#fff;cursor:pointer;font-size:13.5px}
 .segRow button.on{background:var(--accent2);border-color:var(--accent);font-weight:800}
 .panel{height:100dvh}
+
+/* ===== v12 menu compacto premium + chat organizado ===== */
+#menu{width:min(84vw,372px);max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px);overflow:hidden;padding:12px 14px 14px;border-radius:0 30px 30px 0}
+#menuMascot{width:74px;height:74px}
+#menu .agentname{font-size:29px}
+#menu .sub{font-size:13.5px;line-height:1.35}
+#menu .wave{height:14px;margin:6px 0 8px}
+#menu .opt{padding:9px 13px;margin:5px 0;border-radius:16px;font-size:15px}
+#menu .opt small{font-size:11.5px;margin-top:1px}
+#menu .gear{width:38px;height:38px}
+#menuChatBtn{width:100%;display:flex;align-items:center;gap:12px;text-align:left;border:0;cursor:pointer;color:#020617;background:linear-gradient(160deg,#fff,#bfdbfe);border-radius:20px;padding:13px 15px;margin:7px 0 5px;box-shadow:0 16px 38px rgba(37,99,235,.42)}
+#menuChatBtn:active{transform:scale(.98)}
+#menuChatBtn .mcIcon{font-size:22px}
+#menuChatBtn b{display:block;font-size:16.5px}
+#menuChatBtn small{display:block;color:#334155;font-size:11.5px;margin-top:1px}
+#menuChatBtn .mcArrow{margin-left:auto;font-size:26px;font-weight:300}
+#menu .menuAsk{margin-top:9px}
+#menu .askPlus{background:rgba(255,255,255,.08)!important;color:#fff!important;width:38px;height:38px;border-radius:50%;font-size:20px}
+#chatToolsBar{padding:10px 0 4px}
+#chatFilters{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding-bottom:8px}
+#chatFilters::-webkit-scrollbar{display:none}
+.chatChip{flex:0 0 auto;border:1px solid rgba(147,197,253,.45);background:rgba(10,20,40,.92);color:#dbeafe;border-radius:999px;padding:8px 13px;font-size:12.5px;cursor:pointer}
+.chatChip.on{background:linear-gradient(160deg,var(--accent),var(--accent2));color:#fff;border-color:transparent;font-weight:800}
+.chatChip b{opacity:.75;font-weight:600}
+#chatSearch{width:100%;box-sizing:border-box;border:1px solid rgba(147,197,253,.35);background:rgba(255,255,255,.06);color:#fff;border-radius:999px;padding:11px 15px;font-size:14px;outline:none}
+#chatSearch::placeholder{color:#8ea6c8}
+.msg{position:relative}
+.msg .catTag{display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#93c5fd;margin-bottom:5px}
+.msg.me .catTag{color:#bfdbfe}
+.msg.hideMsg{display:none}
+.chatEmpty{color:#9db4d8;text-align:center;padding:28px 12px;line-height:1.5}
 </style>
 </head><body>
 <div id="app">
@@ -354,16 +385,16 @@ body:not(.agent-on) .status,body:not(.agent-on) .date,body:not(.agent-on) .clock
 <span class="mascot-slot" id="menuMascot"></span><div class="agentname">AURA<span>◠</span></div>
 <div class="sub">Eu sou a AURA<br>sua agente no AETHER X1</div>
 <div class="wave" id="wave"></div>
-<button class="opt" onclick="startLive()">✦ Como posso te ajudar agora?</button>
-<button class="opt" onclick="startText()">💬 Conversar<small>Pergunte, planeje, execute</small></button>
-<button class="opt" onclick="quick('criar uma tarefa para hoje')">▦ Executar tarefa<small>Crie, organize, acompanhe</small></button>
-<button class="opt" onclick="quick('agendar um compromisso')">▣ Agendar<small>Reuniões, lembretes, rotinas</small></button>
+<button class="opt optHelp" onclick="menuHelp()">✦ Como posso te ajudar agora?<small>Live com a AURA, só ela e Encerrar</small></button>
+<button id="menuChatBtn" onclick="openMainChat()"><span class="mcIcon">💬</span><span><b>Chat principal</b><small>Um único chat, organizado por assunto</small></span><span class="mcArrow">›</span></button>
+<button class="opt" onclick="openMainChat()">💬 Conversar<small>Pergunte, planeje, execute</small></button>
+<button class="opt" onclick="menuQuick('tarefas','criar uma tarefa para hoje: ')">▦ Executar tarefa<small>Crie, organize, acompanhe</small></button>
+<button class="opt" onclick="menuQuick('agenda','agendar um compromisso: ')">▣ Agendar<small>Reuniões, lembretes, rotinas</small></button>
 <button class="opt" id="menuAppsBtn" onclick="openStore()">▦ Apps<small>WhatsApp, Instagram e mais, instalados na Home</small></button>
 <button class="opt" id="menuMailBtn" onclick="openMail()">✉ E-mail<small>Seu e-mail nativo grátis, caixa aqui dentro</small></button>
 <button class="opt" onclick="openNotifs()">🔔 Notificações<small id="notifSub">Agenda, lembretes e aprovações</small></button>
-<button class="opt" onclick="startLive()">⚡ Foco<small>Ativar modo de execução</small></button>
-<div class="voiceRow" style="margin:0 0 10px"><button class="voiceBtn" id="menuVoiceFem" onclick="setVoiceChoice('fem',true)"><b>♀ AURA</b><small>feminina · elegante e viva</small></button><button class="voiceBtn" id="menuVoiceMasc" onclick="setVoiceChoice('masc',true)"><b>♂ AURA Voz Masculina</b><small>masculina · grave e humana</small></button></div>
-<div class="ask"><span>＋</span><input id="menuInput" placeholder="Fale com a AURA..."><button onclick="sendFrom('menuInput')">🎙</button></div>
+<button class="opt" onclick="menuFocus()">⚡ Foco<small>Ativar modo de execução</small></button>
+<div class="ask menuAsk"><button class="askPlus" onclick="openMainChat()" title="Abrir chat principal">＋</button><input id="menuInput" placeholder="Fale com a AURA..."><button onclick="sendFrom('menuInput')" title="Enviar para o chat principal">➤</button></div>
 </section>
 
 <div id="orbWrap"><div id="orb" onclick="orbTap()" title="AURA" aria-label="AURA ao vivo"><span class="mascot-slot"></span></div><button id="liveEnd" onclick="endLive()">Encerrar</button></div>
@@ -377,7 +408,7 @@ body:not(.agent-on) .status,body:not(.agent-on) .date,body:not(.agent-on) .clock
 <div class="yesno"><button id="no" onclick="answer(false)">Não</button><button id="yes" onclick="answer(true)">Sim</button></div></div>
 
 <section id="chat"><div style="display:flex;justify-content:space-between;align-items:center"><span><span class="mascot-slot" id="chatMascot"></span><b style="font-size:22px">AURA</b></span><button class="navBack" onclick="navBack()">‹ Voltar</button></div>
-<div id="msgs"></div><div class="ask"><span class="chatTools"><button onclick="chatAttach()" title="Anexar arquivo">＋</button><button onclick="closeChat();openGcam()" title="Câmera"><svg class="x1ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Câmera AETHER X1">
+<div id="chatToolsBar"><div id="chatFilters"></div><input id="chatSearch" placeholder="Buscar no chat único..." oninput="filterChat()"></div><div id="msgs"></div><div class="ask"><span class="chatTools"><button onclick="chatAttach()" title="Anexar arquivo">＋</button><button onclick="closeChat();openGcam()" title="Câmera"><svg class="x1ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Câmera AETHER X1">
   <defs>
     <radialGradient id="body3" cx="72%" cy="12%" r="95%">
       <stop offset="0%" stop-color="#1e3a5f"/><stop offset="48%" stop-color="#071426"/><stop offset="100%" stop-color="#01040a"/>
@@ -2060,6 +2091,102 @@ renderWeather();
 refreshWeather(false);
 setInterval(()=>refreshWeather(false),30*60*1000);
 window.__x1Nav={stack:()=>stack.slice(),back:navBackInternal};
+})();
+
+
+/* ===== v12: menu compacto, chat unico organizado, todas opcoes funcionando ===== */
+(function(){
+const $id=id=>document.getElementById(id);
+const CATS=[['tudo','Tudo'],['conversa','Conversa'],['tarefas','Tarefas'],['agenda','Agenda'],['criacoes','Criações'],['email','E-mail'],['apps','Apps']];
+let activeCat='tudo';
+function catOf(text){
+ const t=String(text||'').toLowerCase();
+ if(/e-?mail|caixa de entrada|enviar para|assunto:/.test(t))return 'email';
+ if(/whatsapp|instagram|youtube|tiktok|spotify|telegram|atalho|instalar|instalado|app\b|apps\b/.test(t))return 'apps';
+ if(/agend|compromisso|reuni[aã]o|lembrete|lembrar|amanh[aã]|hoje [aà]s|hor[aá]rio|calend[aá]rio/.test(t))return 'agenda';
+ if(/tarefa|lista de compras|comprar|mercado|executar|organizar|pend[eê]ncia/.test(t))return 'tarefas';
+ if(/cria|criar|criei|site|loja|legenda|prompt|rascunho|nota|arquivo|documento|p[aá]gina|an[uú]ncio|papel de parede|guardei aqui/.test(t))return 'criacoes';
+ return 'conversa';
+}
+function catLabel(c){const f=CATS.find(x=>x[0]===c);return f?f[1]:'Conversa'}
+function chatLog(){try{return store.get('x1_chat_log',[])}catch(e){return[]}}
+function saveChatLog(list){try{store.set('x1_chat_log',list.slice(-300))}catch(e){}}
+function tagMsg(m,cat,persist){
+ if(!m||m.dataset.cat)return;
+ const text=m.textContent||'';
+ const c=cat||catOf(text);m.dataset.cat=c;
+ const tag=document.createElement('span');tag.className='catTag';tag.textContent=catLabel(c);
+ m.insertBefore(tag,m.firstChild);
+ if(persist!==false){
+  const list=chatLog();list.push({who:m.classList.contains('me')?'me':'aura',text:text.trim(),cat:c,at:Date.now()});saveChatLog(list);
+ }
+ renderChips();filterChat();
+}
+function renderChips(){
+ const box=$id('chatFilters');if(!box)return;
+ const counts={tudo:0};CATS.forEach(([c])=>counts[c]=0);
+ document.querySelectorAll('#msgs .msg').forEach(m=>{counts.tudo++;counts[m.dataset.cat||'conversa']=(counts[m.dataset.cat||'conversa']||0)+1});
+ box.innerHTML='';
+ CATS.forEach(([c,label])=>{
+  const b=document.createElement('button');b.className='chatChip'+(activeCat===c?' on':'');
+  b.innerHTML=label+' <b>'+(counts[c]||0)+'</b>';
+  b.onclick=()=>{activeCat=c;renderChips();filterChat()};
+  box.appendChild(b);
+ });
+}
+window.filterChat=function(){
+ const q=($id('chatSearch')?($id('chatSearch').value||''):'').toLowerCase().trim();
+ let visible=0;
+ document.querySelectorAll('#msgs .msg').forEach(m=>{
+  const okCat=activeCat==='tudo'||m.dataset.cat===activeCat;
+  const okQ=!q||(m.textContent||'').toLowerCase().includes(q);
+  const show=okCat&&okQ;m.classList.toggle('hideMsg',!show);if(show)visible++;
+ });
+ let empty=$id('chatEmpty');
+ if(!visible){if(!empty){empty=document.createElement('div');empty.id='chatEmpty';empty.className='chatEmpty';$id('msgs').appendChild(empty)}
+  empty.textContent=q?'Nada encontrado para “'+q+'” aqui.':'Nada nesta categoria ainda. Pede para a AURA e ela organiza sozinha.';
+  empty.style.display='block';
+ }else if(empty)empty.style.display='none';
+ const msgs=$id('msgs');if(msgs)msgs.scrollTop=1e9;
+};
+/* restaura historico organizado */
+(function restore(){
+ const box=$id('msgs');if(!box||box.children.length)return;
+ chatLog().forEach(it=>{
+  const m=document.createElement('div');m.className='msg'+(it.who==='me'?' me':'');m.textContent=it.text;
+  box.appendChild(m);tagMsg(m,it.cat||catOf(it.text),false);
+ });
+ renderChips();filterChat();
+})();
+/* toda mensagem nova entra categorizada e salva */
+const _obs=new MutationObserver(muts=>{
+ muts.forEach(mu=>mu.addedNodes.forEach(n=>{
+  if(n.nodeType===1&&n.classList&&n.classList.contains('msg'))tagMsg(n);
+ }));
+});
+if($id('msgs'))_obs.observe($id('msgs'),{childList:true});
+/* menu: todas as opcoes funcionando */
+window.openMainChat=function(prefill,cat){
+ closeMenu();closePanels();
+ if(cat){activeCat=cat;renderChips();filterChat()}
+ openChat();
+ setTimeout(()=>{const i=$id('chatInput');if(i){if(prefill)i.value=prefill;i.focus()}},220);
+};
+window.menuHelp=function(){closeMenu();startLive()};
+window.menuFocus=function(){closeMenu();window._focusMode=true;toast('Foco ativo. AURA em modo de execução.');startLive()};
+window.menuQuick=function(cat,prefill){openMainChat(prefill,cat)};
+/* campo do menu e demais envios caem no chat principal unico */
+const _sendFrom=window.sendFrom;
+window.sendFrom=function(id){
+ const el=$id(id);const v=el?el.value.trim():'';
+ if(!v){if(id==='menuInput')openMainChat();return}
+ if(el)el.value='';
+ if(id==='menuInput'||id==='textInput'){openMainChat(null,catOf(v))}
+ handle(v);
+};
+/* conversar do composer tambem abre o unico chat */
+window.__x1Chat={catOf,filterChat,openMainChat,active:()=>activeCat};
+renderChips();filterChat();
 })();
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');

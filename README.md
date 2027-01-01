@@ -52,3 +52,8 @@ Backend opcional leve: `api/aura.js` (Vercel Serverless). Para ligar a inteligê
 - Cidade e clima reais na Home (Open-Meteo, grátis sem chave) quando a localização é permitida.
 - Personalização explícita: cor, relógio, ícones, papel de parede e voz; botões Permitir/Não permitir fortes.
 - AURA acima do meio quando ativa; hora e resto somem e voltam quando ela some. Live só ela + Encerrar, vozes marin/cedar.
+
+## v12 — menu compacto e chat único organizado
+- Menu AURA menor e premium, sem rolagem: opções de voz removidas do menu (ficam só nas Configurações), botão branco destacado **Chat principal** logo no topo do menu e campo "Fale com a AURA" enviando direto para ele.
+- Chat único que se organiza sozinho: categorias automáticas (Conversa, Tarefas, Agenda, Criações, E-mail, Apps) com contadores, filtro por categoria, busca no histórico e mensagens salvas no aparelho já categorizadas.
+- Todas as opções do menu revisadas e funcionando: Como posso ajudar (Live), Conversar/Chat principal, Executar tarefa, Agendar, Apps, E-mail, Notificações, Foco, campo de mensagem, engrenagem (Configurações) e fechar/voltar com navegação ida e volta.
