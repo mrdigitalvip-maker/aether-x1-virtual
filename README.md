@@ -68,3 +68,10 @@ Beleza forte natural (pele suave só onde há tom de pele, luz no rosto, cor sau
 ## v15
 - Navegação ida/volta corrigida na raiz: pilha de telas + guarda no histórico, voltar sempre à tela anterior e nunca sai do app (câmera→foto→voltar→câmera).
 - Upgrade premium: botões só com nome e preço; limites de cada plano mais fortes.
+
+## v16 — plano Personalizado
+- Botão **✦ Personalizado US$499/ano** na grade de Upgrade (largura total, ouro/violeta) e em Configurações → Planos.
+- Tela curta: o que recebe (voz do seu jeito, nome/cores próprios, funções sob medida, limites no topo acima do X4, atualização só na sua área) e como funciona (preenche, manda referência, envia com um clique, Bruno recebe/aprova/atualiza só a área do cliente).
+- Formulário de personalização: nome/contato, voz (feminina/masculina/do meu jeito + descrição), nome do aparelho/agente, cores, funções, limites, referência por imagem (guardada no aparelho, prévia), link e texto/observações.
+- Enviar: pedido guardado local (`x1_custom_plan_orders` + item nas criações), confirmação na tela e e-mail pronto com um clique para o Bruno (`mailto:`, sem cobrança nesta tela; imagem de referência pode ser anexada pelo cliente no e-mail).
+- Limites CUSTOM no app e backend acima do X4. Navegação ida/volta v15 mantida (Upgrade → Personalizado → voltar → Upgrade).

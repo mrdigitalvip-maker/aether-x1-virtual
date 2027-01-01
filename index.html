@@ -394,6 +394,42 @@ body:not(.agent-on) .status,body:not(.agent-on) .date,body:not(.agent-on) .clock
 .msg.me .catTag{color:#bfdbfe}
 .msg.hideMsg{display:none}
 .chatEmpty{color:#9db4d8;text-align:center;padding:28px 12px;line-height:1.5}
+
+/* ===== v16 plano Personalizado ===== */
+.planGrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:6px 2px}
+.planBtn{position:relative;border:1px solid rgba(84,216,255,.28);border-radius:26px;padding:28px 14px 24px;background:linear-gradient(165deg,rgba(37,99,235,.28),rgba(2,6,23,.92) 65%);color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:0 18px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.14);transition:transform .18s,border-color .18s}
+.planBtn:active{transform:scale(.97)}
+.planBtn.hot{border-color:#54d8ff;background:linear-gradient(165deg,rgba(14,165,233,.5),rgba(2,6,23,.95) 70%);box-shadow:0 0 0 1px #54d8ff,0 22px 48px rgba(14,165,233,.35)}
+.planBtn:disabled{cursor:default}
+.planName{font-size:34px;font-weight:800;letter-spacing:.14em}
+.planPrice{font-size:16px;color:#9fd8ff;letter-spacing:.06em}
+.planNow{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:#54d8ff}
+.planBtn.custom{grid-column:1/-1;padding:24px 18px;background:linear-gradient(160deg,rgba(251,191,36,.34),rgba(124,58,237,.34) 55%,rgba(2,6,23,.95));border-color:rgba(251,191,36,.75);box-shadow:0 0 0 1px rgba(251,191,36,.45),0 24px 54px rgba(217,119,6,.28)}
+.planBtn.custom .planName{font-size:27px;letter-spacing:.08em}
+.planBtn.custom .planPrice{color:#fde68a;font-weight:800}
+.planBtn.custom small{color:#e7e5e4;font-size:13px}
+#customPlan{background:radial-gradient(820px 560px at 88% -8%,#3b2f12 0%,transparent 55%),radial-gradient(680px 680px at -25% 55%,#1e1b4b 0%,transparent 60%),linear-gradient(170deg,#070812,#000 62%)}
+#customPlan .panelHead h2{font-weight:300;letter-spacing:.14em;text-transform:uppercase;font-size:21px}
+.cpHero{border:1px solid rgba(251,191,36,.55);border-radius:24px;padding:18px;background:linear-gradient(160deg,rgba(251,191,36,.16),rgba(124,58,237,.14),rgba(2,6,23,.9));box-shadow:0 20px 46px rgba(0,0,0,.45)}
+.cpHero .cpPrice{font-size:34px;font-weight:850;color:#fde68a}
+.cpHero p{color:#e7e5e4;line-height:1.55;margin:8px 0 0}
+.cpCols{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.cpCols .card{margin:0}
+.cpCols h3{margin:0 0 8px;font-size:15px}
+.cpCols ul{margin:0;padding-left:17px;color:#cbd5e1;line-height:1.65;font-size:13.5px}
+.cpForm label{display:block;color:#bae6fd;font-size:12px;letter-spacing:.14em;text-transform:uppercase;margin:16px 2px 2px}
+.cpForm textarea{min-height:86px}
+.cpChips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.cpChips button{flex:1;min-width:86px;padding:13px 8px;border-radius:999px;border:1px solid rgba(147,197,253,.45);background:rgba(10,20,40,.9);color:#fff;cursor:pointer;font-size:13.5px}
+.cpChips button.on{background:linear-gradient(160deg,#f59e0b,#7c3aed);border-color:#fbbf24;font-weight:850}
+#cpRefPreview{display:none;width:100%;max-height:260px;object-fit:cover;border-radius:18px;border:1px solid rgba(251,191,36,.5);margin:8px 0}
+.cpSend{width:100%;padding:18px;border:0;border-radius:999px;background:linear-gradient(160deg,#fff,#fde68a);color:#1c1005;font-size:17px;font-weight:900;cursor:pointer;margin:18px 0 8px;box-shadow:0 18px 42px rgba(217,119,6,.35)}
+.cpSend:active{transform:scale(.98)}
+.cpNote{color:#94a3b8;font-size:12.5px;line-height:1.5;text-align:center}
+#customDone{display:none;text-align:center;padding:26px 8px}
+#customDone .cpCheck{width:88px;height:88px;margin:8px auto 18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:42px;color:#052e16;background:linear-gradient(160deg,#86efac,#22c55e);box-shadow:0 22px 52px rgba(34,197,94,.4)}
+#customDone p{color:#cbd5e1;line-height:1.6}
+#customDone .cpSummary{text-align:left;white-space:pre-wrap;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:15px;color:#e2e8f0;font-size:13.5px;line-height:1.55;margin:16px 0}
 </style>
 </head><body>
 <div id="app">
@@ -624,13 +660,13 @@ body:not(.agent-on) .status,body:not(.agent-on) .date,body:not(.agent-on) .clock
 <button class="miniBtn" onclick="testNotif()">Testar</button></div></div>
 
 <div class="sec">Agente e versão</div>
-<div class="card"><div class="cardRow"><div><h3>AURA · Versão 11</h3><p>Agente nova e própria do AETHER X1, com voz única dela. Kivryn fora do produto; ponte opcional só por login/conexões. Evolui nas próximas versões dentro do mesmo aparelho.</p></div>
+<div class="card"><div class="cardRow"><div><h3>AURA · Versão 16</h3><p>Agente nova e própria do AETHER X1, com voz única dela. Kivryn fora do produto; ponte opcional só por login/conexões. Evolui nas próximas versões dentro do mesmo aparelho.</p></div>
 <button class="miniBtn" onclick="closePanels();startLive()">Abrir</button><button class="miniBtn" onclick="speakAura('Oi... eu sou a AURA. Estou aqui, viva dentro do seu aparelho, pra criar, organizar e trabalhar por você.',true)">Ouvir a AURA</button></div></div>
 <div class="card"><div class="cardRow"><div><h3>Voz da AURA</h3><p>Duas vozes super fortes para chamar atenção pela voz. Troca imediata; com backend ligado fala premium, sem ele usa voz local deste aparelho.</p></div><button class="switch on" id="swVoice" onclick="toggleSetting('voice')"></button></div>
 <div class="voiceRow"><button class="voiceBtn" id="setVoiceFem" onclick="setVoiceChoice('fem')"><b>♀ AURA</b><small>Feminina · elegante, calorosa e viva</small></button><button class="voiceBtn" id="setVoiceMasc" onclick="setVoiceChoice('masc')"><b>♂ AURA Voz Masculina</b><small>Masculina · grave, firme e humana</small></button></div>
 <div class="row" style="justify-content:flex-start;padding:0;margin-top:12px"><button class="miniBtn" onclick="hearVoice('fem')">Ouvir feminina</button><button class="miniBtn" onclick="hearVoice('masc')">Ouvir masculina</button></div></div>
 <div class="card"><h3>Memória da AURA</h3><p id="memoryInfo">Memória local da sua conta, neste aparelho.</p><div class="row" style="justify-content:flex-start;padding:0;margin-top:12px"><button class="miniBtn danger" onclick="clearMemory()">Apagar memória</button></div></div>
-<div class="card"><h3>Planos AETHER</h3><p id="planInfo"></p><div class="row" style="justify-content:flex-start;padding:0;margin-top:12px"><button class="miniBtn" onclick="setPlan('X1')">X1 grátis</button><button class="miniBtn" onclick="setPlan('X2')">X2 US$12/mês</button><button class="miniBtn" onclick="setPlan('X3')">X3 US$24/mês</button><button class="miniBtn" onclick="setPlan('X4')">X4 US$249/ano</button></div><p>Limites aplicados aqui no aparelho. Assinatura paga entra depois; trocar aqui só simula o plano para testar os limites.</p><div class="row" style="justify-content:flex-start;padding:0;margin-top:12px"><button class="miniBtn" style="background:#2563eb;font-weight:700" onclick="openUpgrade()">⬆ Upgrade de plano</button></div></div>
+<div class="card"><h3>Planos AETHER</h3><p id="planInfo"></p><div class="row" style="justify-content:flex-start;padding:0;margin-top:12px"><button class="miniBtn" onclick="setPlan('X1')">X1 grátis</button><button class="miniBtn" onclick="setPlan('X2')">X2 US$12/mês</button><button class="miniBtn" onclick="setPlan('X3')">X3 US$24/mês</button><button class="miniBtn" onclick="setPlan('X4')">X4 US$249/ano</button><button class="miniBtn" style="border-color:#fbbf24;color:#fde68a;font-weight:800" onclick="openCustomPlan()">✦ Personalizado US$499/ano</button></div><p>Limites aplicados aqui no aparelho. Assinatura paga entra depois; trocar aqui só simula o plano para testar os limites.</p><div class="row" style="justify-content:flex-start;padding:0;margin-top:12px"><button class="miniBtn" style="background:#2563eb;font-weight:700" onclick="openUpgrade()">⬆ Upgrade de plano</button></div></div>
 <div class="card"><div class="cardRow"><div><h3>Trabalhar sozinha</h3><p>A máquina de IA organiza agenda, lembretes e criações em segundo plano e te chama quando precisar.</p></div>
 <button class="switch on" id="swAuto" onclick="toggleSetting('auto')"></button></div></div>
 
@@ -655,7 +691,7 @@ body:not(.agent-on) .status,body:not(.agent-on) .date,body:not(.agent-on) .clock
 <button class="miniBtn" onclick="exportData()">Exportar meus dados</button></div></div>
 
 <div class="sec">Sobre</div>
-<div class="card"><h3>AETHER X1</h3><p>Your personal AI operating system.<br><b style="color:#fff">AETHER Systems</b> · Edição virtual v11 · AURA</p></div>
+<div class="card"><h3>AETHER X1</h3><p>Your personal AI operating system.<br><b style="color:#fff">AETHER Systems</b> · Edição virtual v16 · AURA</p></div>
 </div>
 </section>
 
@@ -875,6 +911,72 @@ body:not(.agent-on) .status,body:not(.agent-on) .date,body:not(.agent-on) .clock
 <div class="panelBody" id="upgradeBody"></div>
 </section>
 
+<!-- PLANO PERSONALIZADO -->
+<section id="customPlan" class="panel">
+<div class="panelHead"><h2>Personalizado</h2><button class="navBack" onclick="navBack()">‹ Voltar</button></div>
+<div class="panelBody">
+ <div id="customFormWrap">
+  <div class="cpHero"><div class="cpPrice">US$499<span style="font-size:16px">/ano</span></div>
+  <p>O X1 do seu jeito: você fala como quer, manda a referência e a atualização é feita <b>só na sua área</b>, sem mexer no aparelho de ninguém.</p></div>
+  <div class="cpCols">
+   <div class="card"><h3>O que você recebe</h3><ul>
+    <li>Voz do seu jeito</li><li>Nome e cores próprios</li><li>Funções sob medida</li>
+    <li>Limites no topo, acima do X4</li><li>Atualização só na sua área</li></ul></div>
+   <div class="card"><h3>Como funciona</h3><ul>
+    <li>Preenche aqui embaixo</li><li>Manda referência: imagem, link ou texto</li>
+    <li>Envia com um clique</li><li>Bruno recebe, aprova e atualiza sua área</li></ul></div>
+  </div>
+  <form class="cpForm" onsubmit="event.preventDefault();submitCustomPlan()">
+   <label>Seu nome</label><input type="text" id="cpName" placeholder="Como te chamamos" autocomplete="name">
+   <label>E-mail de contato</label><input type="email" id="cpContact" placeholder="voce@email.com" autocomplete="email">
+   <label>Voz que você quer</label>
+   <div class="cpChips" id="cpVoiceChips">
+    <button type="button" data-cpvoice="Feminina elegante" class="on" onclick="cpPickVoice(this)">♀ Feminina</button>
+    <button type="button" data-cpvoice="Masculina grave" onclick="cpPickVoice(this)">♂ Masculina</button>
+    <button type="button" data-cpvoice="Voz própria descrita" onclick="cpPickVoice(this)">✦ Do meu jeito</button>
+   </div>
+   <input type="text" id="cpVoiceDesc" placeholder="Descreve a voz: calma, grave, jovem, sotaque...">
+   <label>Nome do aparelho / da agente</label><input type="text" id="cpAgentName" placeholder="Ex.: AURA, ou o nome que você quiser">
+   <label>Cores</label>
+   <div class="cpChips" id="cpColorChips">
+    <button type="button" data-cpcolor="Azul eclipse" class="on" onclick="cpToggleColor(this)">Azul</button>
+    <button type="button" data-cpcolor="Roxo" onclick="cpToggleColor(this)">Roxo</button>
+    <button type="button" data-cpcolor="Ouro" onclick="cpToggleColor(this)">Ouro</button>
+    <button type="button" data-cpcolor="Verde" onclick="cpToggleColor(this)">Verde</button>
+    <button type="button" data-cpcolor="Prata" onclick="cpToggleColor(this)">Prata</button>
+   </div>
+   <input type="text" id="cpColorsDesc" placeholder="Outra cor ou combinação...">
+   <label>Funções que você quer</label><textarea id="cpFunctions" placeholder="Ex.: agenda do meu trabalho, loja com meus produtos, respostas no meu estilo..."></textarea>
+   <label>Limites</label>
+   <select id="cpLimits">
+    <option>Topo: acima do X4 em tudo</option>
+    <option>Muita conversa e voz</option>
+    <option>Muita criação (site, legenda, prompt)</option>
+    <option>Equilibrado, sem travar no meu uso</option>
+   </select>
+   <label>Referência — link</label><input type="text" id="cpRefLink" placeholder="Cole um link de referência (opcional)" inputmode="url">
+   <label>Referência — imagem</label>
+   <input type="file" id="cpRefFile" accept="image/*" style="display:none" onchange="cpRefFromFile(this)">
+   <div class="row" style="justify-content:flex-start;padding:0"><button type="button" class="miniBtn" onclick="document.getElementById('cpRefFile').click()">Enviar imagem de referência</button><span id="cpRefName" style="color:#9db4d8;font-size:13px"></span></div>
+   <img id="cpRefPreview" alt="Referência enviada">
+   <label>Referência — texto / observações</label><textarea id="cpRefText" placeholder="Conta do seu jeito como você quer o seu X1..."></textarea>
+   <button class="cpSend" type="submit">Enviar pedido Personalizado</button>
+   <p class="cpNote">O pedido fica guardado neste aparelho e o e-mail abre pronto para você enviar com um clique. Sem cobrança nesta tela.</p>
+  </form>
+ </div>
+ <div id="customDone">
+  <div class="cpCheck">✓</div>
+  <h3 style="font-size:24px;margin:0">Pedido guardado</h3>
+  <p>Agora é um clique: abre o e-mail pronto e envia para o Bruno. Ele recebe, aprova e atualiza <b>só a sua área</b>.</p>
+  <div class="cpSummary" id="cpSummary"></div>
+  <button class="cpSend" id="cpMailBtn">Abrir e-mail e enviar</button>
+  <div class="row" style="justify-content:center"><button class="miniBtn" onclick="navBack()">Voltar aos planos</button><button class="miniBtn" onclick="cpNewOrder()">Novo pedido</button></div>
+  <p class="cpNote" id="cpDoneNote"></p>
+ </div>
+</div>
+</section>
+
+
 <!-- PADRÃO DE BLOQUEIO -->
 <div id="patternPad">
 <div style="letter-spacing:.3em;font-size:13px;color:#cbd5e1" id="patternTitle">DESENHE SEU PADRÃO</div>
@@ -1022,7 +1124,7 @@ function openChat(){$('chat').classList.add('on')}
 function closeChat(){$('chat').classList.remove('on')}
 function openSettings(){closeMenu();refreshSettings();$('settings').classList.add('on')}
 function openNotifs(){closeMenu();renderNotifs();$('notifs').classList.add('on')}
-function closePanels(){['settings','notifs','itemView','store','mailPanel','createMail','gallery','upgrade'].forEach(id=>{const e=$(id);if(e)e.classList.remove('on')});closeAppWin&&closeAppWin()}
+function closePanels(){['settings','notifs','itemView','store','mailPanel','createMail','gallery','upgrade','customPlan'].forEach(id=>{const e=$(id);if(e)e.classList.remove('on')});closeAppWin&&closeAppWin()}
 /* ---------- configurações ---------- */
 function settings(){return Object.assign({kivryn:false,notif:true,auto:true,voice:true},store.get('x1_settings',{}))}
 function toggleSetting(k){const s=settings();s[k]=!s[k];store.set('x1_settings',s);refreshSettings();
@@ -1070,12 +1172,12 @@ function askNotifPermission(){if(!('Notification' in window)){toast('Este navega
 Notification.requestPermission().then(p=>toast(p==='granted'?'Notificações do aparelho permitidas.':'Permissão não concedida. As notificações internas seguem vivas.'))}
 function testNotif(){notify('Teste da AURA','Notificação viva do seu sistema virtual. Aprova eu guardar um lembrete de teste?',{type:'confirm',pending:{type:'lembrete',title:'Lembrete de teste da AURA'}})}
 /* ---------- AURA: agente própria, voz única, planos, memória, backend ---------- */
-const PLANS={X1:{price:'grátis',msgsDay:30,createsMonth:15,voiceDay:40,voiceChars:400},X2:{price:'US$12/mês',msgsDay:600,createsMonth:250,voiceDay:800,voiceChars:900},X3:{price:'US$24/mês',msgsDay:2000,createsMonth:1000,voiceDay:3000,voiceChars:1500},X4:{price:'US$249/ano',msgsDay:10000,createsMonth:5000,voiceDay:15000,voiceChars:2500}};
+const PLANS={X1:{price:'grátis',msgsDay:30,createsMonth:15,voiceDay:40,voiceChars:400},X2:{price:'US$12/mês',msgsDay:600,createsMonth:250,voiceDay:800,voiceChars:900},X3:{price:'US$24/mês',msgsDay:2000,createsMonth:1000,voiceDay:3000,voiceChars:1500},X4:{price:'US$249/ano',msgsDay:10000,createsMonth:5000,voiceDay:15000,voiceChars:2500},CUSTOM:{label:'Personalizado',price:'US$499/ano',msgsDay:30000,createsMonth:15000,voiceDay:50000,voiceChars:4000}};
 function plan(){const p=store.get('x1_plan','X1');return PLANS[p]?p:'X1'}
-function setPlan(p){if(!PLANS[p])return;store.set('x1_plan',p);refreshSettings();toast('Plano '+p+' ativo neste aparelho ('+PLANS[p].price+').')}
+function setPlan(p){if(!PLANS[p])return;store.set('x1_plan',p);refreshSettings();toast('Plano '+(PLANS[p].label||p)+' ativo neste aparelho ('+PLANS[p].price+').')}
 function usage(){const now=new Date(),day=now.toISOString().slice(0,10),month=day.slice(0,7);let u=store.get('x1_usage',{day,month,msgs:0,creates:0,voice:0});
 if(u.day!==day){u.day=day;u.msgs=0;u.voice=0} if(u.month!==month){u.month=month;u.creates=0} store.set('x1_usage',u);return u}
-function planInfoHTML(){const p=plan(),u=usage(),L=PLANS[p];return Object.keys(PLANS).map(k=>`<b style="color:${k===p?'#54d8ff':'#fff'}">${k}</b> ${PLANS[k].price} · ${PLANS[k].msgsDay} conversas/dia · ${PLANS[k].voiceDay} falas de voz/dia · ${PLANS[k].createsMonth} criações/mês`).join('<br>')+`<br><span style="color:#54d8ff">Agora: ${p} · ${u.msgs}/${L.msgsDay} conversas hoje · ${u.voice||0}/${L.voiceDay} falas de voz hoje · ${u.creates}/${L.createsMonth} criações no mês</span>`}
+function planInfoHTML(){const p=plan(),u=usage(),L=PLANS[p];return Object.keys(PLANS).map(k=>`<b style="color:${k===p?'#54d8ff':'#fff'}">${PLANS[k].label||k}</b> ${PLANS[k].price} · ${PLANS[k].msgsDay} conversas/dia · ${PLANS[k].voiceDay} falas de voz/dia · ${PLANS[k].createsMonth} criações/mês`).join('<br>')+`<br><span style="color:#54d8ff">Agora: ${PLANS[p].label||p} · ${u.msgs}/${L.msgsDay} conversas hoje · ${u.voice||0}/${L.voiceDay} falas de voz hoje · ${u.creates}/${L.createsMonth} criações no mês</span>`}
 function auraMemory(){return Object.assign({name:'',facts:[],topics:[]},store.get('x1_aura_memory',{}))}
 function saveMemory(m){store.set('x1_aura_memory',m)}
 function memoryInfoText(){const m=auraMemory();return `Memória local da conta neste aparelho${m.name?' · nome: '+m.name:''} · ${m.facts.length} fato(s) guardado(s). Nada sai daqui sem backend configurado.`}
@@ -1557,6 +1659,66 @@ function renderStore(){const g=$('storeGrid');if(!g)return;g.innerHTML='';const 
 function askInstall(id){const a=appById(id);if(!a)return;pending={type:'atalho',appId:id,title:a.name};
  $('confirmWhen').style.display='none';$('confirmText').textContent=tr().installQ(a.name)+' '+(a.frame?'Abre em janela própria aqui dentro, sem URL aparente.':tr().openOutside);
  $('confirm').classList.add('on');setMascot('waiting')}
+/* ---------- plano Personalizado US$499/ano ---------- */
+const CUSTOM_PLAN_EMAIL='bruno@kivryn.co';
+let _cpRefImage='',_cpRefFileName='',_cpMailHref='';
+function openCustomPlan(){closeMenu();closePanels();
+ const sess=session()||{};const m=auraMemory();
+ if(!$('cpName').value&&m.name)$('cpName').value=m.name;
+ if(!$('cpContact').value&&sess.email)$('cpContact').value=sess.email;
+ if(!$('cpAgentName').value&&typeof deviceName==='function')$('cpAgentName').value=deviceName();
+ $('customFormWrap').style.display='block';$('customDone').style.display='none';
+ $('customPlan').classList.add('on');$('customPlan').querySelector('.panelBody').scrollTop=0}
+function cpPickVoice(btn){document.querySelectorAll('#cpVoiceChips button').forEach(b=>b.classList.toggle('on',b===btn))}
+function cpToggleColor(btn){btn.classList.toggle('on')}
+function cpRefFromFile(input){const f=input.files&&input.files[0];if(!f)return;
+ _cpRefFileName=f.name;$('cpRefName').textContent=f.name;
+ const img=new Image();img.onload=()=>{try{_cpRefImage=downscale(img,900,.8);
+  const pv=$('cpRefPreview');pv.src=_cpRefImage;pv.style.display='block';toast('Referência guardada no pedido.')}
+  catch(e){toast('Imagem grande demais para guardar.')}};
+ img.src=URL.createObjectURL(f)}
+function cpNewOrder(){$('customDone').style.display='none';$('customFormWrap').style.display='block';
+ $('customPlan').querySelector('.panelBody').scrollTop=0}
+function submitCustomPlan(){
+ const v=id=>String(($(id)||{}).value||'').trim();
+ const name=v('cpName'),contact=v('cpContact');
+ const voiceBtn=document.querySelector('#cpVoiceChips button.on');
+ const colors=[...document.querySelectorAll('#cpColorChips button.on')].map(b=>b.dataset.cpcolor);
+ const order={id:Date.now()+Math.random(),plan:'CUSTOM',price:'US$499/ano',at:Date.now(),status:'aguardando envio',
+  name,contact,voice:(voiceBtn?voiceBtn.dataset.cpvoice:'')+(v('cpVoiceDesc')?' — '+v('cpVoiceDesc'):''),
+  agentName:v('cpAgentName'),colors:colors.join(', ')+(v('cpColorsDesc')?' — '+v('cpColorsDesc'):''),
+  functions:v('cpFunctions'),limits:v('cpLimits'),refLink:v('cpRefLink'),refText:v('cpRefText'),
+  refImageName:_cpRefFileName||'',refImage:_cpRefImage||''};
+ if(!name||!contact){toast('Preenche seu nome e e-mail de contato.');return}
+ if(!order.functions&&!order.refLink&&!order.refText&&!order.refImage&&!v('cpVoiceDesc')){
+  toast('Conta pelo menos um item: voz, funções ou referência.');return}
+ const orders=store.get('x1_custom_plan_orders',[]);orders.push(order);
+ try{store.set('x1_custom_plan_orders',orders.slice(-10))}
+ catch(e){order.refImage='';try{store.set('x1_custom_plan_orders',orders.slice(-10))}catch(e2){}}
+ const list=items();list.push({id:order.id,type:'personalizado',title:'Pedido Personalizado — '+name,
+  body:'Plano Personalizado US$499/ano\nVoz: '+order.voice+'\nNome: '+order.agentName+'\nCores: '+order.colors+
+  '\nFunções: '+order.functions+'\nLimites: '+order.limits+'\nReferência: '+(order.refLink||order.refImageName||'')+'\n'+order.refText,
+  at:order.at,done:false});store.set('x1_items',list);renderCreated();
+ const body=['Pedido de plano Personalizado — AETHER X1 (US$499/ano)','',
+  'Nome: '+name,'E-mail de contato: '+contact,'Conta no aparelho: '+((session()||{}).email||''),
+  '','Voz que quero: '+order.voice,'Nome do aparelho/agente: '+order.agentName,'Cores: '+order.colors,
+  '','Funções que quero:',order.functions||'-','','Limites: '+order.limits,
+  '','Referência (link): '+(order.refLink||'-'),
+  'Referência (imagem): '+(order.refImageName?order.refImageName+' (guardada no aparelho do cliente; pedir anexo se precisar)':'-'),
+  '','Referência / observações:',order.refText||'-','',
+  'Atualização só na minha área, por favor.'].join('\n');
+ _cpMailHref='mailto:'+CUSTOM_PLAN_EMAIL+'?subject='+encodeURIComponent('AETHER X1 Personalizado — '+name)+
+  '&body='+encodeURIComponent(body);
+ $('cpSummary').textContent=body;
+ $('cpMailBtn').onclick=()=>{location.href=_cpMailHref};
+ $('cpDoneNote').textContent=order.refImageName?
+  'Sua imagem de referência ficou guardada neste aparelho. Se quiser, anexa ela no e-mail antes de enviar.':
+  'Sem cobrança nesta tela: o plano ativa depois da confirmação.';
+ $('customFormWrap').style.display='none';$('customDone').style.display='block';
+ $('customPlan').querySelector('.panelBody').scrollTop=0;
+ notify('Pedido Personalizado guardado','Um clique abre o e-mail pronto para enviar ao Bruno.',{type:'mailto',href:_cpMailHref});
+ setMascot('success',1600);toast('Pedido Personalizado guardado neste aparelho.')}
+
 let _openAppId=null;
 function openApp(id){const a=appById(id);if(!a)return;_openAppId=id;closeMenu();closePanels();
  if(!a.frame){notify(a.name,tr().openOutside,null);window.open(a.url,'_blank','noopener');return}
@@ -1825,7 +1987,8 @@ function wallLockFromFile(input){const f=input.files[0];if(!f)return;const img=n
 function openUpgrade(){closeMenu();closePanels();const p=plan();
  const cards=[['X1','grátis'],['X2','US$12/mês'],['X3','US$24/mês'],['X4','US$249/ano']];
  $('upgradeBody').innerHTML='<div class="planGrid">'+cards.map(([k,price])=>
-  `<button class="planBtn ${k===p?'hot':''}" ${k===p?'disabled':''} onclick="askUpgrade('${k}')"><span class="planName">${k}</span><span class="planPrice">${price}</span>${k===p?'<span class="planNow">Atual</span>':''}</button>`).join('')+'</div>';
+  `<button class="planBtn ${k===p?'hot':''}" ${k===p?'disabled':''} onclick="askUpgrade('${k}')"><span class="planName">${k}</span><span class="planPrice">${price}</span>${k===p?'<span class="planNow">Atual</span>':''}</button>`).join('')
+  +`<button class="planBtn custom ${p==='CUSTOM'?'hot':''}" onclick="openCustomPlan()"><span class="planName">✦ Personalizado</span><span class="planPrice">US$499/ano</span><small>${p==='CUSTOM'?'Atual · do seu jeito':'Do seu jeito · assinar'}</small></button></div>`;
  $('upgrade').classList.add('on')}
 function askUpgrade(k){pending={type:'upgrade',title:k};$('confirmWhen').style.display='none';
  $('confirmText').textContent=`Ativo o plano ${k} (${PLANS[k].price}) neste aparelho? Sem cobrança agora; assinatura real entra depois.`;
@@ -1931,7 +2094,7 @@ boot();v9Boot();
 (function(){
 const $id=id=>document.getElementById(id);
 window.$id=$id;
-const PANELS=['settings','notifs','itemView','store','mailPanel','createMail','gallery','upgrade'];
+const PANELS=['settings','notifs','itemView','store','mailPanel','createMail','gallery','upgrade','customPlan'];
 let stack=['home'],_navLock=false;
 function hideLayer(id){
  if(PANELS.includes(id)){$id(id).classList.remove('on');return}
@@ -2022,6 +2185,7 @@ wrap('openCreateMail','createMail');
 wrap('openGallery','gallery');
 wrap('openGcam','gcam');
 wrap('openUpgrade','upgrade');
+wrap('openCustomPlan','customPlan');
 wrap('openItem','itemView');
 wrap('openApp','appWin');
 wrap('openChat','chat');
