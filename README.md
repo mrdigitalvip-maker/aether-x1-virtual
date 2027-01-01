@@ -44,3 +44,11 @@ Backend opcional leve: `api/aura.js` (Vercel Serverless). Para ligar a inteligê
 - Live: só a AURA grande viva no centro e o botão Encerrar. Sem botões de voz/câmera/texto/fechar, sem relógio, dock ou atalhos atrás. Entra ouvindo, conversa por voz sem sair da tela, Encerrar desliga microfone, reconhecimento e voz. Boas-vindas seguem na mesma tela limpa: tocar nela abre a resposta; sem responder, some em 3 minutos.
 - Voz humana: feminina `marin` (reserva `coral`) e masculina `cedar` (reserva `onyx`), as mais naturais do catálogo OpenAI, velocidade natural 1.0 e instruções detalhadas de atuação brasileira — respiração, micro-pausas, emoção contida, ritmo de conversa. Frontend prepara o texto para fala (sem símbolos/link/markdown), quebra em frases curtas, busca a próxima enquanto a atual toca, cache por frase e boca pelo nível real. Fallback local honesto sem pitch forçado, frase por frase.
 - Ícones nativos próprios premium de Galeria (`icons/gallery-x1.svg`) e Câmera (`icons/camera-x1.svg`): preto/azul eclipse, luz ciano, estrela e reflexo no estilo X1, SVG detalhado embutido na Home, chat, bloqueio, painel Galeria e Gcam. Nenhum emoji genérico de galeria/câmera.
+
+## v11
+- Configurações premium em telas curtas por seção, sem rolagem grande.
+- Navegação ida e volta nativa: pilha de telas, botão voltar do aparelho/gesto e botão Voltar sempre para a tela anterior.
+- Tela inteira 100dvh com safe-area e fullscreen no primeiro toque quando o navegador permite.
+- Cidade e clima reais na Home (Open-Meteo, grátis sem chave) quando a localização é permitida.
+- Personalização explícita: cor, relógio, ícones, papel de parede e voz; botões Permitir/Não permitir fortes.
+- AURA acima do meio quando ativa; hora e resto somem e voltam quando ela some. Live só ela + Encerrar, vozes marin/cedar.

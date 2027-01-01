@@ -284,12 +284,66 @@ body.talking #dock,body.talking #pageDots{opacity:0;pointer-events:none}
 .attachPrev{max-width:220px;border-radius:16px;display:block;margin-top:8px}
 .recDot{color:#f87171!important;animation:w .7s infinite}
 .locChip{display:inline-flex;gap:6px;align-items:center;background:rgba(14,116,233,.18);border:1px solid rgba(56,189,248,.5);color:#bae6fd;border-radius:999px;padding:6px 12px;font-size:12.5px;margin-top:8px}
+
+/* ===== v11 premium: tela inteira, configuracoes, navegacao, clima ===== */
+:root{--accent:#38bdf8;--accent2:#2563eb;--icon-radius:18px}
+html,body{height:100dvh;width:100vw;overscroll-behavior:none}
+#app{height:100dvh;width:100vw}
+body[data-theme="roxo"]{--accent:#c084fc;--accent2:#7c3aed}
+body[data-theme="verde"]{--accent:#34d399;--accent2:#059669}
+body[data-theme="dourado"]{--accent:#fbbf24;--accent2:#d97706}
+body[data-theme="prata"]{--accent:#e2e8f0;--accent2:#64748b}
+body[data-icons="redondo"]{--icon-radius:50%}
+body[data-icons="quadrado"]{--icon-radius:8px}
+#dock .dockBtn .ic,.shortcut .ic{border-radius:var(--icon-radius)}
+body[data-clock="digital"] .clock{display:none}
+body[data-clock="analogico"] .bigtime{display:none}
+body[data-clock="minimo"] .clock{opacity:.28;transform:scale(.82)}
+#weatherChip{position:absolute;top:calc(env(safe-area-inset-top) + 42px);left:9%;z-index:6;display:none;align-items:center;gap:8px;padding:8px 13px;border-radius:999px;background:rgba(4,10,22,.58);border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);backdrop-filter:blur(14px);color:#eef6ff;font-size:13px;letter-spacing:.04em;box-shadow:0 12px 34px rgba(0,0,0,.45);cursor:pointer}
+#weatherChip.on{display:inline-flex}
+#weatherChip b{font-size:15px}
+.date{top:calc(env(safe-area-inset-top) + 12.5dvh)}
+.bigtime{top:calc(env(safe-area-inset-top) + 15.5dvh)}
+/* agente acima do meio; resto some */
+#orbWrap{justify-content:center;padding-bottom:17dvh}
+#mini{top:calc(env(safe-area-inset-top) + 10dvh);right:22px}
+#reply{top:34dvh}
+body.agent-on .status,body.agent-on .date,body.agent-on .bigtime,body.agent-on .clock,body.agent-on #created,body.agent-on #pageDots,body.agent-on #weatherChip,body.agent-on .arc{opacity:0!important;pointer-events:none!important;transition:opacity .35s}
+body.agent-on #dock{opacity:0;pointer-events:none}
+body:not(.agent-on) .status,body:not(.agent-on) .date,body:not(.agent-on) .clock,body:not(.agent-on) #created{transition:opacity .35s}
+/* configuracoes premium curtas */
+#settings{background:radial-gradient(820px 560px at 88% -8%,#16263f 0%,transparent 55%),radial-gradient(680px 680px at -25% 55%,#0a1a38 0%,transparent 60%),linear-gradient(170deg,#05070c,#000 60%)}
+#settings .panelHead h2{font-weight:300;letter-spacing:.18em;text-transform:uppercase;font-size:21px}
+#settings .panelBody{overflow:hidden;display:flex;flex-direction:column}
+.setHome{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:8px 0;overflow-y:auto;scrollbar-width:none;align-content:start}
+.setTile{text-align:left;border:1px solid rgba(147,197,253,.28);background:linear-gradient(160deg,rgba(255,255,255,.075),rgba(255,255,255,.025));color:#fff;border-radius:22px;padding:16px 14px;cursor:pointer;min-height:86px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 16px 36px rgba(0,0,0,.35)}
+.setTile:active{transform:scale(.97)}
+.setTile .si{display:block;font-size:22px;color:var(--accent);margin-bottom:8px}
+.setTile b{display:block;font-size:15px;letter-spacing:.03em}
+.setTile small{color:#9db4d8;font-size:11.5px;line-height:1.35;display:block;margin-top:3px}
+.setPage{display:none;overflow-y:auto;scrollbar-width:none;padding-bottom:12px}
+.setPage.on{display:block;animation:setIn .28s ease}
+@keyframes setIn{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+.setPage .sec{margin-top:6px;font-size:13px}
+#settings .card{border-radius:20px;background:linear-gradient(160deg,rgba(255,255,255,.065),rgba(255,255,255,.025));border-color:rgba(147,197,253,.18)}
+.navBack{border:1px solid rgba(147,197,253,.55);background:rgba(8,16,32,.9);color:#fff;border-radius:999px;padding:11px 18px;font-size:15px;font-weight:700;cursor:pointer}
+.navBack:active{transform:scale(.95)}
+.permRow{display:flex;gap:10px;margin-top:14px}
+.permYes{flex:1;padding:16px;border:0;border-radius:999px;background:linear-gradient(160deg,var(--accent),var(--accent2));color:#fff;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 14px 34px rgba(37,99,235,.4)}
+.permNo{flex:1;padding:16px;border-radius:999px;border:1.5px solid rgba(248,113,113,.7);background:rgba(69,10,10,.55);color:#fecaca;font-size:16px;font-weight:800;cursor:pointer}
+.persGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0}
+.persGrid button{height:46px;border-radius:16px;border:1.5px solid rgba(255,255,255,.2);cursor:pointer;color:#fff;font-size:11px;font-weight:700}
+.persGrid button.on{border-color:#fff;box-shadow:0 0 0 2px var(--accent)}
+.segRow{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}
+.segRow button{flex:1;min-width:92px;padding:13px 8px;border-radius:999px;border:1px solid rgba(147,197,253,.45);background:rgba(10,20,40,.9);color:#fff;cursor:pointer;font-size:13.5px}
+.segRow button.on{background:var(--accent2);border-color:var(--accent);font-weight:800}
+.panel{height:100dvh}
 </style>
 </head><body>
 <div id="app">
 <div id="wall"></div><div class="arc"></div><video id="cam" autoplay playsinline muted></video>
 <div class="status"><span id="stime">--:--</span><span>AETHER X1 · <span id="bat">--%</span></span></div>
-<div class="date" id="date"></div><div class="bigtime" id="bigtime">--:--</div>
+<button id="weatherChip" onclick="refreshWeather(true)" title="Cidade e clima"></button><div class="date" id="date"></div><div class="bigtime" id="bigtime">--:--</div>
 <div class="clock" id="clock"><div class="hand" id="hh"></div><div class="hand" id="mh"></div><div class="hand" id="sh"></div><div class="center"></div><div class="brand">AETHER</div><div class="daychip" id="daychip"></div></div>
 <div id="created"></div>
 <button id="centerBtn" title="Abrir AURA" aria-label="Abrir menu da AURA" onclick="openMenu()"><span class="badge" id="edgeBadge"></span><span class="mascot-slot" data-cls=""></span></button>
@@ -322,7 +376,7 @@ body.talking #dock,body.talking #pageDots{opacity:0;pointer-events:none}
 <div id="confirm"><span class="mascot-slot" id="confirmMascot"></span><p id="confirmText"></p><input id="confirmWhen" type="datetime-local" style="display:none">
 <div class="yesno"><button id="no" onclick="answer(false)">Não</button><button id="yes" onclick="answer(true)">Sim</button></div></div>
 
-<section id="chat"><div style="display:flex;justify-content:space-between;align-items:center"><span><span class="mascot-slot" id="chatMascot"></span><b style="font-size:22px">AURA</b></span><button class="btn" onclick="closeChat()">Voltar</button></div>
+<section id="chat"><div style="display:flex;justify-content:space-between;align-items:center"><span><span class="mascot-slot" id="chatMascot"></span><b style="font-size:22px">AURA</b></span><button class="navBack" onclick="navBack()">‹ Voltar</button></div>
 <div id="msgs"></div><div class="ask"><span class="chatTools"><button onclick="chatAttach()" title="Anexar arquivo">＋</button><button onclick="closeChat();openGcam()" title="Câmera"><svg class="x1ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Câmera AETHER X1">
   <defs>
     <radialGradient id="body3" cx="72%" cy="12%" r="95%">
@@ -449,7 +503,7 @@ body.talking #dock,body.talking #pageDots{opacity:0;pointer-events:none}
 
 <!-- ITEM CRIADO -->
 <section id="itemView" class="panel">
-<div class="panelHead"><h2 id="itemTitle">Criação</h2><button class="btn" onclick="closeItem()">Fechar</button></div>
+<div class="panelHead"><h2 id="itemTitle">Criação</h2><button class="navBack" onclick="navBack()">‹ Voltar</button></div>
 <div class="panelBody">
 <p id="itemMeta" style="color:#9db4d8"></p>
 <iframe id="itemFrame" style="display:none" title="Prévia do site"></iframe>
@@ -466,13 +520,13 @@ body.talking #dock,body.talking #pageDots{opacity:0;pointer-events:none}
 
 <!-- NOTIFICAÇÕES -->
 <section id="notifs" class="panel">
-<div class="panelHead"><h2>Notificações</h2><button class="btn" onclick="closePanels()">Fechar</button></div>
+<div class="panelHead"><h2>Notificações</h2><button class="navBack" onclick="navBack()">‹ Voltar</button></div>
 <div class="panelBody" id="notifList"></div>
 </section>
 
 <!-- CONFIGURAÇÕES -->
 <section id="settings" class="panel">
-<div class="panelHead"><h2>⚙ Configurações</h2><button class="btn" onclick="closePanels()">Fechar</button></div>
+<div class="panelHead"><h2>⚙ Configurações</h2><button class="navBack" onclick="navBack()">‹ Voltar</button></div>
 <div class="panelBody">
 <div class="sec">Conta</div>
 <div class="card"><div class="cardRow"><div><h3 id="accEmail">Conta local</h3><p id="accMode">Direto no aparelho · máquina virtual local</p></div>
@@ -513,7 +567,7 @@ body.talking #dock,body.talking #pageDots{opacity:0;pointer-events:none}
 <button class="miniBtn" onclick="testNotif()">Testar</button></div></div>
 
 <div class="sec">Agente e versão</div>
-<div class="card"><div class="cardRow"><div><h3>AURA · Versão 9</h3><p>Agente nova e própria do AETHER X1, com voz única dela. Kivryn fora do produto; ponte opcional só por login/conexões. Evolui nas próximas versões dentro do mesmo aparelho.</p></div>
+<div class="card"><div class="cardRow"><div><h3>AURA · Versão 11</h3><p>Agente nova e própria do AETHER X1, com voz única dela. Kivryn fora do produto; ponte opcional só por login/conexões. Evolui nas próximas versões dentro do mesmo aparelho.</p></div>
 <button class="miniBtn" onclick="closePanels();startLive()">Abrir</button><button class="miniBtn" onclick="speakAura('Oi... eu sou a AURA. Estou aqui, viva dentro do seu aparelho, pra criar, organizar e trabalhar por você.',true)">Ouvir a AURA</button></div></div>
 <div class="card"><div class="cardRow"><div><h3>Voz da AURA</h3><p>Duas vozes super fortes para chamar atenção pela voz. Troca imediata; com backend ligado fala premium, sem ele usa voz local deste aparelho.</p></div><button class="switch on" id="swVoice" onclick="toggleSetting('voice')"></button></div>
 <div class="voiceRow"><button class="voiceBtn" id="setVoiceFem" onclick="setVoiceChoice('fem')"><b>♀ AURA</b><small>Feminina · elegante, calorosa e viva</small></button><button class="voiceBtn" id="setVoiceMasc" onclick="setVoiceChoice('masc')"><b>♂ AURA Voz Masculina</b><small>Masculina · grave, firme e humana</small></button></div>
@@ -544,7 +598,7 @@ body.talking #dock,body.talking #pageDots{opacity:0;pointer-events:none}
 <button class="miniBtn" onclick="exportData()">Exportar meus dados</button></div></div>
 
 <div class="sec">Sobre</div>
-<div class="card"><h3>AETHER X1</h3><p>Your personal AI operating system.<br><b style="color:#fff">AETHER Systems</b> · Edição virtual v10 · AURA</p></div>
+<div class="card"><h3>AETHER X1</h3><p>Your personal AI operating system.<br><b style="color:#fff">AETHER Systems</b> · Edição virtual v11 · AURA</p></div>
 </div>
 </section>
 
@@ -606,7 +660,7 @@ body.talking #dock,body.talking #pageDots{opacity:0;pointer-events:none}
 
 <!-- LOJA DE ATALHOS -->
 <section id="store" class="panel">
-<div class="panelHead"><h2>Apps</h2><button class="btn" onclick="closePanels()">Fechar</button></div>
+<div class="panelHead"><h2>Apps</h2><button class="navBack" onclick="navBack()">‹ Voltar</button></div>
 <div class="panelBody">
 <p style="color:#aeb8c9;line-height:1.55;margin:4px 2px">Toca num app: a AURA instala o atalho na sua Home com Sim. Abre dentro do X1 em janela própria; quem bloqueia janela interna abre no app/navegador real, com aviso. Login é sempre seu.</p>
 <div class="appGrid" id="storeGrid"></div>
@@ -618,20 +672,20 @@ body.talking #dock,body.talking #pageDots{opacity:0;pointer-events:none}
 <div id="appWin">
 <div id="appWinBar"><span class="ic" id="appWinIcon">✦</span><b id="appWinTitle">App</b>
 <button class="miniBtn" onclick="appWinExternal()">Abrir fora</button>
-<button class="btn" onclick="closeAppWin()">Fechar</button></div>
+<button class="navBack" onclick="navBack()">‹ Voltar</button></div>
 <iframe id="appFrame" title="App instalado" allow="camera; microphone; geolocation; clipboard-write; autoplay; fullscreen"></iframe>
 <div id="appWinNote"></div>
 </div>
 
 <!-- E-MAIL NATIVO -->
 <section id="mailPanel" class="panel">
-<div class="panelHead"><h2>✉ E-mail</h2><button class="btn" onclick="closePanels()">Fechar</button></div>
+<div class="panelHead"><h2>✉ E-mail</h2><button class="navBack" onclick="navBack()">‹ Voltar</button></div>
 <div class="panelBody" id="mailBody"></div>
 </section>
 
 <!-- CRIAR E-MAIL -->
 <section id="createMail" class="panel">
-<div class="panelHead"><h2>Criar e-mail</h2><button class="btn" onclick="closePanels();if(!session())showLogin()">Voltar</button></div>
+<div class="panelHead"><h2>Criar e-mail</h2><button class="navBack" onclick="navBack()">‹ Voltar</button></div>
 <div class="panelBody">
 <div class="card"><h3>Seu e-mail nativo do X1</h3><p>Grátis, acesso único ao seu celular virtual. Identidade criada aqui dentro; recebimento/envio reais ligam quando o domínio e o provedor forem conectados — sem fingir envio antes disso.</p>
 <input type="text" id="cmName" placeholder="Seu nome (ex.: bruno.brandao)">
@@ -711,7 +765,7 @@ body.talking #dock,body.talking #pageDots{opacity:0;pointer-events:none}
 <!-- GCAM X1 -->
 <div id="gcam">
 <video id="gcamVideo" autoplay playsinline muted></video>
-<div id="gcamTop"><button class="roundBtn" onclick="closeGcam()">×</button><span class="brand2">GCAM · X1</span><button class="roundBtn" id="torchBtn" onclick="toggleTorch()">🔦</button></div>
+<div id="gcamTop"><button class="roundBtn" onclick="navBack()" aria-label="Voltar">‹</button><span class="brand2">GCAM · X1</span><button class="roundBtn" id="torchBtn" onclick="toggleTorch()">🔦</button></div>
 <div id="gcamBar"><div class="gcamRow">
 <button class="roundBtn" onclick="closeGcam();openGallery()"><svg class="x1ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Galeria AETHER X1">
   <defs>
@@ -758,7 +812,7 @@ body.talking #dock,body.talking #pageDots{opacity:0;pointer-events:none}
 
 <!-- UPGRADE / PLANOS -->
 <section id="upgrade" class="panel">
-<div class="panelHead"><h2>Upgrade</h2><button class="btn" onclick="closePanels()">Fechar</button></div>
+<div class="panelHead"><h2>Upgrade</h2><button class="navBack" onclick="navBack()">‹ Voltar</button></div>
 <div class="panelBody" id="upgradeBody"></div>
 </section>
 
@@ -1769,5 +1823,244 @@ function v9Boot(){applyI18n();renderCreated();renderStore();renderMail();refresh
  const a=$('langSelect2');if(a)a.innerHTML=opts;})();
 
 boot();v9Boot();
+
+/* ===== v11: navegacao ida/volta, tela inteira, clima, personalizacao ===== */
+(function(){
+const $id=id=>document.getElementById(id);
+const PANELS=['settings','notifs','itemView','store','mailPanel','createMail','gallery','upgrade'];
+let stack=['home'],_navLock=false;
+function hideLayer(id){
+ if(PANELS.includes(id)){$id(id).classList.remove('on');return}
+ if(id==='menu')closeMenu();
+ else if(id==='chat')$id('chat').classList.remove('on');
+ else if(id==='appWin')closeAppWin();
+ else if(id==='gcam')closeGcam();
+ else if(id==='gcamPreview'){$id('gcamPreview').classList.remove('on')}
+ else if(id==='live'){if(window._liveOn)endLive(true);else{$id('orbWrap').classList.remove('on');document.body.classList.remove('live-on','agent-on')}}
+ else if(id==='talking'){document.body.classList.remove('talking','agent-on');$id('mini').classList.remove('on');$id('composer').classList.remove('on');$id('reply').style.display='none'}
+ else if(id==='confirm'){$id('confirm').classList.remove('on')}
+ else if(id==='pinpad')closePin();
+ else if(id==='patternPad')closePattern();
+ else if(id==='login'||id==='splash'||id==='lock')show(null);
+}
+function showLayer(id){
+ if(PANELS.includes(id)){PANELS.forEach(p=>$id(p).classList.toggle('on',p===id));if(id==='settings')refreshSettings();return}
+ if(id==='menu')openMenuRaw();
+ else if(id==='chat')$id('chat').classList.add('on');
+ else if(id==='appWin')$id('appWin').classList.add('on');
+ else if(id==='gcam'){$id('gcam').classList.add('on');startGcam()}
+ else if(id==='gcamPreview')$id('gcamPreview').classList.add('on');
+ else if(id==='live'){document.body.classList.add('live-on','agent-on');$id('orbWrap').classList.add('on')}
+ else if(id==='talking'){document.body.classList.add('talking','agent-on');$id('mini').classList.add('on');$id('composer').classList.add('on')}
+ else if(id==='login')show('login');
+ else if(id==='splash')show('splash');
+ else if(id==='lock')show('lock');
+}
+function navPush(id){
+ if(_navLock||!id)return;
+ if(stack[stack.length-1]===id)return;
+ stack.push(id);
+ try{history.pushState({x1depth:stack.length-1,x1:id},'')}catch(e){}
+}
+function navReset(id){
+ stack=[id||'home'];
+ try{history.replaceState({x1depth:0,x1:stack[0]},'')}catch(e){}
+}
+function navBackInternal(){
+ /* subpagina de configuracoes volta primeiro */
+ const sp=document.querySelector('#settings.on .setPage.on');
+ if(sp){showSetHome();return true}
+ const pv=$id('photoView');
+ if($id('gallery').classList.contains('on')&&pv&&pv.style.display==='block'){pv.style.display='none';return true}
+ if(stack.length<=1){
+   /* nada empilhado: fecha o que estiver aberto e fica na Home, nunca sai tudo */
+   PANELS.forEach(p=>$id(p).classList.remove('on'));closeMenu();$id('chat').classList.remove('on');
+   return true;
+ }
+ const cur=stack.pop();
+ _navLock=true;hideLayer(cur);
+ const prev=stack[stack.length-1];
+ if(prev&&prev!=='home')showLayer(prev);
+ else{document.body.classList.remove('agent-on')}
+ _navLock=false;
+ return true;
+}
+window.navBack=function(){
+ if(stack.length>1){try{history.back();return}catch(e){}}
+ navBackInternal();
+};
+window.addEventListener('popstate',e=>{
+ const d=(e.state&&typeof e.state.x1depth==='number')?e.state.x1depth:0;
+ while(stack.length-1>d){if(!navBackInternal())break}
+});
+try{history.replaceState({x1depth:0,x1:'home'},'')}catch(e){}
+/* embrulha aberturas para empilhar */
+function wrap(name,id,before){
+ const orig=window[name];if(typeof orig!=='function')return null;
+ window[name]=function(){if(before)before();const r=orig.apply(this,arguments);navPush(typeof id==='function'?id():id);return r};
+ return orig;
+}
+const openMenuRaw=window.openMenu;
+window.openMenuRaw=openMenuRaw;
+wrap('openMenu','menu');
+wrap('openSettings','settings');
+wrap('openNotifs','notifs');
+wrap('openStore','store');
+wrap('openMail','mailPanel');
+wrap('openCreateMail','createMail');
+wrap('openGallery','gallery');
+wrap('openGcam','gcam');
+wrap('openUpgrade','upgrade');
+wrap('openItem','itemView');
+wrap('openApp','appWin');
+wrap('openChat','chat');
+wrap('startLive','live');
+wrap('startText','talking');
+wrap('showLogin','login');
+/* confirmacao Sim/Nao tambem entra na pilha */
+const _askCreate=window.askCreate,_askInstall=window.askInstall,_askSend=window.askSendMail,_askUp=window.askUpgrade;
+if(_askCreate)window.askCreate=function(){const r=_askCreate.apply(this,arguments);if($id('confirm').classList.contains('on'))navPush('confirm');return r};
+if(_askInstall)window.askInstall=function(){const r=_askInstall.apply(this,arguments);navPush('confirm');return r};
+if(_askSend)window.askSendMail=function(){const r=_askSend.apply(this,arguments);if($id('confirm').classList.contains('on'))navPush('confirm');return r};
+if(_askUp)window.askUpgrade=function(){const r=_askUp.apply(this,arguments);navPush('confirm');return r};
+const _answer=window.answer;
+if(_answer)window.answer=function(ok){if(stack[stack.length-1]==='confirm')stack.pop();return _answer.apply(this,arguments)};
+/* agente ativa: hora e resto somem; some: voltam */
+const _activate=window.activate;
+if(_activate)window.activate=function(){const r=_activate.apply(this,arguments);document.body.classList.add('agent-on');return r};
+const _startText=window.startText;
+window.startText=function(){const r=_startText.apply(this,arguments);document.body.classList.add('agent-on');return r};
+const _endLive=window.endLive;
+if(_endLive)window.endLive=function(){const r=_endLive.apply(this,arguments);document.body.classList.remove('agent-on','live-on');return r};
+const _goHome=window.goHome;
+if(_goHome)window.goHome=function(){const r=_goHome.apply(this,arguments);document.body.classList.remove('agent-on');navReset('home');return r};
+const _logout=window.logout;
+if(_logout)window.logout=function(){const r=_logout.apply(this,arguments);document.body.classList.remove('agent-on');navReset('splash');return r};
+/* tela inteira no primeiro toque (some barra do navegador quando permitido) */
+let _fsTried=false;
+document.addEventListener('pointerdown',()=>{
+ if(_fsTried||document.fullscreenElement)return;_fsTried=true;
+ const el=document.documentElement;
+ if(el.requestFullscreen)el.requestFullscreen({navigationUI:'hide'}).catch(()=>{});
+},{passive:true});
+/* ===== personalizacao explicita ===== */
+function prefs(){return Object.assign({theme:'azul',clock:'completo',icons:'premium'},store.get('x1_prefs',{}))}
+function applyPrefs(){const p=prefs();document.body.dataset.theme=p.theme;document.body.dataset.clock=p.clock;document.body.dataset.icons=p.icons;
+ document.querySelectorAll('[data-pers]').forEach(b=>{const[k,v]=b.dataset.pers.split(':');b.classList.toggle('on',p[k]===v)})}
+window.setPref=function(k,v){const p=prefs();p[k]=v;store.set('x1_prefs',p);applyPrefs();toast('Personalização aplicada: '+v)};
+function buildPersonalization(){
+ const designSec=[...document.querySelectorAll('#settings .sec')].find(e=>/Design/.test(e.textContent));
+ if(!designSec||$id('persCard'))return;
+ const card=document.createElement('div');card.className='card';card.id='persCard';
+ card.innerHTML=`<h3>Personalização</h3><p>Muda direto aqui ou pede para a AURA: papel de parede, cor, relógio, ícones e voz.</p>
+ <div class="sec" style="margin:14px 0 2px">Cor do sistema</div>
+ <div class="persGrid">
+  <button data-pers="theme:azul" style="background:linear-gradient(160deg,#0ea5e9,#1d4ed8)" onclick="setPref('theme','azul')">Azul</button>
+  <button data-pers="theme:roxo" style="background:linear-gradient(160deg,#c084fc,#6d28d9)" onclick="setPref('theme','roxo')">Roxo</button>
+  <button data-pers="theme:verde" style="background:linear-gradient(160deg,#34d399,#047857)" onclick="setPref('theme','verde')">Verde</button>
+  <button data-pers="theme:dourado" style="background:linear-gradient(160deg,#fbbf24,#b45309)" onclick="setPref('theme','dourado')">Ouro</button>
+  <button data-pers="theme:prata" style="background:linear-gradient(160deg,#e2e8f0,#475569)" onclick="setPref('theme','prata')">Prata</button>
+ </div>
+ <div class="sec" style="margin:14px 0 2px">Relógio da Home</div>
+ <div class="segRow">
+  <button data-pers="clock:completo" onclick="setPref('clock','completo')">Completo</button>
+  <button data-pers="clock:digital" onclick="setPref('clock','digital')">Digital</button>
+  <button data-pers="clock:analogico" onclick="setPref('clock','analogico')">Analógico</button>
+  <button data-pers="clock:minimo" onclick="setPref('clock','minimo')">Mínimo</button>
+ </div>
+ <div class="sec" style="margin:14px 0 2px">Ícones</div>
+ <div class="segRow">
+  <button data-pers="icons:premium" onclick="setPref('icons','premium')">Premium</button>
+  <button data-pers="icons:redondo" onclick="setPref('icons','redondo')">Redondo</button>
+  <button data-pers="icons:quadrado" onclick="setPref('icons','quadrado')">Quadrado</button>
+ </div>
+ <div class="permRow"><button class="permYes" onclick="navBack();setTimeout(()=>startText(),60)">Pedir à AURA</button></div>`;
+ const wallCard=designSec.nextElementSibling;
+ wallCard.parentNode.insertBefore(card,wallCard.nextSibling);
+}
+/* botoes Permitir / Nao permitir fortes */
+function strengthenPermissions(){
+ document.querySelectorAll('#settings button').forEach(b=>{
+  if(/Permitir localização/.test(b.textContent)&&!b.dataset.perm){
+   b.dataset.perm='1';b.className='permYes';b.textContent='Permitir';
+   const no=document.createElement('button');no.className='permNo';no.textContent='Não permitir';
+   no.onclick=()=>{localStorage.removeItem('x1_location');localStorage.removeItem('x1_weather');renderWeather();refreshV9Settings();toast('Localização não permitida. Nada salvo.')};
+   b.parentNode.className='permRow';b.parentNode.appendChild(no);
+  }
+  if(/Permitir no aparelho/.test(b.textContent)&&!b.dataset.perm){
+   b.dataset.perm='1';b.className='permYes';b.textContent='Permitir';
+   const no=document.createElement('button');no.className='permNo';no.textContent='Não permitir';
+   no.onclick=()=>{const s=settings();s.notif=false;store.set('x1_settings',s);refreshSettings();toast('Notificações não permitidas.')};
+   b.parentNode.className='permRow';b.parentNode.appendChild(no);
+  }
+ });
+}
+/* ===== configuracoes em telas curtas ===== */
+const SET_META={
+ 'Conta':['◉','Conta e conexão dupla'],'País e idioma':['◎','País e idioma'],'Design':['✦','Personalização e papel de parede'],
+ 'Bloqueio':['⬢','PIN e bloqueio'],'Notificações':['◔','Avisos e permissões'],'Agente e versão':['◠','AURA, vozes e planos'],
+ 'Idioma':['文','Idioma do sistema'],'Apps e e-mail':['▦','Apps e e-mail nativo'],'Localização':['◎','Cidade, clima e oportunidades'],
+ 'Bloqueio avançado':['⬢','Padrão e digital'],'Armazenamento':['▤','Dados da máquina virtual'],'Sobre':['✦','AETHER X1']};
+function buildSettingsPages(){
+ const body=document.querySelector('#settings .panelBody');
+ if(!body||body.dataset.v11)return;body.dataset.v11='1';
+ const secs=[...body.querySelectorAll(':scope > .sec')];
+ const home=document.createElement('div');home.className='setHome';home.id='setHome';
+ secs.forEach((sec,i)=>{
+  const page=document.createElement('div');page.className='setPage';page.id='setPage'+i;
+  let n=sec;const nodes=[];
+  while(n&&!(n!==sec&&n.classList&&n.classList.contains('sec'))){const next=n.nextElementSibling;nodes.push(n);n=next}
+  nodes.forEach(x=>page.appendChild(x));body.appendChild(page);
+  const title=sec.textContent.trim();const meta=SET_META[title]||['✦',title];
+  const tile=document.createElement('button');tile.className='setTile';
+  tile.innerHTML=`<span class="si">${meta[0]}</span><b>${title}</b><small>${meta[1]}</small>`;
+  tile.onclick=()=>{home.style.display='none';document.querySelectorAll('.setPage').forEach(p=>p.classList.remove('on'));page.classList.add('on');page.scrollTop=0};
+  home.appendChild(tile);
+ });
+ body.insertBefore(home,body.firstChild);
+}
+window.showSetHome=function(){
+ document.querySelectorAll('#settings .setPage').forEach(p=>p.classList.remove('on'));
+ const h=$id('setHome');if(h)h.style.display='grid';
+};
+const _openSettings=window.openSettings;
+window.openSettings=function(){const r=_openSettings.apply(this,arguments);showSetHome();return r};
+/* ===== cidade + clima real (Open-Meteo, gratis sem chave) ===== */
+const WMO={0:['☀️','limpo'],1:['🌤️','quase limpo'],2:['⛅','parcialmente nublado'],3:['☁️','nublado'],45:['🌫️','neblina'],48:['🌫️','neblina'],51:['🌦️','garoa'],53:['🌦️','garoa'],55:['🌦️','garoa forte'],56:['🌧️','chuva gelada'],57:['🌧️','chuva gelada'],61:['🌧️','chuva leve'],63:['🌧️','chuva'],65:['🌧️','chuva forte'],66:['🌧️','chuva gelada'],67:['🌧️','chuva gelada'],71:['🌨️','neve leve'],73:['🌨️','neve'],75:['❄️','neve forte'],77:['🌨️','neve'],80:['🌦️','pancadas leves'],81:['🌦️','pancadas'],82:['⛈️','pancadas fortes'],85:['🌨️','neve'],86:['🌨️','neve'],95:['⛈️','tempestade'],96:['⛈️','tempestade com granizo'],99:['⛈️','tempestade com granizo']};
+function renderWeather(){
+ const chip=$id('weatherChip');if(!chip)return;
+ const loc=myLocation(),w=store.get('x1_weather',null);
+ if(!loc||!w){chip.classList.remove('on');return}
+ const city=(loc.place||'').split(',')[0].trim()||'Sua cidade';
+ const info=WMO[w.code]||['🌡️','clima'];
+ chip.innerHTML=`<span>${info[0]}</span><span>${city}</span><b>${Math.round(w.temp)}°</b><span style="color:#9db4d8">${info[1]}</span>`;
+ chip.classList.add('on');
+}
+window.refreshWeather=async function(force){
+ const loc=myLocation();if(!loc){renderWeather();return}
+ const w=store.get('x1_weather',null);
+ if(!force&&w&&Date.now()-w.at<30*60*1000){renderWeather();return}
+ try{
+  const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&current=temperature_2m,weather_code,is_day&timezone=auto`);
+  const d=await r.json();const c=d&&d.current;
+  if(c&&typeof c.temperature_2m==='number'){
+   store.set('x1_weather',{temp:c.temperature_2m,code:c.weather_code,isDay:c.is_day,at:Date.now()});
+  }
+ }catch(e){/* sem rede: mantem ultimo clima salvo, sem inventar */}
+ renderWeather();
+};
+const _askLocation=window.askLocation;
+if(_askLocation)window.askLocation=function(cb){return _askLocation(loc=>{refreshWeather(true);if(cb)cb(loc)})};
+/* init v11 */
+buildPersonalization();
+buildSettingsPages();
+strengthenPermissions();
+applyPrefs();
+renderWeather();
+refreshWeather(false);
+setInterval(()=>refreshWeather(false),30*60*1000);
+window.__x1Nav={stack:()=>stack.slice(),back:navBackInternal};
+})();
+
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>
