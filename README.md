@@ -214,3 +214,8 @@ Corpo simétrico novo sem orelha/rosto embutido, olhos/boca azuis centrados, mot
   WebView porque são versões web atualizadas dentro do X1. Kotlin/Compose
   total exigiria reescrever todas as áreas e perderia os apps web dentro;
   loja exige AAB + chave de upload própria + ficha/política/teste fechado.
+
+## v34 — EYVA oficial também no X1
+- EYVA oficial do Kivryn (lilás felpuda, headset prateado, olhos ciano, bolha) copiada como asset, sem tocar no app Kivryn.
+- Seletor AURA/EYVA no menu e em Configurações → Agente e versão, persistido em `x1_agent_choice`.
+- Mesmos estados/movimentos do motor vivo: Live, chat, trabalho com notebook, comemoração, descanso, fala e olhar.
