@@ -150,6 +150,40 @@ async function handleTts(req, res, key, caps, ip) {
   }
 }
 
+
+/* v33: transcricao no servidor (Android WebView nao tem SpeechRecognition).
+   Audio base64 curto do app -> OpenAI transcriptions. Chave so em env. */
+async function handleStt(req, res, key, caps, ip) {
+  const b64 = req.body && req.body.audio;
+  if (typeof b64 !== 'string' || b64.length < 100) return res.status(400).json({ error: 'empty_audio' });
+  if (b64.length > 6000000) return res.status(413).json({ error: 'audio_too_large' });
+  const mime = String((req.body && req.body.mime) || 'audio/webm').split(';')[0].toLowerCase();
+  const ext = { 'audio/webm': 'webm', 'audio/mp4': 'mp4', 'audio/mpeg': 'mp3', 'audio/wav': 'wav', 'audio/x-wav': 'wav', 'audio/ogg': 'ogg', 'audio/m4a': 'm4a', 'audio/aac': 'aac' }[mime];
+  if (!ext) return res.status(400).json({ error: 'unsupported_audio' });
+  if (overLimit('voice', ip, caps)) return res.status(429).json({ error: 'voice_server_limit' });
+  const lang = cleanLang(req.body && req.body.lang);
+  try {
+    const buf = Buffer.from(b64, 'base64');
+    if (buf.length < 200) return res.status(400).json({ error: 'empty_audio' });
+    const send = async (model) => {
+      const fd = new FormData();
+      fd.append('file', new Blob([buf], { type: mime }), 'audio.' + ext);
+      fd.append('model', model);
+      if (lang) fd.append('language', lang);
+      return fetch('https://api.openai.com/v1/audio/transcriptions', {
+        method: 'POST', headers: { Authorization: 'Bearer ' + key }, body: fd
+      });
+    };
+    let r = await send(process.env.OPENAI_STT_MODEL || 'gpt-4o-mini-transcribe');
+    if (!r.ok && (r.status === 400 || r.status === 404)) r = await send('whisper-1');
+    if (!r.ok) return res.status(502).json({ error: 'stt_upstream_error', status: r.status });
+    const data = await r.json().catch(() => ({}));
+    return res.status(200).json({ configured: true, mode: 'stt', text: String(data.text || '').trim() });
+  } catch (e) {
+    return res.status(502).json({ error: 'stt_upstream_unreachable' });
+  }
+}
+
 const KIND_GUIDE = {
   legenda: 'Crie legendas prontas para redes sociais: entregue 3 opções numeradas, curtas e fortes, com hashtags no fim de cada uma, prontas para copiar e colar. Sem explicar o processo.',
   prompt: 'Crie um prompt profissional completo e pronto para colar em qualquer IA, com objetivo, contexto, tom, formato de saída e restrições. Entregue só o prompt em bloco copiável, com um título curto antes.',
@@ -174,6 +208,7 @@ module.exports = async (req, res) => {
   const ip = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'local').split(',')[0].trim().slice(0, 64);
   const caps = capsFor(ip);
   if (action === 'tts' || mode === 'tts') return handleTts(req, res, key, caps, ip);
+  if (action === 'stt' || mode === 'stt') return handleStt(req, res, key, caps, ip);
   if (action && action !== 'chat') return res.status(400).json({ error: 'unknown_action' });
 
   if (typeof message !== 'string') return res.status(400).json({ error: 'invalid_message' });
