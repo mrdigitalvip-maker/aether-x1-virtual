@@ -13,7 +13,17 @@ button{font-family:inherit}
 #app{position:fixed;inset:0;overflow:hidden;background:#000}
 #wall{position:absolute;inset:0;background:radial-gradient(900px 600px at 85% 18%,#16233d 0%,transparent 55%),radial-gradient(700px 700px at -10% 55%,#0a1a38 0%,transparent 60%),linear-gradient(160deg,#02040a,#000 55%,#05070d);background-size:cover;background-position:center;transition:opacity .5s}
 .arc{position:absolute;left:-58vmax;top:8%;width:95vmax;height:95vmax;border-radius:50%;border:2px solid rgba(120,170,255,.5);box-shadow:0 0 60px rgba(60,120,255,.35),inset 0 0 80px rgba(40,90,220,.16);pointer-events:none}
-.status{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:22px;right:22px;display:flex;justify-content:space-between;font-size:13px;color:#e8ecf5;z-index:8}
+.status{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:22px;right:22px;display:flex;justify-content:flex-end;align-items:center;gap:8px;font-size:13px;color:#e8ecf5;z-index:8}
+#deviceNameBtn{background:none;border:0;color:#e8ecf5;font:inherit;letter-spacing:.08em;padding:6px 2px;cursor:pointer;max-width:62vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#deviceNameBtn:active{opacity:.65}
+#nameSheet{position:absolute;inset:0;z-index:60;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55);backdrop-filter:blur(10px)}
+#nameSheet.on{display:flex}
+.nameCard{width:min(94vw,440px);margin:0 12px calc(env(safe-area-inset-bottom) + 18px);background:linear-gradient(165deg,rgba(18,28,48,.98),rgba(5,8,14,.99));border:1px solid rgba(147,197,253,.45);border-radius:30px;padding:24px 22px;box-shadow:0 34px 90px rgba(0,0,0,.8)}
+.nameCard h3{margin:0 0 6px;font-size:22px}.nameCard p{margin:0 0 16px;color:#aeb8c9;line-height:1.45}
+.nameCard input{width:100%;padding:16px;border-radius:17px;border:1.5px solid #3b82f6;background:#0a101d;color:#fff;font-size:17px;outline:0}
+.nameActions{display:flex;gap:10px;margin-top:16px}.nameActions button{flex:1;padding:16px;border-radius:999px;border:0;font-size:16px;font-weight:750;cursor:pointer}
+#nameSave{background:#fff;color:#020617}#nameCancel{background:rgba(255,255,255,.13);color:#fff}
+#nameReset{width:100%;margin-top:10px;background:none;border:0;color:#93c5fd;padding:10px;font-size:14px;cursor:pointer}
 .date{position:absolute;top:15%;left:9%;letter-spacing:.35em;font-size:clamp(11px,3vw,15px);color:#cfd6e4;text-transform:uppercase;z-index:3;text-shadow:0 2px 18px #000}
 .bigtime{position:absolute;top:18.5%;left:8%;font-size:clamp(64px,19vw,110px);font-weight:200;letter-spacing:-.02em;background:linear-gradient(#fff,#9aa7bd);-webkit-background-clip:text;background-clip:text;color:transparent;z-index:3;transition:opacity .4s;filter:drop-shadow(0 4px 24px rgba(0,0,0,.7))}
 body.talking .bigtime,body.talking .date{opacity:0}
@@ -373,7 +383,7 @@ body:not(.agent-on) .status,body:not(.agent-on) .date,body:not(.agent-on) .clock
 </head><body>
 <div id="app">
 <div id="wall"></div><div class="arc"></div><video id="cam" autoplay playsinline muted></video>
-<div class="status"><span id="stime">--:--</span><span>AETHER X1 · <span id="bat">--%</span></span></div>
+<div class="status"><button id="deviceNameBtn" onclick="openDeviceName()" title="Nome do aparelho — tocar para mudar" aria-label="Nome do aparelho, tocar para mudar"><span data-device-name>AETHER X1</span></button><span>· <span id="bat">--%</span></span></div>
 <button id="weatherChip" onclick="refreshWeather(true)" title="Cidade e clima"></button><div class="date" id="date"></div><div class="bigtime" id="bigtime">--:--</div>
 <div class="clock" id="clock"><div class="hand" id="hh"></div><div class="hand" id="mh"></div><div class="hand" id="sh"></div><div class="center"></div><div class="brand">AETHER</div><div class="daychip" id="daychip"></div></div>
 <div id="created"></div>
@@ -383,7 +393,7 @@ body:not(.agent-on) .status,body:not(.agent-on) .date,body:not(.agent-on) .clock
 <button class="x" onclick="closeMenu()">×</button>
 <button class="gear" onclick="openSettings()" title="Configurações">⚙</button>
 <span class="mascot-slot" id="menuMascot"></span><div class="agentname">AURA<span>◠</span></div>
-<div class="sub">Eu sou a AURA<br>sua agente no AETHER X1</div>
+<div class="sub">Eu sou a AURA<br>sua agente no <span data-device-name>AETHER X1</span></div>
 <div class="wave" id="wave"></div>
 <button class="opt optHelp" onclick="menuHelp()">✦ Como posso te ajudar agora?<small>Live com a AURA, só ela e Encerrar</small></button>
 <button id="menuChatBtn" onclick="openMainChat()"><span class="mcIcon">💬</span><span><b>Chat principal</b><small>Um único chat, organizado por assunto</small></span><span class="mcArrow">›</span></button>
@@ -406,6 +416,7 @@ body:not(.agent-on) .status,body:not(.agent-on) .date,body:not(.agent-on) .clock
 
 <div id="confirm"><span class="mascot-slot" id="confirmMascot"></span><p id="confirmText"></p><input id="confirmWhen" type="datetime-local" style="display:none">
 <div class="yesno"><button id="no" onclick="answer(false)">Não</button><button id="yes" onclick="answer(true)">Sim</button></div></div>
+<div id="nameSheet" onclick="if(event.target===this)closeDeviceName()"><div class="nameCard"><h3>Nome do seu aparelho</h3><p>Coloca o nome que quiser. Ele aparece no topo e pode ser trocado quando quiser.</p><input id="deviceNameInput" maxlength="32" placeholder="Ex.: Meu X1" autocomplete="off"><div class="nameActions"><button id="nameCancel" onclick="closeDeviceName()">Cancelar</button><button id="nameSave" onclick="saveDeviceName()">Salvar</button></div><button id="nameReset" onclick="resetDeviceName()">Voltar para AETHER X1</button></div></div>
 
 <section id="chat"><div style="display:flex;justify-content:space-between;align-items:center"><span><span class="mascot-slot" id="chatMascot"></span><b style="font-size:22px">AURA</b></span><button class="navBack" onclick="navBack()">‹ Voltar</button></div>
 <div id="chatToolsBar"><div id="chatFilters"></div><input id="chatSearch" placeholder="Buscar no chat único..." oninput="filterChat()"></div><div id="msgs"></div><div class="ask"><span class="chatTools"><button onclick="chatAttach()" title="Anexar arquivo">＋</button><button onclick="closeChat();openGcam()" title="Câmera"><svg class="x1ic" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Câmera AETHER X1">
@@ -492,9 +503,9 @@ body:not(.agent-on) .status,body:not(.agent-on) .date,body:not(.agent-on) .clock
 <!-- BLOQUEIO -->
 <section id="lock" class="screen">
 <div id="lockWall"></div><div class="eclipseBg" id="lockBg"></div>
-<div class="lockTop"><span>✦ AETHER X1</span><span><span id="lockBat">--%</span> 🔋</span></div>
+<div class="lockTop"><span>✦ <span data-device-name>AETHER X1</span></span><span><span id="lockBat">--%</span> 🔋</span></div>
 <div class="lockMid"><div class="lockIcon">🔒</div><div class="lockTime" id="lockTime">--:--</div><div class="lockDate" id="lockDate"></div></div>
-<div class="lockEclipse"><span>AETHER X1</span></div>
+<div class="lockEclipse"><span data-device-name>AETHER X1</span></div>
 <button class="finger" onclick="webauthnUnlock()" title="Digital / desbloquear">🖐</button>
 <div class="lockBottom"><button class="lockRound" onclick="toast('Lanterna: ligue pela central do seu aparelho nesta versão.')" title="Lanterna">🔦</button>
 <span class="lockHint">Deslize para desbloquear</span>
@@ -908,7 +919,7 @@ const diasLong=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-
 const mesesLong=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 function tick(){const n=new Date(),h=n.getHours(),m=n.getMinutes(),s=n.getSeconds();
 const hh=String(h).padStart(2,'0'),mm=String(m).padStart(2,'0');
-$('bigtime').textContent=hh+':'+mm;$('stime').textContent=hh+':'+mm;$('lockTime').textContent=hh+':'+mm;
+$('bigtime').textContent=hh+':'+mm;$('lockTime').textContent=hh+':'+mm;
 $('date').textContent=`${dias[n.getDay()]}, ${n.getDate()} DE ${meses[n.getMonth()]}`;
 $('lockDate').textContent=`${diasLong[n.getDay()]}, ${n.getDate()} de ${mesesLong[n.getMonth()]}`;
 $('daychip').textContent=`${dias[n.getDay()]} ${n.getDate()}`;
@@ -1174,7 +1185,7 @@ const r=await fetch('/api/aura',{method:'POST',headers:{'Content-Type':'applicat
 body:JSON.stringify({message:text,kind:kind||'chat',plan:plan(),lang:(typeof currentLang==='function'?currentLang():'pt'),memory:{name:auraMemory().name,facts:auraMemory().facts.slice(-8)}})});
 clearTimeout(to);if(!r.ok)return null;const d=await r.json();return d&&d.reply?String(d.reply):null}catch(e){return null}}
 function localReply(text){const m=auraMemory(),t=text.toLowerCase();
-if(/quem (é|eh) você|seu nome|como você se chama/.test(t))return 'Eu sou a AURA, a agente própria do seu AETHER X1. Não sou a agente do Kivryn: nasci aqui dentro, com voz e memória próprias, e me viro sem integração.';
+if(/quem (é|eh) você|seu nome|como você se chama/.test(t))return 'Eu sou a AURA, a agente própria do seu '+(window.deviceName?deviceName():'AETHER X1')+'. Não sou a agente do Kivryn: nasci aqui dentro, com voz e memória próprias, e me viro sem integração.';
 if(/meu nome/.test(t)&&m.name)return 'Você é '+m.name+'. Guardei aqui na minha memória local.';
 if(/o que você lembra|memória|memoria/.test(t))return m.facts.length?'Lembro disto, guardado aqui no aparelho: '+m.facts.join('; ')+'.':'Ainda não guardei fatos. Me diz “lembra que...” que eu guardo aqui.';
 if(/plano|preço|preco|assinatura/.test(t)){const p=plan();return `Você está no ${p} (${PLANS[p].price}): ${PLANS[p].msgsDay} conversas por dia e ${PLANS[p].createsMonth} criações por mês. X2 é US$12/mês, X3 US$24/mês e X4 US$249/ano.`}
@@ -1983,7 +1994,8 @@ function buildPersonalization(){
  const designSec=[...document.querySelectorAll('#settings .sec')].find(e=>/Design/.test(e.textContent));
  if(!designSec||$id('persCard'))return;
  const card=document.createElement('div');card.className='card';card.id='persCard';
- card.innerHTML=`<h3>Personalização</h3><p>Muda direto aqui ou pede para a AURA: papel de parede, cor, relógio, ícones e voz.</p>
+ card.innerHTML=`<h3>Personalização</h3><p>Muda direto aqui ou pede para a AURA: nome do aparelho, papel de parede, cor, relógio, ícones e voz.</p>
+ <div class="permRow"><button class="permYes" onclick="openDeviceName()">Nome do aparelho: <span data-device-name>AETHER X1</span></button></div>
  <div class="sec" style="margin:14px 0 2px">Cor do sistema</div>
  <div class="persGrid">
   <button data-pers="theme:azul" style="background:linear-gradient(160deg,#0ea5e9,#1d4ed8)" onclick="setPref('theme','azul')">Azul</button>
@@ -2187,6 +2199,44 @@ window.sendFrom=function(id){
 /* conversar do composer tambem abre o unico chat */
 window.__x1Chat={catOf,filterChat,openMainChat,active:()=>activeCat};
 renderChips();filterChat();
+})();
+
+/* ===== v13: sem hora pequena no topo; nome proprio do aparelho ===== */
+(function(){
+ const DEF='AETHER X1';
+ window.deviceName=function(){const n=String(store.get('x1_device_name','')||'').trim();return n||DEF};
+ window.applyDeviceName=function(){
+  const n=deviceName();
+  document.querySelectorAll('[data-device-name]').forEach(e=>e.textContent=n);
+  document.title=n;
+ };
+ window.openDeviceName=function(){
+  const i=$id('deviceNameInput');if(i)i.value=deviceName()===DEF?'':deviceName();
+  $id('nameSheet').classList.add('on');
+  setTimeout(()=>{if(i){i.focus();i.select()}},180);
+ };
+ window.closeDeviceName=function(){$id('nameSheet').classList.remove('on')};
+ window.saveDeviceName=function(){
+  const i=$id('deviceNameInput');const n=String(i?i.value:'').trim().replace(/\s+/g,' ').slice(0,32);
+  if(!n){toast('Escreve um nome para o aparelho.');return}
+  store.set('x1_device_name',n);applyDeviceName();closeDeviceName();
+  toast('Nome do aparelho: '+n);
+ };
+ window.resetDeviceName=function(){
+  localStorage.removeItem('x1_device_name');applyDeviceName();closeDeviceName();
+  toast('Nome de volta para AETHER X1.');
+ };
+ const input=$id('deviceNameInput');
+ if(input)input.addEventListener('keydown',e=>{if(e.key==='Enter')saveDeviceName();if(e.key==='Escape')closeDeviceName()});
+ /* comando por voz/texto: "muda o nome do aparelho para ..." */
+ const _handle=window.handle;
+ if(_handle)window.handle=function(text){
+  const m=String(text||'').match(/(?:muda|troca|coloca|define|renomeia)(?:r)?\s+(?:o\s+)?nome\s+(?:do\s+)?(?:aparelho|sistema|celular|x1)\s+(?:para|pra|como)\s+(.+)/i);
+  if(m){const n=m[1].trim().replace(/[.!]+$/,'').slice(0,32);
+   if(n){store.set('x1_device_name',n);applyDeviceName();say('Pronto. Seu aparelho agora se chama '+n+'.');return}}
+  return _handle.apply(this,arguments);
+ };
+ applyDeviceName();
 })();
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');

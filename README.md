@@ -57,3 +57,7 @@ Backend opcional leve: `api/aura.js` (Vercel Serverless). Para ligar a inteligê
 - Menu AURA menor e premium, sem rolagem: opções de voz removidas do menu (ficam só nas Configurações), botão branco destacado **Chat principal** logo no topo do menu e campo "Fale com a AURA" enviando direto para ele.
 - Chat único que se organiza sozinho: categorias automáticas (Conversa, Tarefas, Agenda, Criações, E-mail, Apps) com contadores, filtro por categoria, busca no histórico e mensagens salvas no aparelho já categorizadas.
 - Todas as opções do menu revisadas e funcionando: Como posso ajudar (Live), Conversar/Chat principal, Executar tarefa, Agendar, Apps, E-mail, Notificações, Foco, campo de mensagem, engrenagem (Configurações) e fechar/voltar com navegação ida e volta.
+
+## v13 — nome próprio do aparelho
+- Hora pequena removida da linha do topo; fica só a hora principal da Home (e o relógio analógico).
+- Tocar no nome no topo (AETHER X1) abre a opção de colocar nome próprio do aparelho/sistema: salva no aparelho, aparece no topo, menu, tela de bloqueio e título, troca quando quiser e pode voltar para AETHER X1. Também em Configurações → Personalização e por comando à AURA ("muda o nome do aparelho para ...").
