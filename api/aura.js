@@ -1,4 +1,4 @@
-// AURA backend leve (Vercel Serverless) v10. Chave NUNCA no frontend:
+// AURA backend leve (Vercel Serverless) v26. Chave NUNCA no frontend:
 // OPENAI_API_KEY nas Environment Variables do projeto Vercel aether-x1-virtual
 // (mesma chave existente; sem Supabase). Sem env: 501 e o app usa fallback local.
 //
@@ -38,18 +38,49 @@ const VOICES = {
       'Frases assentadas, respiro entre elas, final firme e tranquilo. ' + HUMAN_BASE
   }
 };
-const PLAN_LIMITS = { X1: 60, X2: 1200, X3: 4000, X4: 20000, CUSTOM: 60000 };
-const PLAN_TOKENS = { X1: 700, X2: 1400, X3: 2200, X4: 3500, CUSTOM: 5000 };
-const VOICE_LIMITS = { X1: 120, X2: 1600, X3: 6000, X4: 30000, CUSTOM: 100000 };
-const VOICE_CHARS = { X1: 600, X2: 1200, X3: 2000, X4: 3000, CUSTOM: 4000 };
+/* v26: sem autenticacao/pagamento no servidor, o plano vindo do cliente
+   NAO libera limites altos. Teto conservador por IP para todo mundo
+   (X1 e quem declara X2+ caem no mesmo teto seguro), para ninguem
+   queimar a chave declarando CUSTOM gratis. Uso real do dono fica
+   preservado pelo teto generoso; para teto maior, AURA_TRUSTED_IPS
+   (IPs separados por virgula, env da Vercel) ou AURA_DAILY_*_CAP. */
+const SERVER_CAPS = {
+  chatDay: Number(process.env.AURA_DAILY_CHAT_CAP) || 150,
+  voiceDay: Number(process.env.AURA_DAILY_VOICE_CAP) || 300,
+  chatMinute: 20,
+  voiceMinute: 30,
+  tokens: 900,
+  voiceChars: 900,
+  messageChars: 2000
+};
+const TRUSTED_CAPS = { chatDay: 4000, voiceDay: 8000, chatMinute: 120, voiceMinute: 180, tokens: 3500, voiceChars: 3000, messageChars: 4000 };
+function capsFor(ip) {
+  const trusted = String(process.env.AURA_TRUSTED_IPS || '').split(',').map(x => x.trim()).filter(Boolean);
+  return trusted.includes(ip) ? TRUSTED_CAPS : SERVER_CAPS;
+}
 const hits = new Map();
-function limited(bucket, ip, plan, limits) {
-  const day = new Date().toISOString().slice(0, 10);
-  const key = bucket + '|' + ip + '|' + day;
+function limited(bucket, ip, cap, windowKey) {
+  if (hits.size > 10000) hits.clear();
+  const key = bucket + '|' + ip + '|' + windowKey;
   const n = (hits.get(key) || 0) + 1;
   hits.set(key, n);
-  return n > (limits[plan] || limits.X1);
+  return n > cap;
 }
+function overLimit(bucket, ip, caps) {
+  const now = new Date();
+  const day = now.toISOString().slice(0, 10);
+  const minute = day + 'T' + String(now.getUTCHours()).padStart(2, '0') + ':' + String(now.getUTCMinutes()).padStart(2, '0');
+  const dayCap = bucket === 'voice' ? caps.voiceDay : caps.chatDay;
+  const minCap = bucket === 'voice' ? caps.voiceMinute : caps.chatMinute;
+  return limited(bucket + '-day', ip, dayCap, day) || limited(bucket + '-min', ip, minCap, minute);
+}
+function sameOrigin(req) {
+  const origin = req.headers.origin || req.headers.referer;
+  if (!origin) return true; /* sem Origin: teto por IP continua valendo */
+  try { return new URL(origin).host === req.headers.host; } catch (e) { return false; }
+}
+const LANGS = ['pt', 'en', 'es', 'fr', 'de', 'it', 'ja', 'ko', 'zh', 'hi', 'ar', 'ru'];
+function cleanLang(v) { const l = String(v || 'pt').slice(0, 8).toLowerCase(); return LANGS.includes(l) ? l : 'pt'; }
 function voiceChoiceOf(body) {
   const v = String((body && (body.voiceChoice || body.voice)) || 'fem').toLowerCase();
   return (v === 'masc' || v === 'masculina' || v === 'male' || v === 'onyx' || v === 'cedar') ? 'masc' : 'fem';
@@ -88,14 +119,14 @@ async function synth(key, cfg, voice, text, lang) {
   });
 }
 
-async function handleTts(req, res, key, plan, ip) {
+async function handleTts(req, res, key, caps, ip) {
   const raw = prepareSpeechText(req.body && (req.body.text || req.body.message));
   if (!raw) return res.status(400).json({ error: 'empty_text' });
   const choice = voiceChoiceOf(req.body);
   const cfg = VOICES[choice];
-  const lang = String((req.body && req.body.lang) || 'pt').slice(0, 8);
-  const text = raw.slice(0, VOICE_CHARS[plan]);
-  if (limited('voice', ip, plan, VOICE_LIMITS)) return res.status(429).json({ error: 'voice_plan_limit', plan });
+  const lang = cleanLang(req.body && req.body.lang);
+  const text = raw.slice(0, caps.voiceChars);
+  if (overLimit('voice', ip, caps)) return res.status(429).json({ error: 'voice_server_limit' });
   try {
     let voice = cfg.voice();
     let r = await synth(key, cfg, voice, text, lang);
@@ -133,24 +164,32 @@ const KIND_GUIDE = {
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return res.status(405).json({ error: 'method_not_allowed' });
+  if (!sameOrigin(req)) return res.status(403).json({ error: 'cross_origin_not_allowed' });
+  const body = (req.body && typeof req.body === 'object') ? req.body : {};
   const key = process.env.OPENAI_API_KEY;
+  if (body.action === 'status') return res.status(200).json({ configured: !!key });
   if (!key) return res.status(501).json({ configured: false, error: 'aura_backend_not_configured' });
-  const { message, plan = 'X1', memory = {}, mode = 'chat', action = '', kind = '', lang = 'pt' } = req.body || {};
-  const p = PLAN_LIMITS[plan] ? plan : 'X1';
-  const ip = String(req.headers['x-forwarded-for'] || 'local').split(',')[0].trim();
-  if (action === 'tts' || mode === 'tts') return handleTts(req, res, key, p, ip);
+  const { message, memory = {}, mode = 'chat', action = '', kind = '' } = body;
+  const lang = cleanLang(body.lang);
+  const ip = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'local').split(',')[0].trim().slice(0, 64);
+  const caps = capsFor(ip);
+  if (action === 'tts' || mode === 'tts') return handleTts(req, res, key, caps, ip);
+  if (action && action !== 'chat') return res.status(400).json({ error: 'unknown_action' });
 
-  const text = String(message || '').slice(0, 3000).trim();
+  if (typeof message !== 'string') return res.status(400).json({ error: 'invalid_message' });
+  const text = message.slice(0, caps.messageChars).trim();
   if (!text) return res.status(400).json({ error: 'empty_message' });
-  if (limited('chat', ip, p, PLAN_LIMITS)) return res.status(429).json({ error: 'plan_limit', plan: p });
+  if (overLimit('chat', ip, caps)) return res.status(429).json({ error: 'server_limit' });
   const k = KIND_GUIDE[kind] ? kind : 'chat';
-  const facts = Array.isArray(memory.facts) ? memory.facts.slice(-8).join('; ') : '';
+  const mem = (memory && typeof memory === 'object') ? memory : {};
+  const facts = Array.isArray(mem.facts)
+    ? mem.facts.filter(f => typeof f === 'string').slice(-8).map(f => f.slice(0, 200)).join('; ') : '';
   const system = [
     'Você é a AURA, agente própria do AETHER X1, celular virtual da AETHER Systems, mais forte que qualquer app com plugins porque cria tudo localmente dentro do aparelho, sem conexões externas.',
     'Não é a EYVA e o Kivryn fica fora do produto; ponte Kivryn é só login/conexões opcionais.',
-    'Responda SEMPRE no idioma selecionado pelo usuário: ' + String(lang).slice(0,8) + ' (pt, en, es, fr, de, it, ja, ko, zh, hi, ar, ru). Direto, curto, amigável e natural, com qualidade profissional. Ações de criar/agendar são executadas e guardadas localmente pelo app com Sim/Não; entregue o conteúdo pronto, sem fingir envio externo.',
+    'Responda SEMPRE no idioma selecionado pelo usuário: ' + lang + ' (pt, en, es, fr, de, it, ja, ko, zh, hi, ar, ru). Direto, curto, amigável e natural, com qualidade profissional. Ações de criar/agendar são executadas e guardadas localmente pelo app com Sim/Não; entregue o conteúdo pronto, sem fingir envio externo.',
     KIND_GUIDE[k],
-    memory.name ? 'Nome do usuário: ' + String(memory.name).slice(0, 60) + '.' : '',
+    mem.name ? 'Nome do usuário: ' + String(mem.name).slice(0, 60) + '.' : '',
     facts ? 'Memória local compartilhada pelo app: ' + facts : ''
   ].filter(Boolean).join(' ');
   try {
@@ -160,7 +199,7 @@ module.exports = async (req, res) => {
       body: JSON.stringify({
         model: process.env.OPENAI_MODEL || 'gpt-4o-mini',
         messages: [{ role: 'system', content: system }, { role: 'user', content: text }],
-        max_tokens: PLAN_TOKENS[p],
+        max_tokens: caps.tokens,
         temperature: 0.75
       })
     });
@@ -168,7 +207,7 @@ module.exports = async (req, res) => {
     const data = await r.json();
     const reply = data?.choices?.[0]?.message?.content?.trim();
     if (!reply) return res.status(502).json({ error: 'empty_reply' });
-    return res.status(200).json({ configured: true, plan: p, mode, kind: k, reply });
+    return res.status(200).json({ configured: true, mode, kind: k, reply });
   } catch (e) {
     return res.status(502).json({ error: 'upstream_unreachable' });
   }
