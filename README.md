@@ -155,3 +155,11 @@ Correções da auditoria reproduzida, mantendo ícones v25, mascote v23, Espaço
 
 ## v28 — mascote AURA motor EYVA
 Corpo simétrico novo sem orelha/rosto embutido, olhos/boca azuis centrados, motor spring de movimento (respiração, piscar aleatório, olhar, boca por nível de voz, estados pensando/trabalhando/sucesso/erro/dormindo) em todos os lugares.
+
+## v29 — Apps dentro do X1 + Dual estilo Dual Apps
+- **Área Apps limpa:** só ícone + nome + instalado/contas. Sem "ABRE FORA"/"JANELA INTERNA", sem textão. Instalar = Home do X1; instalado = abrir aqui dentro ou **Clonar Dual** (duas opções).
+- **Tudo abre dentro:** janela interna tela cheia; quem bloqueia incorporação (WhatsApp/Instagram/Gmail/bancos etc.) abre na **janela nativa da APK** (WebView top-level do próprio X1, login normal lá dentro, voltar retorna ao X1) ou, no navegador, numa tela interna honesta com **Abrir aqui dentro**, **Leitura aqui dentro** (página pública via `api/reader.js`, allowlist, sem scripts/formulários/cookies — banco/WhatsApp/Gmail fora do proxy), clonar Dual e atalho. Nenhum caminho principal joga para o app original fora; botão "Abrir fora" removido.
+- **Dual estilo Dual Apps:** primeira vez lista os **apps do celular** na APK (ponte `listInstalledApps`, visibilidade via `<queries>` MAIN/LAUNCHER, sem `QUERY_ALL_PACKAGES`) com **Duplicar** um toque; na web lista os instalados no X1. App com versão web vira cópia Dual que abre/faz login dentro; app sem versão web vira cópia hospedada no Dual/Home do X1 — honesto: Android não roda cópia de APK instalado dentro de outro app sem perfil de trabalho, e a sessão da janela nativa pode ser compartilhada (CookieManager global).
+- **Atalho na tela do celular:** APK fixa atalho (ShortcutManager) abrindo o clone dentro do X1 (`?open=app&app=...`, deep link tratado após login/desbloqueio); PWA usa o prompt de instalação quando o navegador oferece, senão instrução + link copiado.
+- AURA: "coloca o WhatsApp na tela do celular", "lê o Nubank aqui dentro", "apps do celular", além dos comandos Dual existentes.
+- Cache `aether-x1-v29`. Publicação: `index.html`, `sw.js`, `README.md` na raiz + `api/reader.js` em `api/`.

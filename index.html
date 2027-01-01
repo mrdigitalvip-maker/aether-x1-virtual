@@ -804,7 +804,7 @@ body.panel-on #addShortcutBtn{display:none!important}
 <section id="store" class="panel">
 <div class="panelHead"><h2>Apps</h2><button class="navBack" onclick="navBack()">‹ Voltar</button></div>
 <div class="panelBody">
-<p style="color:#aeb8c9;line-height:1.55;margin:4px 2px">Toca num app: a AURA instala o atalho na sua Home com Sim. Já instalado? Toca em <b>＋ Outra conta</b> para clonar no <b>Espaço Dual</b> (pessoal/trabalho, selo Dual na Home). Janela interna da cópia roda isolada por perfil; quem bloqueia janela interna abre fora, e aí a sessão é a do navegador/app real, podendo ser a mesma da outra conta. Login é sempre seu.</p>
+<p class="storeIntro">Instala e usa <b>aqui dentro</b>. Já instalado pode <b>clonar no Dual</b> para outra conta.</p>
 <div class="appGrid" id="storeGrid"></div>
 <div class="sec">Instalados na sua Home</div>
 <div id="installedList"></div>
@@ -817,7 +817,7 @@ body.panel-on #addShortcutBtn{display:none!important}
 <!-- JANELA DO APP -->
 <div id="appWin">
 <div id="appWinBar"><span class="ic" id="appWinIcon">✦</span><b id="appWinTitle">App</b>
-<button class="miniBtn" onclick="appWinExternal()">Abrir fora</button>
+<button class="miniBtn" onclick="appWinOptions()">Opções</button>
 <button class="navBack" onclick="navBack()">‹ Voltar</button></div>
 <iframe id="appFrame" title="App instalado" allow="camera; microphone; geolocation; clipboard-write; autoplay; fullscreen"></iframe>
 <div id="appWinNote"></div>
@@ -1832,35 +1832,37 @@ function removeDualAccount(key){const d=dualByKey(key);if(!d)return;
 function openStore(){closeMenu();closePanels();renderStore();$('store').classList.add('on')}
 function renderStore(){const g=$('storeGrid');if(!g)return;g.innerHTML='';const inst=installedApps();
  APPS.forEach(a=>{const b=document.createElement('button');b.className='appCell';const n=accountCount(a.id);
-  b.innerHTML=`<span class="ic" style="background:${escHtml(safeBg(a.bg))}">${appIconHTML(a)}${n===1?'<span class="inst">✓</span>':''}${n>1?'<span class="dualBadge">'+n+'</span>':''}</span><b>${escHtml(a.name)}</b><small>${n>1?n+' contas · Dual':(n?'instalado':(a.frame?'janela interna':'abre fora'))}</small>`;
+  b.innerHTML=`<span class="ic" style="background:${escHtml(safeBg(a.bg))}">${appIconHTML(a)}${n===1?'<span class="inst">✓</span>':''}${n>1?'<span class="dualBadge">'+n+'</span>':''}</span><b>${escHtml(a.name)}</b>${n?'<small>'+(n>1?n+' contas':'instalado')+'</small>':''}`;
   b.onclick=()=>inst.includes(a.id)?openApp(a.id):askInstall(a.id);g.appendChild(b)});
  const list=$('installedList');
  const appIds=[...new Set([...inst,...dualAccounts().map(d=>d.appId)])];
  list.innerHTML=appIds.length?'':'<div class="empty">Nenhum app instalado ainda. Toca num app acima e confirma com Sim.</div>';
  appIds.forEach(id=>{const a=appById(id);if(!a)return;const duals=accountsOf(id);
   if(inst.includes(id)){const d=document.createElement('div');d.className='card';
-   d.innerHTML=`<div class="cardRow"><div><h3>${h3Icon(a)}${escHtml(a.name)}</h3><p>${duals.length?'Conta principal · cópia Dual na Home com selo':'Atalho vivo na sua Home, hospedado aqui dentro.'}</p></div><span style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="miniBtn">Abrir</button><button class="miniBtn dualAddBtn">＋ Outra conta</button><button class="miniBtn danger">Remover</button></span></div>`;
+   d.innerHTML=`<div class="cardRow"><div><h3>${h3Icon(a)}${escHtml(a.name)}</h3><p>${duals.length?'Conta principal · cópia Dual na Home com selo':'Instalado na Home do X1 · abre aqui dentro.'}</p></div><span style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="miniBtn">Abrir</button><button class="miniBtn dualAddBtn">Clonar Dual</button><button class="miniBtn pinBtn">Tela do celular</button><button class="miniBtn danger">Remover</button></span></div>`;
    const bs=d.querySelectorAll('button');
    bs[0].onclick=()=>openApp(id);
    bs[1].onclick=()=>askAddAccount(id);
-   bs[2].onclick=()=>{if(guardPending())return;
+   bs[2].onclick=()=>pinToPhone(id);
+   bs[3].onclick=()=>{if(guardPending())return;
     pending={type:'remover-app',appId:id,title:a.name};
     $('confirmWhen').style.display='none';
     $('confirmText').textContent='Removo o '+a.name+' principal da Home?'+(duals.length?' A cópia Dual fica.':'');
     $('confirm').classList.add('on');setMascot('waiting');if(window.navPush)navPush('confirm')};
    list.appendChild(d)}
   duals.forEach(dl=>{const d=document.createElement('div');d.className='card dualCard';
-   d.innerHTML=`<div class="cardRow"><div><h3>${h3Icon(a)}${escHtml(dualLabel(dl))} <span class="dualTag">DUAL ${dl.badge||2}</span></h3><p>Perfil ${escHtml(dl.profile)} · ${a.frame?'janela interna isolada deste perfil':'abre fora: sessão do navegador pode ser compartilhada'}</p></div><span style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="miniBtn">Abrir</button><button class="miniBtn danger">Remover</button></span></div>`;
+   d.innerHTML=`<div class="cardRow"><div><h3>${h3Icon(a)}${escHtml(dualLabel(dl))} <span class="dualTag">DUAL ${dl.badge||2}</span></h3><p>Perfil ${escHtml(dl.profile)} · segunda conta, separada na Home do X1</p></div><span style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="miniBtn">Abrir</button><button class="miniBtn pinBtn">Tela do celular</button><button class="miniBtn danger">Remover</button></span></div>`;
    const bs=d.querySelectorAll('button');
    bs[0].onclick=()=>openApp(dl.key);
-   bs[1].onclick=()=>removeDualAccount(dl.key);
+   bs[1].onclick=()=>pinToPhone(dl.key);
+   bs[2].onclick=()=>removeDualAccount(dl.key);
    list.appendChild(d)});
   if(!inst.includes(id)&&duals.length){const d=document.createElement('div');d.className='card';
-   d.innerHTML=`<div class="cardRow"><div><h3>${h3Icon(a)}${escHtml(a.name)}</h3><p>Só a cópia Dual está na Home.</p></div><span style="display:flex;gap:8px"><button class="miniBtn dualAddBtn">＋ Outra conta</button></span></div>`;
+   d.innerHTML=`<div class="cardRow"><div><h3>${h3Icon(a)}${escHtml(a.name)}</h3><p>Só a cópia Dual está na Home.</p></div><span style="display:flex;gap:8px"><button class="miniBtn dualAddBtn">Clonar Dual</button></span></div>`;
    d.querySelector('button').onclick=()=>askAddAccount(id);list.appendChild(d)}
  })}
 function askInstall(id){if(guardPending())return;const a=appById(id);if(!a)return;pending={type:'atalho',appId:id,title:a.name};
- $('confirmWhen').style.display='none';$('confirmText').textContent=tr().installQ(a.name)+' '+(a.frame?'Abre em janela própria aqui dentro, sem URL aparente.':tr().openOutside);
+ $('confirmWhen').style.display='none';$('confirmText').textContent=tr().installQ(a.name)+' Abre aqui dentro do X1, em tela cheia. Se o serviço bloquear a janela, a AURA resolve aqui dentro e te avisa — sem te jogar para fora.';
  $('confirm').classList.add('on');setMascot('waiting')}
 /* ---------- plano Personalizado US$499/ano ---------- */
 const CUSTOM_PLAN_EMAIL='bruno@kivryn.co';
@@ -1927,15 +1929,14 @@ function openApp(key){const dl=dualByKey(key);const a=appById(dl?dl.appId:key);i
  const label=dl?dualLabel(dl):a.name;
  if(dl)store.set('x1_dual_accounts',dualAccounts().map(x=>x.key===key?{...x,lastOpen:Date.now()}:x));
 const safeUrl=safeHttpUrl(a.url);if(!safeUrl){toast('Endereço do atalho inválido. Só aceito http/https.');return}
- if(!a.frame){notify(label,dl?'Cópia Dual abre fora do X1: a sessão é a do navegador/app real e pode ser a mesma da outra conta.':'Este serviço bloqueia janela interna, então abro no app/navegador real para você fazer login com segurança.',null);
-   window.open(safeUrl,'_blank','noopener');return}
+ if(window.__x1v29Open&&window.__x1v29Open(key,a,dl,label,safeUrl))return;
  $('appWinIcon').innerHTML=appIconHTML(a);$('appWinIcon').style.background=safeBg(a.bg);
  $('appWinTitle').textContent=label+(dl?' · Dual '+(dl.badge||2):'');
  const fr=$('appFrame');
  if(dl){/* perfil isolado: origem opaca, cookies/armazenamento separados da conta principal */
   fr.setAttribute('sandbox','allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads');
   $('appWinNote').style.display='block';
-  $('appWinNote').textContent='Espaço Dual · perfil '+dl.profile+' isolado nesta janela (login e dados separados da conta principal). Alguns serviços pedem login de novo ao fechar ou bloqueiam a janela: nesse caso toca em “Abrir fora”, sabendo que fora a sessão pode ser compartilhada.';
+  $('appWinNote').textContent='Espaço Dual · perfil '+dl.profile+' isolado nesta janela (login e dados separados da conta principal). Alguns serviços pedem login de novo ao fechar.';
  }else{fr.removeAttribute('sandbox');$('appWinNote').style.display='none'}
  const gen=(window._appWinGen=(window._appWinGen||0)+1);let loaded=false;
  fr.onload=()=>{loaded=true};
@@ -1944,9 +1945,10 @@ const safeUrl=safeHttpUrl(a.url);if(!safeUrl){toast('Endereço do atalho inváli
     So avisa (condicional) se nem o evento de carga chegar. */
  setTimeout(()=>{if(gen!==window._appWinGen||loaded||!$('appWin').classList.contains('on'))return;
   $('appWinNote').style.display='block';
-  $('appWinNote').textContent='A janela ainda não respondeu. Se ficar branca, o serviço pode ter bloqueado a janela interna: toca em “Abrir fora” para entrar com seu login'+(dl?' (fora, a sessão pode ser a mesma da outra conta).':'.')},6000)}
+  if(window.__x1v29Blocked)window.__x1v29Blocked(key,a,dl,label,safeUrl)},6000)}
 function closeAppWin(){$('appWin').classList.remove('on');const fr=$('appFrame');fr.src='about:blank';fr.removeAttribute('sandbox')}
-function appWinExternal(){const dl=dualByKey(_openAppId);const a=appById(dl?dl.appId:_openAppId);const u=a&&safeHttpUrl(a.url);if(u)window.open(u,'_blank','noopener')}
+function appWinExternal(){/* v29: nunca direciona para fora; compatibilidade antiga vira Opções internas */appWinOptions()}
+function appWinOptions(){if(window.__x1v29Options)window.__x1v29Options(_openAppId)}
 /* ---------- Home em páginas deslizando ---------- */
 function renderCreated(){const box=$('created');if(!box)return;box.innerHTML='';
  const cells=[];
@@ -2286,7 +2288,7 @@ function __v9Answer(p,ok){if(!['atalho','conta-dupla','emailnativo','upgrade','r
   const list=dualAccounts();list.push(entry);store.set('x1_dual_accounts',list);
   renderCreated();renderStore();if(window.renderDual)renderDual();setMascot('success',1600);
   notify(dualLabel(entry)+' no Espaço Dual','Cópia com selo Dual '+badge+' na Home. '+(a.frame?'Janela interna isolada por perfil.':'Abre fora: sessão do navegador pode ser compartilhada.'),null);
-  say(dualLabel(entry)+' clonado no Espaço Dual, selo '+badge+' na Home. '+(a.frame?'Abre em janela isolada deste perfil.':'Ele abre fora, então a sessão pode ser a mesma da outra conta.'));return true}
+  say(dualLabel(entry)+' clonado no Espaço Dual, selo '+badge+' na Home. '+(a.frame?'Abre em janela isolada deste perfil.':'Abre aqui dentro; se o serviço bloquear a janela, a AURA mostra a alternativa interna e avisa o limite da sessão.'));return true}
  if(p.type==='remover-dual'){doRemoveDualAccount(p.key);say('Removi a cópia Dual “'+p.title+'”. A outra conta ficou intacta.');return true}
  if(p.type==='remover-app'){const duals=accountsOf(p.appId);
   store.set('x1_installed_apps',installedApps().filter(x=>x!==p.appId));
@@ -3974,7 +3976,7 @@ setInterval(()=>{document.body.classList.toggle('panel-on',!!document.querySelec
 /* ===== v24: Espaço Dual — clonar atalhos/apps web com perfil isolado =====
    Honesto: clona atalho/app WEB dentro do X1. Não clona APK Android instalado.
    Janela interna da cópia: sandbox de origem opaca (cookies/dados separados).
-   App que abre fora: sessão do navegador/app real, pode ser compartilhada. */
+   v29: tudo abre dentro; bloqueio vira janela nativa/alternativa interna honesta. */
 (function(){
 const $id=id=>document.getElementById(id);
 const css=document.createElement('style');css.textContent=`
@@ -4026,7 +4028,7 @@ window.askAddAccount=function(appId){
  $id('dualSheetTitle').textContent='⧉ Clonar '+a.name+' no Dual';
  $id('dualSheetText').textContent=a.frame
   ?'A cópia ganha ícone próprio com selo Dual na Home e abre em janela isolada deste perfil: login e dados separados da conta principal.'
-  :'A cópia ganha ícone próprio com selo Dual na Home. Honesto: o '+a.name+' bloqueia janela interna e abre fora, então a sessão pode ser a mesma do navegador/app real.';
+  :'A cópia ganha ícone próprio com selo Dual na Home e abre aqui dentro. Honesto: o '+a.name+' pode bloquear a janela incorporada; nesse caso a AURA usa a janela nativa do X1 ou a alternativa interna, e a sessão pode ser compartilhada.';
  $id('dualName').value='';$id('dualName').placeholder='Nome da cópia (ex.: '+a.name+' Trabalho)';
  paintChips();sheet.classList.add('on');if(window.navPush)navPush('dualSheet');
 };
@@ -4039,7 +4041,7 @@ $id('dualGo').onclick=()=>{
  pending={type:'conta-dupla',appId:dualAppId,profile,name:custom||(a.name+' '+profile),title:a.name+' '+profile};
  $('confirmWhen').style.display='none';
  $('confirmText').textContent='Clono o '+a.name+' como “'+pending.name+'” no Espaço Dual, com selo '+(accountCount(dualAppId)+1)+' na Home? '+
-  (a.frame?'Abre em janela isolada deste perfil, login separado.':'Ele abre fora do X1, então a sessão pode ser compartilhada com a outra conta.');
+  (a.frame?'Abre em janela isolada deste perfil, login separado.':'Abre aqui dentro; se o serviço bloquear, a sessão pode ser compartilhada com a outra conta.');
  $('confirm').classList.add('on');setMascot('waiting');
  if(window.navPush)navPush('confirm');
 };
@@ -4048,13 +4050,13 @@ $id('dualGo').onclick=()=>{
 window.renderDual=function(){
  const body=$id('dualBody');if(!body)return;
  const duals=dualAccounts();const inst=installedApps();
- let h='<div class="dualHero"><b>⧉ Um app, duas contas</b><p>Cópias vivem aqui e na Home com selo Dual. Janela interna roda isolada por perfil (login e dados separados). Quem bloqueia janela interna abre fora e pode compartilhar a sessão do navegador. Não clona APK instalado do Android.</p></div>';
+ let h='<div class="dualHero"><b>⧉ Um app, duas contas</b><p>Cópias vivem aqui e na Home com selo Dual. Janela interna roda isolada por perfil (login e dados separados). Quem bloqueia janela incorporada abre na janela nativa do X1 ou na alternativa interna; a sessão pode ser compartilhada. Não clona APK instalado do Android.</p></div>';
  h+='<div class="sec">Cópias Dual</div>';
  if(!duals.length)h+='<div class="empty">Nenhuma cópia ainda. Instala um app e toca em ＋ Outra conta, ou pede: “clona o WhatsApp para trabalho”.</div>';
  body.innerHTML=h;
  duals.forEach(d=>{const a=appById(d.appId);if(!a)return;
   const c=document.createElement('div');c.className='card dualCard';
-  c.innerHTML=`<div class="cardRow"><div><h3>${h3Icon(a)}${escHtml(dualLabel(d))} <span class="dualTag">DUAL ${d.badge||2}</span></h3><p>Perfil ${escHtml(d.profile)} · ${a.frame?'ambiente interno isolado':'abre fora · sessão pode ser compartilhada'}</p></div><span style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="miniBtn">Abrir</button><button class="miniBtn danger">Remover</button></span></div>`;
+  c.innerHTML=`<div class="cardRow"><div><h3>${h3Icon(a)}${escHtml(dualLabel(d))} <span class="dualTag">DUAL ${d.badge||2}</span></h3><p>Perfil ${escHtml(d.profile)} · ${a.frame?'ambiente interno isolado':'segunda conta dentro do X1'}</p></div><span style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="miniBtn">Abrir</button><button class="miniBtn danger">Remover</button></span></div>`;
   const bs=c.querySelectorAll('button');bs[0].onclick=()=>openApp(d.key);bs[1].onclick=()=>removeDualAccount(d.key);
   body.appendChild(c)});
  const sec=document.createElement('div');sec.className='sec';sec.textContent='Clonar outro app instalado';body.appendChild(sec);
@@ -4389,4 +4391,310 @@ setTimeout(scheduler,4000);
 window.__x1growth={sheet:growthSheet,state:growth,addSteps,enable:()=>enableGrowth(false),disable:disableGrowth,scheduler,gymPlan,stepsToday:()=>stepsToday()};
 })();
 </script>
-</body></body></html>
+<script>
+/* ===== v29 Apps dentro do X1 + Dual estilo Dual Apps =====
+   Tudo abre dentro: janela interna, janela nativa da APK ou alternativa
+   interna honesta. Nunca direciona para o app original fora. */
+(function(){
+const $id=id=>document.getElementById(id);
+const css=document.createElement('style');css.textContent=`
+.storeIntro{color:#c7d2e4;line-height:1.5;margin:2px 2px 6px;font-size:14.5px}
+#store .appGrid{gap:22px 6px;padding:16px 2px 6px}
+#store .appCell .ic{width:64px;height:64px;border-radius:19px;margin-bottom:7px}
+#store .appCell b{font-size:12.5px;font-weight:650}
+#store .appCell small{display:block;margin-top:2px;color:#7dd3fc;font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+#appWin{position:absolute;inset:0}
+#appFrame{flex:1;min-height:0;width:100%;border:0;background:#fff}
+#appShell{display:none;flex:1;min-height:0;overflow:auto;padding:28px 22px calc(env(safe-area-inset-bottom) + 24px);background:radial-gradient(120% 70% at 50% 0%,rgba(14,116,233,.28),transparent 60%),#020617;text-align:center}
+#appShell.on{display:block}
+#appShell .shellIc{width:92px;height:92px;margin:18px auto 16px;border-radius:27px;display:flex;align-items:center;justify-content:center;box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.3);position:relative;overflow:visible}
+#appShell .shellIc .brandIc{width:56px;height:56px}
+#appShell h3{margin:0 0 8px;font-size:24px}
+#appShell p{color:#aeb8c9;line-height:1.6;margin:0 auto 18px;max-width:420px;font-size:15px}
+#appShell .shellBtns{display:grid;gap:10px;max-width:420px;margin:0 auto}
+#appShell .shellBtns button{padding:16px;border-radius:18px;border:1px solid rgba(125,211,252,.45);background:rgba(255,255,255,.06);color:#fff;font-size:16px;font-weight:750;cursor:pointer}
+#appShell .shellBtns button.primary{background:linear-gradient(160deg,#0ea5e9,#1d4ed8);border-color:rgba(186,230,253,.85)}
+#appShell .shellNote{font-size:13px;color:#8fa3bd;margin-top:16px}
+.dualClean{color:#c7d2e4;line-height:1.5;margin:2px 2px 12px;font-size:14.5px}
+.phoneAppRow{display:flex;align-items:center;gap:12px}
+.phoneAppRow .paIc{width:46px;height:46px;flex:0 0 auto;border-radius:14px;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#1e3a5f,#0b1220);border:1px solid rgba(125,211,252,.4);font-weight:900;font-size:19px;overflow:hidden}
+.phoneAppRow .paIc .brandIc{width:28px;height:28px}
+.phoneAppRow div{flex:1;min-width:0}.phoneAppRow h3{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.phoneAppRow p{margin:2px 0 0;color:#93a5bd;font-size:13px}
+`;document.head.appendChild(css);
+
+/* shell interno dentro da janela do app */
+const shell=document.createElement('div');shell.id='appShell';
+const frame=$id('appFrame');frame.parentNode.insertBefore(shell,frame);
+let cur=null; /* {key,a,dl,label,url} */
+const READER_OK=new Set(['youtube','google','tiktok','x','facebook','instagram','netflix','nubank','inter','itau','bradesco','github','notion','todoist','wikipedia','spotify','telegram','maps']);
+const BLOCKED=new Set(['whatsapp','instagram','youtube','gmail','tiktok','x','facebook','netflix','drive','nubank','inter','itau','bradesco','github','notion','todoist']);
+const HELP={
+ whatsapp:'A Meta bloqueia o WhatsApp Web dentro de janela incorporada. Na APK ele abre na janela nativa do X1 e tu faz login normal lá dentro. Aqui eu preparo a mensagem e deixo pronta.',
+ instagram:'O Instagram bloqueia janela incorporada. Na APK ele abre na janela nativa do X1 com login normal. Aqui eu preparo legenda e post.',
+ gmail:'O Google bloqueia o Gmail incorporado por segurança. Teu e-mail nativo do X1 funciona aqui dentro, sem sair.',
+ drive:'O Google bloqueia o Drive incorporado. Arquivos e criações do X1 ficam guardados aqui dentro.',
+ nubank:'Banco não entra por janela incorporada nem por proxy — segurança tua. Eu organizo gastos, metas e lembretes aqui dentro.',
+ inter:'Banco não entra por janela incorporada nem por proxy — segurança tua. Eu organizo gastos, metas e lembretes aqui dentro.',
+ itau:'Banco não entra por janela incorporada nem por proxy — segurança tua. Eu organizo gastos, metas e lembretes aqui dentro.',
+ bradesco:'Banco não entra por janela incorporada nem por proxy — segurança tua. Eu organizo gastos, metas e lembretes aqui dentro.',
+ netflix:'A Netflix bloqueia janela incorporada e vídeo protegido. Na APK ela abre na janela nativa do X1.',
+ facebook:'O Facebook bloqueia janela incorporada. Na APK ele abre na janela nativa do X1 com login normal.',
+ x:'O X bloqueia janela incorporada. Na APK ele abre na janela nativa do X1 com login normal.',
+ tiktok:'O TikTok bloqueia janela incorporada. Na APK ele abre na janela nativa do X1 com login normal.',
+ youtube:'O YouTube bloqueia a página incorporada. Leitura aqui dentro mostra a página pública; na APK abre na janela nativa do X1.'
+};
+function internalUrl(a,url){
+ if(a.id==='google')return 'https://www.google.com/search?igu=1';
+ return url;
+}
+function showWin(key,a,dl,label){
+ closeMenu();closePanels();
+ $id('appWinIcon').innerHTML=appIconHTML(a);$id('appWinIcon').style.background=safeBg(a.bg);
+ $id('appWinTitle').textContent=label+(dl?' · Dual '+(dl.badge||2):'');
+ $id('appWin').classList.add('on');
+}
+function loadFrame(url,dl){
+ shell.classList.remove('on');frame.style.display='block';
+ if(dl){frame.setAttribute('sandbox','allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-modals allow-downloads')}
+ else frame.removeAttribute('sandbox');
+ frame.src=url;
+}
+function shellHTML(a,dl,label,msg,btns,note){
+ shell.innerHTML='<div class="shellIc" style="background:'+escHtml(safeBg(a.bg))+'">'+appIconHTML(a)+(dl?'<span class="dualBadge">'+(dl.badge||2)+'</span>':'')+'</div>'+
+  '<h3>'+escHtml(label)+'</h3><p>'+escHtml(msg)+'</p><div class="shellBtns"></div>'+
+  (note?'<p class="shellNote">'+escHtml(note)+'</p>':'');
+ const box=shell.querySelector('.shellBtns');
+ btns.forEach(([txt,fn,primary])=>{const b=document.createElement('button');b.textContent=txt;
+  if(primary)b.className='primary';b.onclick=fn;box.appendChild(b)});
+ frame.style.display='none';frame.src='about:blank';shell.classList.add('on');
+}
+function showShell(key,a,dl,label,url){
+ cur={key,a,dl,label,url};
+ const btns=[['Abrir aqui dentro',()=>loadFrame(internalUrl(a,url),dl),true]];
+ if(READER_OK.has(a.id)||a.custom)btns.push(['Leitura aqui dentro',()=>openReader(a,dl,label,url)]);
+ if(!dl&&installedApps().includes(a.id))btns.push(['Clonar no Dual',()=>{closeAppWin();askAddAccount(a.id)}]);
+ btns.push(['Atalho na tela do celular',()=>pinToPhone(key)]);
+ btns.push(['Voltar',()=>navBack()]);
+ shellHTML(a,dl,label,HELP[a.id]||'Este serviço bloqueia a janela incorporada. Na APK ele abre na janela nativa do X1, com login normal lá dentro. Aqui dentro eu deixo a leitura e as opções do sistema.',
+  btns,dl?'Cópia Dual: perfil '+dl.profile+'. Se o serviço bloquear, a sessão pode ser compartilhada com a outra conta.':'Instalado no X1. Nada te joga para o app original fora.');
+}
+function openReader(a,dl,label,url){
+ cur={key:dl?dl.key:a.id,a,dl,label,url};
+ shell.classList.remove('on');frame.style.display='block';frame.removeAttribute('sandbox');
+ frame.src='/api/reader?url='+encodeURIComponent(url);
+ const note=$id('appWinNote');note.style.display='block';
+ note.textContent='Leitura aqui dentro: página pública do '+a.name+', sem login e sem senha. Login só na janela nativa da APK.';
+}
+window.__x1v29Blocked=function(key,a,dl,label,url){
+ if(!$id('appWin').classList.contains('on'))return;
+ showShell(key,a,dl,label,url);
+};
+window.__x1v29Open=function(key,a,dl,label,url){
+ cur={key,a,dl,label,url};
+ /* APK: janela nativa do próprio X1 (top-level WebView), login normal lá */
+ if(window.AetherNative&&AetherNative.openAppWindow&&!a.frame){
+  try{
+   const ok=AetherNative.openAppWindow(internalUrl(a,url),label,dl?dl.profile:'');
+   if(ok!==false&&ok!=='0'){closeMenu();closePanels();return true}
+  }catch(e){}
+ }
+ if(BLOCKED.has(a.id)&&!a.custom){
+  showWin(key,a,dl,label);showShell(key,a,dl,label,url);return true;
+ }
+ return false; /* janela interna normal segue no fluxo principal */
+};
+window.__x1v29Options=function(key){
+ const dl=dualByKey(key);const a=appById(dl?dl.appId:key);if(!a)return;
+ const label=dl?dualLabel(dl):a.name;const url=safeHttpUrl(a.url);
+ showWin(key,a,dl,label);showShell(key,a,dl,label,url);
+};
+/* fechar limpa shell */
+const _closeAppWin=window.closeAppWin;
+window.closeAppWin=function(){shell.classList.remove('on');frame.style.display='block';
+ const n=$id('appWinNote');if(n)n.style.display='none';return _closeAppWin.apply(this,arguments)};
+
+/* ---- atalho na tela inicial do celular ---- */
+let deferredInstall=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
+window.pinToPhone=async function(key){
+ const dl=dualByKey(key);const a=appById(dl?dl.appId:key);
+ const label=dl?dualLabel(dl):(a?a.name:String(key));
+ const deep='?open=app&app='+encodeURIComponent(key);
+ if(window.AetherNative&&AetherNative.pinShortcut){
+  try{const ok=AetherNative.pinShortcut(label,deep);
+   toast(ok===false||ok==='0'?'O Android não liberou o atalho agora.':'Atalho pedido ao Android: confirma na tela do celular.');
+   return}catch(e){}
+ }
+ if(deferredInstall){
+  toast('Instalando o X1 na tela do celular — o '+label+' abre dentro dele.');
+  deferredInstall.prompt();try{await deferredInstall.userChoice}catch(e){}
+  deferredInstall=null;return;
+ }
+ try{await navigator.clipboard.writeText(location.origin+location.pathname+deep)}catch(e){}
+ toast('Neste navegador: menu ⋮ → “Adicionar à tela inicial”. Link do '+label+' copiado; na APK o atalho é direto.');
+};
+
+/* ---- Dual limpo: apps do celular (APK) + instalados no X1 (web) ---- */
+const PKG_MAP={'com.whatsapp':'whatsapp','com.whatsapp.w4b':'whatsapp','com.instagram.android':'instagram',
+ 'com.google.android.youtube':'youtube','com.google.android.gm':'gmail','com.android.chrome':'google',
+ 'com.zhiliaoapp.musically':'tiktok','com.spotify.music':'spotify','org.telegram.messenger':'telegram',
+ 'com.google.android.apps.maps':'maps','org.wikipedia':'wikipedia','com.twitter.android':'x',
+ 'com.facebook.katana':'facebook','com.netflix.mediaclient':'netflix',
+ 'com.google.android.apps.docs':'drive','com.nu.production':'nubank',
+ 'br.com.intermedium':'inter','com.itau':'itau','com.bradesco':'bradesco',
+ 'com.github.android':'github','notion.id':'notion','com.todoist':'todoist'};
+function phoneClones(){return store.get('x1_phone_clones',[])}
+function phoneApps(){
+ if(!(window.AetherNative&&AetherNative.listInstalledApps))return null;
+ try{const raw=AetherNative.listInstalledApps();const list=typeof raw==='string'?JSON.parse(raw):raw;
+  return Array.isArray(list)?list.filter(x=>x&&x.package&&x.name):null}catch(e){return null}
+}
+window.duplicatePhoneApp=function(pkg,name){
+ const appId=PKG_MAP[pkg];
+ if(appId&&appById(appId)){
+  if(!installedApps().includes(appId)){
+   const inst=installedApps();inst.push(appId);store.set('x1_installed_apps',inst);
+   renderCreated();renderStore();
+   toast(appById(appId).name+' instalado no X1. Agora clona a outra conta.');
+  }
+  askAddAccount(appId);return;
+ }
+ const clones=phoneClones();
+ if(!clones.find(c=>c.package===pkg)){
+  clones.push({package:pkg,name:String(name||pkg).slice(0,40),at:Date.now()});
+  store.set('x1_phone_clones',clones);
+ }
+ renderCreated();renderDual();
+ toast(name+' duplicado no Espaço Dual, com ícone na Home do X1.');
+};
+window.openPhoneClone=function(pkg){
+ const c=phoneClones().find(x=>x.package===pkg);if(!c)return;
+ const fake={id:'phone',name:c.name,icon:c.name.slice(0,1).toUpperCase(),
+  bg:'linear-gradient(160deg,#1e3a5f,#0b1220)',url:'https://www.google.com'};
+ cur={key:'phone:'+pkg,a:fake,dl:null,label:c.name,url:fake.url};
+ showWin('phone:'+pkg,fake,null,c.name);
+ shellHTML(fake,null,c.name,
+  'Cópia hospedada no Espaço Dual do X1. Honesto: o Android não deixa rodar uma cópia do APK instalado dentro de outro app sem perfil de trabalho — então esta cópia guarda o atalho, o nome e o lugar na Home, e apps com versão web abrem e fazem login aqui dentro.',
+  [['Atalho na tela do celular',()=>pinToPhone('phone:'+pkg),true],
+   ['Remover cópia',()=>{store.set('x1_phone_clones',phoneClones().filter(x=>x.package!==pkg));
+     closeAppWin();renderCreated();toast(c.name+' removido do Dual.')}],
+   ['Voltar',()=>navBack()]],
+  'O app original do celular não é tocado.');
+};
+/* clones do celular também na Home virtual */
+const _renderCreated=window.renderCreated;
+window.renderCreated=function(){
+ const r=_renderCreated.apply(this,arguments);
+ const clones=phoneClones();if(!clones.length)return r;
+ const box=$id('created');if(!box)return r;
+ box.classList.add('on');
+ clones.forEach(c=>{
+  const slot=box.querySelector('.slot');if(!slot)return;
+  const b=document.createElement('button');b.className='shortcut';
+  b.innerHTML='<div class="ic" style="background:linear-gradient(160deg,#1e3a5f,#0b1220)">'+
+   escHtml(c.name.slice(0,1).toUpperCase())+'<span class="dualBadge">2</span></div><small>dual</small><b></b>';
+  b.querySelector('b').textContent=c.name;
+  b.onclick=()=>openPhoneClone(c.package);
+  slot.replaceWith(b);
+ });
+ return r;
+};
+window.renderDual=function(){
+ const body=$id('dualBody');if(!body)return;
+ const duals=dualAccounts();const inst=installedApps();const clones=phoneClones();
+ body.innerHTML='<p class="dualClean">Um app, duas contas — <b>dentro do X1</b> ou na tela do celular.</p>';
+ const sec=t=>{const d=document.createElement('div');d.className='sec';d.textContent=t;body.appendChild(d)};
+ const card=(iconHTML,bg,title,sub,btns,dual)=>{
+  const c=document.createElement('div');c.className='card'+(dual?' dualCard':'');
+  c.innerHTML='<div class="phoneAppRow"><span class="paIc" style="background:'+escHtml(safeBg(bg))+'">'+iconHTML+
+   '</span><div><h3></h3><p></p></div></div>';
+  c.querySelector('h3').textContent=title;c.querySelector('p').textContent=sub;
+  const row=document.createElement('div');
+  row.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin-top:12px';
+  btns.forEach(([txt,fn,cls])=>{const b=document.createElement('button');
+   b.className='miniBtn '+(cls||'');b.textContent=txt;b.onclick=fn;row.appendChild(b)});
+  c.appendChild(row);body.appendChild(c);
+ };
+ /* 1) apps instalados no celular (APK) ou instalados no X1 (web) */
+ const phone=phoneApps();
+ if(phone&&phone.length){
+  sec('Apps do seu celular — toca em Duplicar');
+  phone.slice(0,60).forEach(pa=>{
+   const mapped=PKG_MAP[pa.package]&&appById(PKG_MAP[pa.package]);
+   const done=mapped?accountsOf(mapped.id).length>0:clones.some(c=>c.package===pa.package);
+   card(mapped?appIconHTML(mapped):escHtml(pa.name.slice(0,1).toUpperCase()),
+    mapped?mapped.bg:'linear-gradient(160deg,#1e3a5f,#0b1220)',
+    pa.name,done?'Já duplicado no Dual':'Duplicar para o Espaço Dual',
+    [[done?'Duplicar outra':'Duplicar',()=>duplicatePhoneApp(pa.package,pa.name),'dualAddBtn']]);
+  });
+ }else{
+  sec('Apps instalados no X1 — toca em Duplicar');
+  if(!inst.length){const e=document.createElement('div');e.className='empty';
+   e.textContent='Instala um app na loja primeiro. Na APK, aqui aparecem os apps do seu celular.';body.appendChild(e)}
+  inst.forEach(id=>{const a=appById(id);if(!a)return;
+   card(appIconHTML(a),a.bg,a.name,accountCount(id)+' conta(s) agora',
+    [['Duplicar',()=>askAddAccount(id),'dualAddBtn'],
+     ['Abrir',()=>openApp(id)]])});
+ }
+ /* 2) cópias */
+ sec('Suas cópias Dual');
+ if(!duals.length&&!clones.length){const e=document.createElement('div');e.className='empty';
+  e.textContent='Nenhuma cópia ainda. Duplica um app acima ou pede: “clona o WhatsApp para trabalho”.';body.appendChild(e)}
+ duals.forEach(d=>{const a=appById(d.appId);if(!a)return;
+  card(appIconHTML(a),a.bg,dualLabel(d),'Perfil '+d.profile+' · Dual '+(d.badge||2),
+   [['Abrir',()=>openApp(d.key)],['Tela do celular',()=>pinToPhone(d.key)],
+    ['Remover',()=>removeDualAccount(d.key),'danger']],true)});
+ clones.forEach(c=>{
+  card(escHtml(c.name.slice(0,1).toUpperCase()),'linear-gradient(160deg,#1e3a5f,#0b1220)',
+   c.name,'Cópia do celular · hospedada no X1',
+   [['Abrir',()=>openPhoneClone(c.package)],['Tela do celular',()=>pinToPhone('phone:'+c.package)],
+    ['Remover',()=>{store.set('x1_phone_clones',phoneClones().filter(x=>x.package!==c.package));
+      renderCreated();renderDual();toast(c.name+' removido do Dual.')},'danger']],true)});
+ const go=document.createElement('button');go.className='big';
+ go.style.cssText='background:linear-gradient(160deg,#0ea5e9,#1d4ed8);color:#fff;width:100%;margin-top:14px';
+ go.textContent='Apps';go.onclick=()=>openStore();body.appendChild(go);
+};
+
+/* ---- deep link do atalho: ?open=app&app=whatsapp|whatsapp#trabalho|phone:pkg ---- */
+let deepAppDone=false;
+function handleAppDeepLink(){
+ if(deepAppDone)return;
+ const q=new URLSearchParams(location.search);
+ if(q.get('open')!=='app')return;
+ if(!session())return;
+ const lock=$id('lock');if(lock&&lock.classList.contains('on'))return;
+ const key=q.get('app')||'';deepAppDone=true;
+ if(key.startsWith('phone:')){openPhoneClone(key.slice(6));return}
+ const dl=dualByKey(key);
+ if(dl){openApp(key);return}
+ if(appById(key)){installedApps().includes(key)?openApp(key):askInstall(key)}
+}
+setInterval(handleAppDeepLink,1500);setTimeout(handleAppDeepLink,900);
+
+/* ---- comandos à AURA ---- */
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const _handle=window.handle;
+if(_handle)window.handle=async function(text){
+ const t=String(text||'').trim(),tl=norm(t);
+ const a=[...APPS].sort((x,y)=>y.name.length-x.name.length).find(x=>tl.includes(norm(x.name)));
+ if(a&&/(tela (inicial|do celular)|home do celular|atalho.*celular|celular.*atalho)/.test(tl)){
+  userBubble(text);
+  const d=accountsOf(a.id).find(x=>tl.includes(norm(x.profile)));
+  pinToPhone(d?d.key:a.id);
+  say('Atalho do '+(d?dualLabel(d):a.name)+' para a tela do celular — ele abre dentro do X1.');return}
+ if(a&&/^(le|ler|leitura|mostra a pagina|abre a pagina)/.test(tl)&&READER_OK.has(a.id)){
+  userBubble(text);showWin(a.id,a,null,a.name);openReader(a,null,a.name,safeHttpUrl(a.url));
+  say('Leitura do '+a.name+' aqui dentro, sem login.');return}
+ if(/^(duplica|duplicar|clona|clonar).*(app|aplicativo).*(celular|telefone)/.test(tl)||
+    /^(apps|aplicativos) (do|instalados no) celular/.test(tl)){
+  userBubble(text);openDual();
+  say(phoneApps()?'Estes são os apps do teu celular. Toca em Duplicar no que tu quer.':
+   'Na web eu listo os apps instalados no X1. Na APK aparecem os apps do teu celular para duplicar.');return}
+ return _handle.apply(this,arguments);
+};
+window.__x1v29={pinToPhone,phoneApps,phoneClones,duplicatePhoneApp,openPhoneClone,openReader,handleAppDeepLink};
+renderCreated();
+})();
+</script>
+</body></html>
