@@ -268,10 +268,25 @@ body.talking #dock,body.talking #pageDots{opacity:0;pointer-events:none}
 .roundBtn{width:52px;height:52px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(10,16,28,.85);color:#fff;font-size:21px;cursor:pointer}
 #gcamPreview{position:absolute;inset:0;z-index:48;display:none;flex-direction:column;background:#000}
 #gcamPreview.on{display:flex}
-#gcamCanvas{flex:1;width:100%;object-fit:contain;min-height:0;background:#000}
-.filterRow{display:flex;gap:8px;overflow-x:auto;padding:12px 14px;scrollbar-width:none}
-.filterRow button{flex:0 0 auto;border:1px solid rgba(147,197,253,.5);background:rgba(10,20,40,.9);color:#fff;border-radius:999px;padding:10px 16px;font-size:13.5px;cursor:pointer}
-.filterRow button.on{background:#2563eb;border-color:#54d8ff}
+#gcamStage{position:relative;flex:1;min-height:0;background:#000;overflow:hidden}
+#gcamCanvas,#gcamBefore{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+#gcamBefore{clip-path:inset(0 100% 0 0);z-index:2}
+#gcamCompareLine{position:absolute;top:0;bottom:0;width:2px;background:#54d8ff;box-shadow:0 0 18px #38bdf8;z-index:3;display:none;pointer-events:none}
+.gcamTag{position:absolute;top:14px;z-index:4;padding:7px 12px;border-radius:999px;background:rgba(0,0,0,.62);border:1px solid rgba(255,255,255,.25);font-size:12px;letter-spacing:.14em}
+#gcamStatus{padding:10px 18px 0;text-align:center;color:#c4cddd;font-size:13px}
+.filterRow{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;padding:12px 14px 6px}
+.filterRow button{min-height:62px;border:1px solid rgba(147,197,253,.38);background:linear-gradient(160deg,rgba(23,42,78,.96),rgba(5,12,26,.96));color:#fff;border-radius:18px;padding:10px 6px;font-size:14px;font-weight:750;cursor:pointer;box-shadow:0 10px 26px rgba(0,0,0,.35)}
+.filterRow button small{display:block;margin-top:3px;color:#9db4d8;font-size:10.5px;font-weight:600}
+.filterRow button:active{transform:scale(.97)}
+.filterRow button.on{background:linear-gradient(160deg,#2563eb,#0ea5e9);border-color:#7dd3fc;box-shadow:0 0 0 1px #7dd3fc,0 14px 34px rgba(37,99,235,.45)}
+.filterRow button.on small{color:#e0f2fe}
+.gcamTools{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;padding:8px 14px}
+.gcamTools button,.gcamSave button{min-height:52px;border-radius:16px;border:1px solid rgba(147,197,253,.4);background:rgba(10,20,40,.94);color:#fff;font-size:14px;font-weight:750;cursor:pointer}
+.gcamTools button:disabled{opacity:.38}
+.gcamSave{display:grid;grid-template-columns:1fr 1.35fr;gap:9px;padding:6px 14px 0}
+.gcamSave .primary{background:#fff;color:#06101f;border-color:#fff}
+.gcamSlider{display:flex;align-items:center;gap:12px;padding:8px 18px 0;color:#c4cddd;font-size:12.5px}
+.gcamSlider input{flex:1;accent-color:#38bdf8;height:28px}
 .mailRow{display:flex;gap:12px;align-items:flex-start;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:14px;margin:8px 0;cursor:pointer;width:100%;text-align:left;color:#fff}
 .mailRow .avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(160deg,#2563eb,#0ea5e9);display:flex;align-items:center;justify-content:center;font-weight:800;flex:0 0 auto}
 .mailRow b{display:block;font-size:15px}.mailRow small{color:#9db4d8;display:block;margin-top:2px;line-height:1.4}
@@ -837,20 +852,22 @@ body:not(.agent-on) .status,body:not(.agent-on) .date,body:not(.agent-on) .clock
 </div><p style="text-align:center;color:#c4cddd;font-size:12.5px;margin:12px 0 0" id="gcamHint">Frontal ou traseira do seu aparelho. A foto fica no X1; só vai pra galeria do celular com seu Sim.</p></div>
 </div>
 <div id="gcamPreview">
-<canvas id="gcamCanvas"></canvas>
-<div style="background:rgba(0,0,0,.94);padding-bottom:calc(env(safe-area-inset-bottom) + 14px)">
+<div id="gcamStage"><canvas id="gcamCanvas"></canvas><canvas id="gcamBefore"></canvas><div id="gcamCompareLine"></div><span class="gcamTag" style="left:14px">ANTES</span><span class="gcamTag" style="right:14px">DEPOIS</span></div>
+<div style="background:rgba(0,0,0,.96);padding-bottom:calc(env(safe-area-inset-bottom) + 14px)">
+<div id="gcamStatus">Escolhe um filtro. Arrasta Comparar para ver antes e depois.</div>
 <div class="filterRow" id="filterRow">
-<button data-f="natural" class="on" onclick="applyFilter('natural')">Natural</button>
-<button data-f="hdr" onclick="applyFilter('hdr')">HDR</button>
-<button data-f="rosto" onclick="applyFilter('rosto')">Qualidade do rosto</button>
-<button data-f="riscos" onclick="applyFilter('riscos')">Remover riscos</button>
-<button data-f="2k" onclick="applyFilter('2k')">2K</button>
+<button data-f="natural" class="on" onclick="applyFilter('natural')">Natural<small>correção leve</small></button>
+<button data-f="beleza" onclick="applyFilter('beleza')">✨ Beleza<small>forte e natural</small></button>
+<button data-f="hdr" onclick="applyFilter('hdr')">HDR<small>luz e detalhe</small></button>
+<button data-f="rosto" onclick="applyFilter('rosto')">Rosto<small>qualidade</small></button>
+<button data-f="riscos" onclick="applyFilter('riscos')">Sem riscos<small>ruído e marcas</small></button>
+<button data-f="2k" onclick="applyFilter('2k')">2K<small>amplia e afia</small></button>
 </div>
-<div class="gcamRow" style="padding:0 18px">
-<button class="btn" onclick="discardPhoto()">Descartar</button>
-<button class="btn" onclick="savePhotoDevice()">Salvar no celular</button>
-<button class="btn primary" onclick="savePhotoInternal()">Guardar no X1</button>
-</div></div></div>
+<label class="gcamSlider">Força <input id="filterStrength" type="range" min="0" max="100" value="85" oninput="setFilterStrength(this.value)"><b id="filterStrengthVal">85%</b></label>
+<label class="gcamSlider">Comparar <input id="compareRange" type="range" min="0" max="100" value="0" oninput="setCompare(this.value)"></label>
+<div class="gcamTools"><button id="undoFilterBtn" onclick="undoFilter()" disabled>↩ Desfazer</button><button onclick="applyCurrentFilter()">✓ Aplicar</button><button onclick="discardPhoto()">Descartar</button></div>
+<div class="gcamSave"><button onclick="askSaveDevice()">Salvar no celular</button><button class="primary" onclick="savePhotoInternal()">Guardar no X1</button></div>
+</div></div>
 
 <!-- UPGRADE / PLANOS -->
 <section id="upgrade" class="panel">
@@ -1667,38 +1684,80 @@ function flipGcam(){_gcamFacing=_gcamFacing==='user'?'environment':'user';startG
 async function toggleTorch(){const trk=_gcamStream&&_gcamStream.getVideoTracks()[0];
  if(!trk||!trk.getCapabilities||!trk.getCapabilities().torch){toast('Lanterna da câmera não disponível neste aparelho.');return}
  const cur=trk.getSettings().torch;try{await trk.applyConstraints({advanced:[{torch:!cur}]});toast(!cur?'Lanterna ligada.':'Lanterna desligada.')}catch(e){toast('Lanterna não ligou aqui.')}}
+let _base=null,_history=[],_strength=.85;
+function cloneCanvas(c){const o=document.createElement('canvas');o.width=c.width;o.height=c.height;o.getContext('2d').drawImage(c,0,0);return o}
 function snapPhoto(){const v=$('gcamVideo');if(!v.videoWidth){toast('Câmera ainda abrindo...');return}
  const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;
  const x=c.getContext('2d');if(_gcamFacing==='user'){x.translate(c.width,0);x.scale(-1,1)}
- x.drawImage(v,0,0);_shot=c;closeGcam();$('gcamPreview').classList.add('on');applyFilter('natural');
- setMascot('working',900)}
-function sharpen(canvas,amount){const x=canvas.getContext('2d');const w=canvas.width,h=canvas.height;
- if(w*h>4200000)return;const src=x.getImageData(0,0,w,h),out=x.createImageData(w,h);
- const d=src.data,o=out.data,k=[0,-amount,0,-amount,1+4*amount,-amount,0,-amount,0];
- for(let yy=1;yy<h-1;yy++)for(let xx=1;xx<w-1;xx++){const i=(yy*w+xx)*4;
-  for(let ch=0;ch<3;ch++){let v=0,ki=0;
-   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)v+=d[((yy+dy)*w+xx+dx)*4+ch]*k[ki++];
-   o[i+ch]=Math.max(0,Math.min(255,v))}o[i+3]=255}
- x.putImageData(out,0,0)}
-function applyFilter(f){if(!_shot)return;_filter=f;
- document.querySelectorAll('#filterRow button').forEach(b=>b.classList.toggle('on',b.dataset.f===f));
- const out=$('gcamCanvas');let w=_shot.width,h=_shot.height;
- if(f==='2k'){const s=2048/Math.max(w,h);if(s>1){w=Math.round(w*s);h=Math.round(h*s)}}
- out.width=w;out.height=h;const x=out.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
- x.filter=f==='hdr'?'contrast(1.22) saturate(1.28) brightness(1.05)':
-  f==='rosto'?'brightness(1.1) contrast(1.05) saturate(1.14)':
-  f==='riscos'?'brightness(1.06) contrast(.96) saturate(1.05) blur(.6px)':
-  f==='2k'?'contrast(1.08) saturate(1.1)':'none';
- x.drawImage(_shot,0,0,w,h);x.filter='none';
- if(f==='hdr')sharpen(out,.55);if(f==='2k')sharpen(out,.8);if(f==='rosto')sharpen(out,.3);
- toast({natural:'Natural, como saiu.',hdr:'HDR local aplicado.',rosto:'Rosto realçado localmente.',riscos:'Riscos e ruído suavizados.', '2k':'Ampliada para 2K com nitidez local.'}[f])}
-function discardPhoto(){$('gcamPreview').classList.remove('on');_shot=null;openGcam()}
-async function savePhotoInternal(){if(!_shot)return;const data=$('gcamCanvas').toDataURL('image/jpeg',.9);
+ x.drawImage(v,0,0);_shot=c;_base=cloneCanvas(c);_history=[];closeGcam();$('gcamPreview').classList.add('on');applyFilter('beleza');setMascot('working',900)}
+function blurCanvas(src,radius){const o=document.createElement('canvas');o.width=src.width;o.height=src.height;const x=o.getContext('2d');x.filter='blur('+radius+'px)';x.drawImage(src,0,0);x.filter='none';return o}
+function pixelPass(canvas,fn){const x=canvas.getContext('2d'),w=canvas.width,h=canvas.height,im=x.getImageData(0,0,w,h),d=im.data;
+ for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2];const o=fn(r,g,b,i/4%w,Math.floor(i/4/w),w,h);d[i]=o[0];d[i+1]=o[1];d[i+2]=o[2]}x.putImageData(im,0,0);return canvas}
+const clamp255=v=>v<0?0:v>255?255:v;
+function sat(r,g,b,amt){const l=.2126*r+.7152*g+.0722*b;return[l+(r-l)*amt,l+(g-l)*amt,l+(b-l)*amt]}
+function isSkin(r,g,b){return r>60&&g>35&&b>20&&r>g&&g>=b&&r-b>18&&r-b<130&&Math.max(r,g,b)-Math.min(r,g,b)>18}
+function blendSkin(base,soft,strength,glow){const x=base.getContext('2d'),w=base.width,h=base.height,a=x.getImageData(0,0,w,h),s=soft.getContext('2d').getImageData(0,0,w,h),d=a.data,e=s.data;
+ for(let i=0;i<d.length;i+=4){let r=d[i],g=d[i+1],b=d[i+2];
+  if(isSkin(r,g,b)){const k=strength;r+=(e[i]-r)*k;g+=(e[i+1]-g)*k;b+=(e[i+2]-b)*k;
+   const lift=glow*(1-Math.max(r,g,b)/255);r+=lift*22;g+=lift*15;b+=lift*9;
+   const warm=sat(r,g,b,1.10);r=warm[0]+5;g=warm[1]+1;b=warm[2]-3}
+  d[i]=clamp255(r);d[i+1]=clamp255(g);d[i+2]=clamp255(b)}x.putImageData(a,0,0);return base}
+function sharpen(canvas,amount){const x=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
+ if(w*h>6000000)amount*=.6;const src=x.getImageData(0,0,w,h),out=x.createImageData(w,h),d=src.data,o=out.data;
+ o.set(d);for(let yy=1;yy<h-1;yy++)for(let xx=1;xx<w-1;xx++){const i=(yy*w+xx)*4;
+  for(let ch=0;ch<3;ch++){const v=d[i+ch]*(1+4*amount)-amount*(d[i-4+ch]+d[i+4+ch]+d[i-w*4+ch]+d[i+w*4+ch]);o[i+ch]=clamp255(v)}}
+ x.putImageData(out,0,0);return canvas}
+function medianPass(canvas){const x=canvas.getContext('2d'),w=canvas.width,h=canvas.height,src=x.getImageData(0,0,w,h),out=x.createImageData(w,h),d=src.data,o=out.data;o.set(d);
+ const vals=new Array(9);for(let yy=1;yy<h-1;yy++)for(let xx=1;xx<w-1;xx++){const i=(yy*w+xx)*4;
+  for(let ch=0;ch<3;ch++){let n=0;for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)vals[n++]=d[((yy+dy)*w+xx+dx)*4+ch];
+   vals.sort((a,b)=>a-b);o[i+ch]=vals[4]}}x.putImageData(out,0,0);return canvas}
+function processFilter(src,f,strength){
+ let work=cloneCanvas(src);
+ if(f==='2k'){const s=2048/Math.max(work.width,work.height);
+  if(s>1){let cur=work;while(Math.max(cur.width,cur.height)<2048){const step=Math.min(1.6,2048/Math.max(cur.width,cur.height));
+    const o=document.createElement('canvas');o.width=Math.round(cur.width*step);o.height=Math.round(cur.height*step);
+    const x=o.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(cur,0,0,o.width,o.height);cur=o}work=cur}
+  pixelPass(work,(r,g,b)=>{const c=sat(r,g,b,1.08);return c.map(v=>clamp255((v-128)*1.07+128))});sharpen(work,.55*strength+.15);return work}
+ if(f==='natural'){pixelPass(work,(r,g,b)=>{const c=sat(r,g,b,1+.08*strength);return c.map(v=>clamp255((v-128)*(1+.06*strength)+128+3*strength))});return work}
+ if(f==='hdr'){pixelPass(work,(r,g,b)=>{const curve=v=>{const n=v/255;return 255*Math.pow(n,.82)*(1-.18*n*n)+18*n*(1-n)};
+   let c=[curve(r),curve(g),curve(b)];c=sat(c[0],c[1],c[2],1+.30*strength);return c.map(v=>clamp255((v-128)*(1+.14*strength)+128))});
+  sharpen(work,.5*strength);return work}
+ if(f==='beleza'||f==='rosto'){const strong=f==='beleza';
+  const soft=blurCanvas(work,strong?3.2:2.0);
+  blendSkin(work,soft,(strong?.72:.48)*strength,strong?.9:.45);
+  // olhos/detalhe: nitidez global leve sem deformar geometria
+  sharpen(work,(strong?.34:.42)*strength);
+  pixelPass(work,(r,g,b)=>{const c=sat(r,g,b,1+(strong?.14:.08)*strength);return c.map(v=>clamp255(v+(strong?5:2)*strength))});
+  return work}
+ if(f==='riscos'){work=medianPass(work);const soft=blurCanvas(work,1.4);
+  const x=work.getContext('2d'),im=x.getImageData(0,0,work.width,work.height),sm=soft.getContext('2d').getImageData(0,0,work.width,work.height);
+  for(let i=0;i<im.data.length;i+=4)for(let ch=0;ch<3;ch++)im.data[i+ch]=clamp255(im.data[i+ch]+(sm.data[i+ch]-im.data[i+ch])*.45*strength);
+  x.putImageData(im,0,0);sharpen(work,.22*strength);return work}
+ return work}
+function blendStrength(base,processed,k){if(k>=.999||base.width!==processed.width)return processed;
+ const x=processed.getContext('2d'),a=x.getImageData(0,0,processed.width,processed.height),b=base.getContext('2d').getImageData(0,0,base.width,base.height);
+ for(let i=0;i<a.data.length;i+=4)for(let ch=0;ch<3;ch++)a.data[i+ch]=clamp255(b.data[i+ch]+(a.data[i+ch]-b.data[i+ch])*k);
+ x.putImageData(a,0,0);return processed}
+function renderPreview(){if(!_base)return;const out=$('gcamCanvas'),before=$('gcamBefore');
+ const processed=blendStrength(_base,processFilter(_base,_filter,_strength),_filter==='2k'?1:_strength);
+ out.width=processed.width;out.height=processed.height;out.getContext('2d').drawImage(processed,0,0);
+ before.width=_base.width;before.height=_base.height;before.getContext('2d').drawImage(_base,0,0);
+ $('undoFilterBtn').disabled=!_history.length;
+ $('gcamStatus').textContent={natural:'Natural: correção leve de luz e cor.',beleza:'Beleza: pele suave, luz no rosto e olhos vivos, sem deformar.',hdr:'HDR: sombras abertas, luz controlada e detalhe.',rosto:'Rosto: qualidade e nitidez sem plástico.',riscos:'Sem riscos: mediana real contra ruído e marcas.', '2k':'2K: '+out.width+'×'+out.height+' com ampliação em etapas e nitidez.'}[_filter]}
+function applyFilter(f){if(!_base)return;_filter=f;document.querySelectorAll('#filterRow button').forEach(b=>b.classList.toggle('on',b.dataset.f===f));renderPreview()}
+function setFilterStrength(v){_strength=+v/100;$('filterStrengthVal').textContent=v+'%';renderPreview()}
+function setCompare(v){const before=$('gcamBefore'),line=$('gcamCompareLine');
+ before.style.clipPath='inset(0 '+(100-v)+'% 0 0)';line.style.display=v>0&&v<100?'block':'none';line.style.left=v+'%'}
+function applyCurrentFilter(){if(!_base)return;_history.push(cloneCanvas(_base));if(_history.length>8)_history.shift();
+ _base=cloneCanvas($('gcamCanvas'));_shot=cloneCanvas(_base);toast('Filtro aplicado. Podes empilhar outro ou desfazer.');renderPreview()}
+function undoFilter(){if(!_history.length)return;_base=_history.pop();_shot=cloneCanvas(_base);toast('Desfeito.');renderPreview()}
+function discardPhoto(){$('gcamPreview').classList.remove('on');_shot=null;_base=null;_history=[];openGcam()}
+async function savePhotoInternal(){if(!_base)return;const data=$('gcamCanvas').toDataURL('image/jpeg',.92);
  await photoPut({id:Date.now()+Math.random(),data,name:'Gcam X1 '+_filter,at:Date.now(),src:'gcam'});
- $('gcamPreview').classList.remove('on');_shot=null;setMascot('success',1600);
- notify('Foto guardada','Sua foto da Gcam X1 está na galeria interna. Não foi para a galeria do celular.',null);
- openGallery()}
-function savePhotoDevice(){if(!_shot)return;downloadData($('gcamCanvas').toDataURL('image/jpeg',.92),'gcam-x1-'+_filter+'.jpg')}
+ $('gcamPreview').classList.remove('on');_shot=null;_base=null;_history=[];setMascot('success',1600);
+ notify('Foto guardada','Sua foto da Gcam X1 está na galeria interna. Não foi para a galeria do celular.',null);openGallery()}
+function askSaveDevice(){if(!_base)return;if(confirm('Sim para salvar esta foto na galeria do celular?'))savePhotoDevice()}
+function savePhotoDevice(){if(!_base)return;downloadData($('gcamCanvas').toDataURL('image/jpeg',.94),'gcam-x1-'+_filter+'.jpg');toast('Salvando no celular, com teu Sim.')}
 /* ---------- localização + oportunidades ---------- */
 function myLocation(){return store.get('x1_location',null)}
 function askLocation(cb){if(!navigator.geolocation){toast('Localização não disponível neste aparelho.');return}

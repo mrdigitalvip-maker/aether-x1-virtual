@@ -61,3 +61,6 @@ Backend opcional leve: `api/aura.js` (Vercel Serverless). Para ligar a inteligê
 ## v13 — nome próprio do aparelho
 - Hora pequena removida da linha do topo; fica só a hora principal da Home (e o relógio analógico).
 - Tocar no nome no topo (AETHER X1) abre a opção de colocar nome próprio do aparelho/sistema: salva no aparelho, aparece no topo, menu, tela de bloqueio e título, troca quando quiser e pode voltar para AETHER X1. Também em Configurações → Personalização e por comando à AURA ("muda o nome do aparelho para ...").
+
+## v14 — Gcam X1 filtros reais
+Beleza forte natural (pele suave só onde há tom de pele, luz no rosto, cor saudável, nitidez de olhos/detalhe, sem deformar geometria), HDR por curva de tom, Rosto, Sem riscos por mediana, 2K com ampliação em etapas até 2048 no lado maior. Antes/depois com slider Comparar, força ajustável, Aplicar empilha, Desfazer volta, Guardar no X1 interno e Salvar no celular só com Sim.
