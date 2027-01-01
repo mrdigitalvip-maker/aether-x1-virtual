@@ -79,6 +79,19 @@ function sameOrigin(req) {
   if (!origin) return true; /* sem Origin: teto por IP continua valendo */
   try { return new URL(origin).host === req.headers.host; } catch (e) { return false; }
 }
+/* v44: upstream com timeout e 1 retry em 5xx/rede (falha transitoria nao
+   deixa a AURA muda nem a Live surda). */
+async function fetchUp(url, opts) {
+  let lastErr;
+  for (let i = 0; i < 2; i++) {
+    try {
+      const r = await fetch(url, { ...opts, signal: AbortSignal.timeout(25000) });
+      if (r.status >= 500 && i === 0) { await new Promise(r2 => setTimeout(r2, 600)); continue; }
+      return r;
+    } catch (e) { lastErr = e; if (i === 0) await new Promise(r2 => setTimeout(r2, 600)); }
+  }
+  throw lastErr || new Error('upstream_unreachable');
+}
 const LANGS = ['pt', 'en', 'es', 'fr', 'de', 'it', 'ja', 'ko', 'zh', 'hi', 'ar', 'ru'];
 function cleanLang(v) { const l = String(v || 'pt').slice(0, 8).toLowerCase(); return LANGS.includes(l) ? l : 'pt'; }
 function voiceChoiceOf(body) {
@@ -105,7 +118,7 @@ async function synth(key, cfg, voice, text, lang) {
   const langNote = lang && lang !== 'pt'
     ? ' Fale no idioma do texto (' + String(lang).slice(0, 8) + '), com a mesma naturalidade humana.'
     : '';
-  return fetch('https://api.openai.com/v1/audio/speech', {
+  return fetchUp('https://api.openai.com/v1/audio/speech', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
     body: JSON.stringify({
@@ -158,7 +171,7 @@ async function handleStt(req, res, key, caps, ip) {
   if (typeof b64 !== 'string' || b64.length < 100) return res.status(400).json({ error: 'empty_audio' });
   if (b64.length > 6000000) return res.status(413).json({ error: 'audio_too_large' });
   const mime = String((req.body && req.body.mime) || 'audio/webm').split(';')[0].toLowerCase();
-  const ext = { 'audio/webm': 'webm', 'audio/mp4': 'mp4', 'audio/mpeg': 'mp3', 'audio/wav': 'wav', 'audio/x-wav': 'wav', 'audio/ogg': 'ogg', 'audio/m4a': 'm4a', 'audio/aac': 'aac' }[mime];
+  const ext = { 'audio/webm': 'webm', 'audio/mp4': 'mp4', 'audio/mpeg': 'mp3', 'audio/wav': 'wav', 'audio/x-wav': 'wav', 'audio/ogg': 'ogg', 'audio/m4a': 'm4a', 'audio/aac': 'aac', 'audio/x-m4a': 'm4a', 'audio/3gpp': '3gp', 'audio/amr': 'amr' }[mime];
   if (!ext) return res.status(400).json({ error: 'unsupported_audio' });
   if (overLimit('voice', ip, caps)) return res.status(429).json({ error: 'voice_server_limit' });
   const lang = cleanLang(req.body && req.body.lang);
@@ -170,7 +183,7 @@ async function handleStt(req, res, key, caps, ip) {
       fd.append('file', new Blob([buf], { type: mime }), 'audio.' + ext);
       fd.append('model', model);
       if (lang) fd.append('language', lang);
-      return fetch('https://api.openai.com/v1/audio/transcriptions', {
+      return fetchUp('https://api.openai.com/v1/audio/transcriptions', {
         method: 'POST', headers: { Authorization: 'Bearer ' + key }, body: fd
       });
     };
@@ -228,7 +241,7 @@ module.exports = async (req, res) => {
     facts ? 'Memória local compartilhada pelo app: ' + facts : ''
   ].filter(Boolean).join(' ');
   try {
-    const r = await fetch('https://api.openai.com/v1/chat/completions', {
+    const r = await fetchUp('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
       body: JSON.stringify({
