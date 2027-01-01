@@ -1,9 +1,16 @@
-const CACHE='aether-x1-v25';
+const CACHE='aether-x1-v26';
 const ASSETS=['./','./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/icon-maskable-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;
- e.respondWith(fetch(e.request).then(r=>{const c=r.clone();caches.open(CACHE).then(x=>x.put(e.request,c));return r}).catch(()=>caches.match(e.request)))});
+ const url=new URL(e.request.url);
+ /* v26: /api/ nunca entra no cache (resposta viva, sem dado velho) e
+    cross-origin tambem nao; so o proprio app, so resposta ok. */
+ if(url.origin!==self.location.origin||url.pathname.startsWith('/api/'))return;
+ e.respondWith(fetch(e.request).then(r=>{
+  if(r&&r.ok){const c=r.clone();caches.open(CACHE).then(x=>x.put(e.request,c))}
+  return r}).catch(()=>caches.match(e.request).then(hit=>hit||
+   (e.request.mode==='navigate'?caches.match('./index.html'):Response.error()))))});
 self.addEventListener('push',e=>{let d={title:'AURA',body:'Você tem um aviso no X1.'};
  try{d=Object.assign(d,e.data?e.data.json():{})}catch(_){if(e.data)d.body=e.data.text()}
  e.waitUntil(self.registration.showNotification('AURA · '+d.title,{body:d.body,icon:'icons/icon-192.png',badge:'icons/icon-192.png',vibrate:[80,40,80],data:{url:d.url||'./?open=notificacoes'},actions:d.actions||[{action:'open',title:'Abrir'}]}))});

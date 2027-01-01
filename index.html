@@ -159,6 +159,8 @@ body.live-on .status,body.live-on .date,body.live-on .bigtime,body.live-on .cloc
 video#cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none;z-index:1;opacity:.55}
 #toast{position:absolute;left:50%;bottom:178px;transform:translateX(-50%);background:rgba(10,18,34,.96);border:1px solid rgba(147,197,253,.55);padding:12px 18px;border-radius:999px;z-index:70;display:none;max-width:92vw;text-align:center;font-size:14.5px}
 #banner{position:absolute;top:calc(env(safe-area-inset-top) + 12px);left:14px;right:14px;z-index:65;display:none}
+/* v26: banner/permissao/aprovacao/chat/folhas nunca sobre splash, login ou bloqueio */
+body.gate-on #banner,body.gate-on #permSheet,body.gate-on #confirm,body.gate-on #jobPill,body.gate-on #chat,body.gate-on #dualSheet,body.gate-on #homeSheet,body.gate-on #nameSheet{display:none!important}
 #banner.on{display:block}
 
 /* ===== mascote oficial AURA v23 — ser luminoso azul/ciano + camadas animadas ===== */
@@ -634,7 +636,7 @@ body.panel-on #addShortcutBtn{display:none!important}
 <div id="pinpad"><div style="letter-spacing:.3em;font-size:13px;color:#cbd5e1">DIGITE SEU PIN</div>
 <div class="pinDots" id="pinDots"><i></i><i></i><i></i><i></i></div>
 <div class="pinGrid" id="pinGrid"></div>
-<button class="btn" style="margin-top:26px" onclick="closePin()">Cancelar</button></div>
+<div class="row" style="margin-top:22px"><button class="btn" id="pinUsePattern" style="display:none" onclick="closePin();openPattern('unlock')">Usar padrão</button><button class="btn" id="pinUseBio" style="display:none" onclick="closePin();webauthnUnlock()">Usar digital</button></div><button class="btn" style="margin-top:14px" onclick="closePin()">Cancelar</button></div>
 
 <!-- ITEM CRIADO -->
 <section id="itemView" class="panel">
@@ -702,13 +704,13 @@ body.panel-on #addShortcutBtn{display:none!important}
 <button class="miniBtn" onclick="testNotif()">Testar</button></div></div>
 
 <div class="sec">Agente e versão</div>
-<div class="card"><div class="cardRow"><div><h3>AURA · Versão 21</h3><p>Agente nova e própria do AETHER X1, com voz única dela. Kivryn fora do produto; ponte opcional só por login/conexões. Evolui nas próximas versões dentro do mesmo aparelho.</p></div>
+<div class="card"><div class="cardRow"><div><h3>AURA · Versão 26</h3><p>Agente nova e própria do AETHER X1, com voz única dela. Kivryn fora do produto; ponte opcional só por login/conexões. Evolui nas próximas versões dentro do mesmo aparelho.</p></div>
 <button class="miniBtn" onclick="closePanels();startLive()">Abrir</button><button class="miniBtn" onclick="speakAura('Oi... eu sou a AURA. Estou aqui, viva dentro do seu aparelho, pra criar, organizar e trabalhar por você.',true)">Ouvir a AURA</button></div></div>
 <div class="card"><div class="cardRow"><div><h3>Voz da AURA</h3><p>Duas vozes super fortes para chamar atenção pela voz. Troca imediata; com backend ligado fala premium, sem ele usa voz local deste aparelho.</p></div><button class="switch on" id="swVoice" onclick="toggleSetting('voice')"></button></div>
 <div class="voiceRow"><button class="voiceBtn" id="setVoiceFem" onclick="setVoiceChoice('fem')"><b>♀ AURA</b><small>Feminina · elegante, calorosa e viva</small></button><button class="voiceBtn" id="setVoiceMasc" onclick="setVoiceChoice('masc')"><b>♂ AURA Voz Masculina</b><small>Masculina · grave, firme e humana</small></button></div>
 <div class="row" style="justify-content:flex-start;padding:0;margin-top:12px"><button class="miniBtn" onclick="hearVoice('fem')">Ouvir feminina</button><button class="miniBtn" onclick="hearVoice('masc')">Ouvir masculina</button></div></div>
 <div class="card"><h3>Memória da AURA</h3><p id="memoryInfo">Memória local da sua conta, neste aparelho.</p><div class="row" style="justify-content:flex-start;padding:0;margin-top:12px"><button class="miniBtn danger" onclick="clearMemory()">Apagar memória</button></div></div>
-<div class="card"><h3>Planos AETHER</h3><p id="planInfo"></p><div class="row" style="justify-content:flex-start;padding:0;margin-top:12px"><button class="miniBtn" onclick="setPlan('X1')">X1 grátis</button><button class="miniBtn" onclick="setPlan('X2')">X2 US$12/mês</button><button class="miniBtn" onclick="setPlan('X3')">X3 US$24/mês</button><button class="miniBtn" onclick="setPlan('X4')">X4 US$249/ano</button><button class="miniBtn" style="border-color:#fbbf24;color:#fde68a;font-weight:800" onclick="openCustomPlan()">✦ Personalizado US$499/ano</button></div><p>Limites aplicados aqui no aparelho. Assinatura paga entra depois; trocar aqui só simula o plano para testar os limites.</p><div class="row" style="justify-content:flex-start;padding:0;margin-top:12px"><button class="miniBtn" style="background:#2563eb;font-weight:700" onclick="openUpgrade()"><svg class="x1svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg> Upgrade de plano</button></div></div>
+<div class="card"><h3>Planos AETHER</h3><p id="planInfo"></p><div class="row" style="justify-content:flex-start;padding:0;margin-top:12px"><button class="miniBtn" onclick="setPlan('X1')">X1 grátis</button><button class="miniBtn" onclick="setPlan('X2')">X2 US$12/mês</button><button class="miniBtn" onclick="setPlan('X3')">X3 US$24/mês</button><button class="miniBtn" onclick="setPlan('X4')">X4 US$249/ano</button><button class="miniBtn" style="border-color:#fbbf24;color:#fde68a;font-weight:800" onclick="openCustomPlan()">✦ Personalizado US$499/ano</button></div><p>Limites aplicados aqui no aparelho. Assinatura paga entra depois: tocar num plano pago só mostra os planos, sem ativar nem cobrar.</p><div class="row" style="justify-content:flex-start;padding:0;margin-top:12px"><button class="miniBtn" style="background:#2563eb;font-weight:700" onclick="openUpgrade()"><svg class="x1svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg> Upgrade de plano</button></div></div>
 <div class="card"><div class="cardRow"><div><h3>Trabalhar sozinha</h3><p>A máquina de IA organiza agenda, lembretes e criações em segundo plano e te chama quando precisar.</p></div>
 <button class="switch on" id="swAuto" onclick="toggleSetting('auto')"></button></div></div>
 
@@ -733,7 +735,7 @@ body.panel-on #addShortcutBtn{display:none!important}
 <button class="miniBtn" onclick="exportData()">Exportar meus dados</button></div></div>
 
 <div class="sec">Sobre</div>
-<div class="card"><h3>AETHER X1</h3><p>Your personal AI operating system.<br><b style="color:#fff">AETHER Systems</b> · Edição virtual v18 · AURA</p></div>
+<div class="card"><h3>AETHER X1</h3><p>Your personal AI operating system.<br><b style="color:#fff">AETHER Systems</b> · Edição virtual v26 · AURA</p></div>
 </div>
 </section>
 
@@ -1108,30 +1110,49 @@ $('loginTag').textContent=t.tag;$('email').placeholder=t.email;$('pass').placeho
 setCountry(store.get('x1_country','BR'));
 /* ---------- sessão / telas ---------- */
 function session(){return store.get('x1_session',null)}
-function show(id){['splash','login','lock'].forEach(s=>$(s).classList.toggle('on',s===id))}
+function show(id){['splash','login','lock'].forEach(s=>$(s).classList.toggle('on',s===id));document.body.classList.toggle('gate-on',!!id);document.body.classList.toggle('locked-on',id==='lock')}
 function showLogin(){show('login');setTimeout(()=>$('email').focus(),300)}
 function doLogin(){const e=$('email').value.trim(),p=$('pass').value;const t=I18N[LANG[store.get('x1_country','BR')]||'pt'];
 if(!e||!p){toast(t.fill);return}
-store.set('x1_session',{email:e,at:Date.now()});show(null);refreshSettings();toast(t.welcome);
+store.set('x1_session',{email:e,at:Date.now()});show(null);refreshSettings();toast(t.welcome);drainAfterUnlock();
 setTimeout(()=>v9Onboard(),450)}
 function logout(){localStorage.removeItem('x1_session');closePanels();closeMenu();goHome();show('splash')}
 function boot(){applyWall();renderCreated();renderNotifs();refreshSettings();
 if(!session()){show('splash');return}
-if(store.get('x1_pin',null)){show('lock');return}
+if(hasLock()){show('lock');return}
 show(null)}
 /* ---------- bloqueio / PIN ---------- */
 let pinEntry='',unlockCam=false;
-function lockNow(){closePanels();closeMenu();goHome();show('lock')}
-function tryUnlock(cam){unlockCam=!!cam;
-if(store.get('x1_pin',null)){pinEntry='';drawPin();$('pinpad').classList.add('on')}
-else unlock()}
-function unlock(){show(null);$('pinpad').classList.remove('on');toast('Desbloqueado');
-if(unlockCam){openGcam()}unlockCam=false}
+const _afterUnlock=[];
+function lockMethods(){return{pin:!!store.get('x1_pin',null),pattern:!!store.get('x1_pattern',null),bio:!!store.get('x1_webauthn',null)}}
+function hasLock(){const m=lockMethods();return m.pin||m.pattern||m.bio}
+function isLocked(){const e=$('lock');return !!(e&&e.classList.contains('on'))}
+function gateOn(){return document.body.classList.contains('gate-on')}
+function afterUnlock(fn){if(gateOn()){_afterUnlock.push(fn);return false}fn();return true}
+function drainAfterUnlock(){if(gateOn())return;_afterUnlock.splice(0).forEach(fn=>{try{fn()}catch(e){}})}
+function lockNow(){if(!hasLock()){toast('Define PIN, padrão (7+ pontos) ou digital primeiro para bloquear.');return}
+closePanels();closeMenu();goHome();show('lock')}
+function tryUnlock(cam,skipBio){if(cam!==undefined)unlockCam=!!cam;
+const m=lockMethods();
+if(!m.pin&&!m.pattern&&!m.bio){unlock(true);return}
+if(m.pin){pinEntry='';drawPin();
+ const bp=$('pinUsePattern'),bb=$('pinUseBio');
+ if(bp)bp.style.display=m.pattern?'':'none';if(bb)bb.style.display=m.bio?'':'none';
+ $('pinpad').classList.add('on');return}
+if(m.pattern){openPattern('unlock');return}
+if(m.bio&&!skipBio){webauthnUnlock();return}
+toast('Usa a digital registrada para desbloquear.')}
+function unlock(verified){if(hasLock()&&verified!==true){tryUnlock(unlockCam);return}
+show(null);$('pinpad').classList.remove('on');if(typeof closePattern==='function')closePattern();toast('Desbloqueado');
+const cam=unlockCam;unlockCam=false;
+drainAfterUnlock();
+if(window.__x1jobs&&__x1jobs.handleDeepLink)__x1jobs.handleDeepLink();
+if(cam){openGcam()}}
 function closePin(){$('pinpad').classList.remove('on')}
 function drawPin(){document.querySelectorAll('#pinDots i').forEach((d,i)=>d.classList.toggle('full',i<pinEntry.length))}
 [1,2,3,4,5,6,7,8,9,'',0,'⌫'].forEach(k=>{const b=document.createElement('button');b.textContent=k;
 b.onclick=()=>{if(k==='')return;if(k==='⌫')pinEntry=pinEntry.slice(0,-1);else if(pinEntry.length<4)pinEntry+=k;drawPin();
-if(pinEntry.length===4){if(pinEntry===store.get('x1_pin',null))setTimeout(unlock,180);
+if(pinEntry.length===4){if(pinEntry===store.get('x1_pin',null))setTimeout(()=>unlock(true),180);
 else{$('pinDots').classList.add('shake');setTimeout(()=>{$('pinDots').classList.remove('shake');pinEntry='';drawPin()},450)}}};
 $('pinGrid').appendChild(b)});
 let lockY=null;const lockEl=$('lock');
@@ -1175,7 +1196,7 @@ function openChat(){$('chat').classList.add('on')}
 function closeChat(){$('chat').classList.remove('on')}
 function openSettings(){closeMenu();refreshSettings();$('settings').classList.add('on')}
 function openNotifs(){closeMenu();renderNotifs();$('notifs').classList.add('on')}
-function closePanels(){['settings','notifs','itemView','store','mailPanel','createMail','gallery','upgrade','customPlan','plugins'].forEach(id=>{const e=$(id);if(e)e.classList.remove('on')});closeAppWin&&closeAppWin()}
+function closePanels(){['settings','notifs','itemView','store','mailPanel','createMail','gallery','upgrade','customPlan','plugins','agendaPanel','dualPanel','jobs'].forEach(id=>{const e=$(id);if(e)e.classList.remove('on')});closeAppWin&&closeAppWin()}
 /* ---------- configurações ---------- */
 function settings(){return Object.assign({kivryn:false,notif:true,auto:true,voice:true},store.get('x1_settings',{}))}
 function toggleSetting(k){const s=settings();s[k]=!s[k];store.set('x1_settings',s);refreshSettings();
@@ -1184,7 +1205,7 @@ function refreshSettings(){const s=settings(),sess=session();
 $('swKivryn').classList.toggle('on',!!s.kivryn);$('swNotif').classList.toggle('on',!!s.notif);$('swAuto').classList.toggle('on',!!s.auto);const _sv=$('swVoice');if(_sv)_sv.classList.toggle('on',!!s.voice);if(typeof refreshVoiceUI==='function')refreshVoiceUI();const _pi=$('planInfo');if(_pi)_pi.innerHTML=planInfoHTML();const _mi=$('memoryInfo');if(_mi)_mi.textContent=memoryInfoText();
 $('accEmail').textContent=sess?sess.email:'Conta local';
 $('accMode').textContent=s.kivryn?'Conexão dupla Kivryn ligada · AURA no comando':'AURA nativa · direto no aparelho, sem integração';
-$('pinState').textContent=store.get('x1_pin',null)?'PIN ativo. Ao sair e voltar, cai na tela de bloqueio.':'Sem PIN. Ao sair e voltar, entra direto na Home.';
+$('pinState').textContent=hasLock()?'Bloqueio ativo ('+[lockMethods().pin?'PIN':null,lockMethods().pattern?'padrão':null,lockMethods().bio?'digital':null].filter(Boolean).join(' + ')+'). Ao sair e voltar, cai na tela de bloqueio.':'Sem bloqueio. Ao sair e voltar, entra direto na Home.';
 if(typeof refreshV9Settings==='function')refreshV9Settings();const n=items().length;$('storageInfo').textContent=`Máquina virtual local · ${n} criaç${n===1?'ão':'ões'} guardada${n===1?'':'s'}`}
 function exportData(){const blob=new Blob([JSON.stringify({items:items(),notifs:notifs(),memory:auraMemory(),plan:plan()},null,2)],{type:'application/json'});
 const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='aether-x1-dados.json';a.click()}
@@ -1196,7 +1217,7 @@ const n=notifs();const item={id:Date.now()+Math.random(),title,body,action:actio
 n.push(item);saveNotifs(n);showBanner(item);
 if(window.AetherNative&&AetherNative.notify){try{AetherNative.notify(title,body,(action&&action.url)||'./?open=notificacoes',(action&&action.type==='job-approval')?'yesno':'open')}catch(e){}}
 else if('Notification' in window&&Notification.permission==='granted'){try{new Notification(title,{body,icon:'icons/icon-192.png'})}catch(e){}}}
-function showBanner(item){const b=$('banner');b.innerHTML='';b.appendChild(notifCard(item,true));b.classList.add('on');
+function showBanner(item){if(gateOn())return;const b=$('banner');b.innerHTML='';b.appendChild(notifCard(item,true));b.classList.add('on');
 clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('on'),6500)}
 function notifCard(item,banner){const d=document.createElement('div');d.className='notif';
 const when=new Date(item.at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
@@ -1224,7 +1245,9 @@ a.onclick=()=>{location.href=item.action.href};row.appendChild(a);d.appendChild(
 return d}
 function resolveNotif(item,ok){saveNotifs(notifs().filter(n=>n.id!==item.id));
 if(item.action&&item.action.type==='job-approval'&&item.action.jobId&&window.__x1jobs){__x1jobs.decide(item.action.jobId,ok);return}
-if(item.action&&item.action.pending){pending=item.action.pending;answer(ok)}}
+if(item.action&&item.action.pending){
+ if(pendingBusy()&&!(pending.type===item.action.pending.type&&pending.title===item.action.pending.title)){guardPending();return}
+ pending=item.action.pending;answer(ok)}}
 function renderNotifs(){const list=notifs(),box=$('notifList');box.innerHTML='';
 const unread=list.filter(n=>!n.read).length;
 $('edgeBadge').style.display=unread?'flex':'none';$('edgeBadge').textContent=unread;
@@ -1237,7 +1260,10 @@ function testNotif(){notify('Teste da AURA','Notificação viva do seu sistema v
 /* ---------- AURA: agente própria, voz única, planos, memória, backend ---------- */
 const PLANS={X1:{price:'grátis',msgsDay:30,createsMonth:15,voiceDay:40,voiceChars:400},X2:{price:'US$12/mês',msgsDay:600,createsMonth:250,voiceDay:800,voiceChars:900},X3:{price:'US$24/mês',msgsDay:2000,createsMonth:1000,voiceDay:3000,voiceChars:1500},X4:{price:'US$249/ano',msgsDay:10000,createsMonth:5000,voiceDay:15000,voiceChars:2500},CUSTOM:{label:'Personalizado',price:'US$499/ano',msgsDay:30000,createsMonth:15000,voiceDay:50000,voiceChars:4000}};
 function plan(){const p=store.get('x1_plan','X1');return PLANS[p]?p:'X1'}
-function setPlan(p){if(!PLANS[p])return;store.set('x1_plan',p);refreshSettings();toast('Plano '+(PLANS[p].label||p)+' ativo neste aparelho ('+PLANS[p].price+').')}
+function setPlan(p){if(!PLANS[p])return;
+ if(p!=='X1'&&plan()!==p){toast('Plano '+(PLANS[p].label||p)+' ('+PLANS[p].price+'): assinatura entra depois. Nada foi cobrado nem ativado.');
+  if(typeof openUpgrade==='function')openUpgrade();return}
+ store.set('x1_plan',p);refreshSettings();toast('Plano '+(PLANS[p].label||p)+' ativo neste aparelho ('+PLANS[p].price+').')}
 function usage(){const now=new Date(),day=now.toISOString().slice(0,10),month=day.slice(0,7);let u=store.get('x1_usage',{day,month,msgs:0,creates:0,voice:0});
 if(u.day!==day){u.day=day;u.msgs=0;u.voice=0} if(u.month!==month){u.month=month;u.creates=0} store.set('x1_usage',u);return u}
 function planInfoHTML(){const p=plan(),u=usage(),L=PLANS[p];return Object.keys(PLANS).map(k=>`<b style="color:${k===p?'#54d8ff':'#fff'}">${PLANS[k].label||k}</b> ${PLANS[k].price} · ${PLANS[k].msgsDay} conversas/dia · ${PLANS[k].voiceDay} falas de voz/dia · ${PLANS[k].createsMonth} criações/mês`).join('<br>')+`<br><span style="color:#54d8ff">Agora: ${PLANS[p].label||p} · ${u.msgs}/${L.msgsDay} conversas hoje · ${u.voice||0}/${L.voiceDay} falas de voz hoje · ${u.creates}/${L.createsMonth} criações no mês</span>`}
@@ -1251,8 +1277,8 @@ const fc=text.match(/(?:lembra que|guarda que|anota na memória que)\s+(.+)/i);i
 m.topics.push(text.slice(0,80));m.topics=m.topics.slice(-12);saveMemory(m);return changed}
 let _userActivated=false;addEventListener('pointerdown',()=>_userActivated=true,{once:false});addEventListener('keydown',()=>_userActivated=true);
 function voiceChoice(){return store.get('x1_voice_choice','fem')==='masc'?'masc':'fem'}
-function auraVoice(){if(!('speechSynthesis' in window))return null;const vs=speechSynthesis.getVoices();
-const pt=vs.filter(v=>/^pt[-_]/i.test(v.lang));const masc=voiceChoice()==='masc';
+function auraVoice(choice){if(!('speechSynthesis' in window))return null;const vs=speechSynthesis.getVoices();
+const pt=vs.filter(v=>/^pt[-_]/i.test(v.lang));const masc=(choice||voiceChoice())==='masc';
 const femRe=/female|maria|luciana|francisca|camila|vitoria|vitória|google português/i;
 const mascRe=/male|daniel|felipe|ricardo|antonio|antônio|joão|joao|diego/i;
 return (masc?pt.find(v=>mascRe.test(v.name)&&!femRe.test(v.name)):pt.find(v=>femRe.test(v.name)))||pt[0]||vs[0]||null}
@@ -1261,12 +1287,14 @@ function refreshVoiceUI(){const c=voiceChoice();
 function setVoiceChoice(c,hear){store.set('x1_voice_choice',c==='masc'?'masc':'fem');refreshVoiceUI();stopAuraVoice();
 toast(c==='masc'?'AURA Voz Masculina ativa: masculina · grave e humana.':'AURA feminina ativa: elegante, calorosa e viva.');
 if(hear)hearVoice(c)}
-function hearVoice(c){const prev=voiceChoice();store.set('x1_voice_choice',c);refreshVoiceUI();
-speakAura(c==='masc'?'Oi. Eu sou a AURA... Estou aqui, dentro do seu X1. É só me chamar, que eu resolvo.':'Oi... eu sou a AURA. Estou aqui com você, dentro do seu X1. Me pede o que precisar.',true)}
+function hearVoice(c){refreshVoiceUI();
+speakAura(c==='masc'?'Oi. Eu sou a AURA... Estou aqui, dentro do seu X1. É só me chamar, que eu resolvo.':'Oi... eu sou a AURA. Estou aqui com você, dentro do seu X1. Me pede o que precisar.',true,c)}
 /* Voz premium AURA: backend /api/aura (OpenAI TTS, chave só em env Vercel).
    Sem chave/offline: fallback honesto speechSynthesis local, nunca fingindo premium. */
-const _voiceCache=new Map();let _voiceAudio=null,_voiceCtx=null,_voiceRaf=0,_voiceSeq=0;
-function stopAuraVoice(){cancelAnimationFrame(_voiceRaf);document.documentElement.style.setProperty('--voice',0);
+const _voiceCache=new Map();let _voiceAudio=null,_voiceCtx=null,_voiceRaf=0,_voiceSeq=0,_voiceAbort=null;
+function stopAuraVoice(){_voiceSeq++;
+if(_voiceAbort){try{_voiceAbort.abort()}catch(e){}_voiceAbort=null}
+cancelAnimationFrame(_voiceRaf);document.documentElement.style.setProperty('--voice',0);
 if(_voiceAudio){try{_voiceAudio.pause()}catch(e){}_voiceAudio=null}
 if('speechSynthesis' in window)try{speechSynthesis.cancel()}catch(e){}}
 function mouthByLevel(audio){try{
@@ -1307,7 +1335,7 @@ function speechChunks(text,max){
    out.push(cur.slice(0,cut).trim()+'.');cur=cur.slice(cut+1).trim()}}
  if(cur)out.push(cur);
  return out.filter(Boolean)}
-function speakLocal(text,force,seq){if(seq!==_voiceSeq)return;
+function speakLocal(text,force,seq,choice){if(seq!==_voiceSeq)return;
  if(!('speechSynthesis' in window)){if(force)toast('Voz não disponível neste navegador.');setMascot('calm');return}
  /* fallback honesto: voz do aparelho, sem pitch forçado (pitch extremo = robô),
     frase por frase com respiro natural entre elas */
@@ -1316,20 +1344,25 @@ function speakLocal(text,force,seq){if(seq!==_voiceSeq)return;
   if(i>=chunks.length){setMascot(document.body.classList.contains('live-on')?'live':'calm');return}
   const u=new SpeechSynthesisUtterance(chunks[i++]);
   u.lang=(typeof locale==='function'?locale():'pt-BR');
-  if(voiceChoice()==='masc'){u.pitch=0.78;u.rate=0.97}else{u.pitch=1.0;u.rate=0.98}
-  u.volume=1;const v=auraVoice();if(v)u.voice=v;
+  if((choice||voiceChoice())==='masc'){u.pitch=0.78;u.rate=0.97}else{u.pitch=1.0;u.rate=0.98}
+  u.volume=1;const v=auraVoice(choice);if(v)u.voice=v;
   u.onstart=()=>{if(seq===_voiceSeq)setMascot('talking')};
   u.onend=()=>setTimeout(next,140);
   u.onerror=()=>setTimeout(next,60);
   speechSynthesis.speak(u)};
  next()}catch(e){setMascot('calm')}}
-async function fetchVoiceChunk(chunk,p){
- const cacheKey=p+'|'+voiceChoice()+'|'+chunk;
+async function fetchVoiceChunk(chunk,p,choice,signal){
+ const vc=choice||voiceChoice();
+ const cacheKey=p+'|'+vc+'|'+chunk;
  let url=_voiceCache.get(cacheKey);if(url)return url;
  const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),25000);
- const r=await fetch('/api/aura',{method:'POST',headers:{'Content-Type':'application/json'},signal:ctl.signal,
- body:JSON.stringify({action:'tts',text:chunk,plan:p,voiceChoice:voiceChoice(),
-  lang:(typeof currentLang==='function'?currentLang():'pt')})});clearTimeout(to);
+ const onAbort=()=>ctl.abort();
+ if(signal){if(signal.aborted)ctl.abort();else signal.addEventListener('abort',onAbort,{once:true})}
+ let r;try{
+ r=await fetch('/api/aura',{method:'POST',headers:{'Content-Type':'application/json'},signal:ctl.signal,
+ body:JSON.stringify({action:'tts',text:chunk,plan:p,voiceChoice:vc,
+  lang:(typeof currentLang==='function'?currentLang():'pt')})});
+ }finally{clearTimeout(to);if(signal)signal.removeEventListener('abort',onAbort)}
  if(!r.ok)throw new Error('tts_'+r.status);
  const blob=await r.blob();if(!blob.size||!/audio/.test(blob.type||'audio/mpeg'))throw new Error('tts_empty');
  url=URL.createObjectURL(blob);
@@ -1340,26 +1373,28 @@ function playVoiceChunk(url,seq){return new Promise((resolve,reject)=>{
  const audio=new Audio(url);_voiceAudio=audio;audio.preload='auto';
  audio.onplay=()=>{if(seq===_voiceSeq){setMascot('talking');mouthByLevel(audio)}};
  audio.onended=()=>resolve();
+ audio.onpause=()=>{if(seq!==_voiceSeq)resolve()};
  audio.onerror=()=>reject(new Error('audio_error'));
  audio.play().catch(reject)})}
-async function speakAura(text,force){text=prepareSpeech(text);if(!text)return;
+async function speakAura(text,force,choice){text=prepareSpeech(text);if(!text)return;
  if(!settings().voice||(!_userActivated&&!force))return;
- const seq=++_voiceSeq;stopAuraVoice();
+ stopAuraVoice();const seq=++_voiceSeq;
+ const abortCtl=new AbortController();_voiceAbort=abortCtl;
  const p=plan(),L=PLANS[p],u=usage(),spoken=text.slice(0,L.voiceChars);
  if((u.voice||0)>=L.voiceDay){if(force)toast(`Limite de voz do plano ${p} atingido hoje (${L.voiceDay} falas).`);return}
  const chunks=speechChunks(spoken,220);if(!chunks.length)return;
  const uu=usage();uu.voice=(uu.voice||0)+1;store.set('x1_usage',uu);
  try{/* busca a próxima frase enquanto a atual toca: começa rápido, sem buraco */
-  let pending=fetchVoiceChunk(chunks[0],p);
+  let pending=fetchVoiceChunk(chunks[0],p,choice,abortCtl.signal);
   for(let i=0;i<chunks.length;i++){
    const url=await pending;if(seq!==_voiceSeq)return;
-   pending=(i+1<chunks.length)?fetchVoiceChunk(chunks[i+1],p):null;
+   pending=(i+1<chunks.length)?fetchVoiceChunk(chunks[i+1],p,choice,abortCtl.signal):null;
    if(pending)pending.catch(()=>{});
    await playVoiceChunk(url,seq);if(seq!==_voiceSeq)return;
    if(i+1<chunks.length)await new Promise(r=>setTimeout(r,120))}
   if(seq===_voiceSeq){document.documentElement.style.setProperty('--voice',0);
    setMascot(document.body.classList.contains('live-on')?'live':'calm')}}
- catch(e){if(seq===_voiceSeq)speakLocal(spoken,force,seq)}}
+ catch(e){if(seq===_voiceSeq)speakLocal(spoken,force,seq,choice)}finally{if(_voiceAbort===abortCtl)_voiceAbort=null}}
 if('speechSynthesis' in window)speechSynthesis.onvoiceschanged=()=>auraVoice();
 async function auraBackend(text,kind){/* /api/aura serverless: chave só em env da Vercel, nunca aqui */
 try{const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),kind&&kind!=='chat'?25000:9000);
@@ -1376,12 +1411,15 @@ if(/oi|olá|ola|bom dia|boa tarde|boa noite/.test(t))return 'Oi'+(m.name?', '+m.
 return 'Estou aqui, viva dentro do seu celular virtual — o segundo celular, o baixado. Me pede site, personalização, tarefa, arquivo, lembrete, agendamento, nota, lista, app ou e-mail: eu crio tudo aqui dentro, guardo e te notifico, sem te levar para outro lugar.'}
 /* ---------- criações / máquina virtual local ---------- */
 let pending=null;
+function pendingBusy(){return !!(pending&&$('confirm').classList.contains('on'))}
+function guardPending(){if(!pendingBusy())return false;
+ toast('Primeiro decide o pedido aberto com Sim ou Não. Depois eu sigo.');return true}
 function items(){return store.get('x1_items',[])}
 const ICONS={tarefa:'task',agendamento:'calendar',lembrete:'clock',nota:'note',lista:'list','app criado':'spark',email:'mail',site:'globe',arquivo:'file','personalização':'palette'};
 function renderCreated(){const list=items(),box=$('created');box.innerHTML='';
 box.classList.toggle('on',list.length>0&&!document.body.classList.contains('talking'));
 list.slice(-10).forEach(it=>{const c=document.createElement('button');c.className='shortcut';
-c.innerHTML=`<div class="ic">${x1Icon(ICONS[it.type]||'spark')}</div><small>${it.type}</small><b></b>`;
+c.innerHTML=`<div class="ic">${x1Icon(ICONS[it.type]||'spark')}</div><small>${escHtml(it.type)}</small><b></b>`;
 c.querySelector('b').textContent=it.title;
 c.onclick=()=>{startText();say(it.due?`${it.title} — ${new Date(it.due).toLocaleString('pt-BR')}. Está guardado aqui e eu te notifico.`:`${it.title} — guardado aqui na sua máquina virtual.`)};
 box.appendChild(c)})}
@@ -1397,7 +1435,7 @@ if(/personaliza|tema|visual/.test(t))return'personalização';
 if(/app|aplicativo|tela/.test(t))return'app criado';
 return'tarefa'}
 function cleanTitle(text){return text.replace(/^(cria|criar|faz|fazer|monta|montar|agenda|agendar|anota|anotar|lembra|lembrar|avisa|avisar|escreve|escrever|manda|mandar)\s+/i,'').trim()||text}
-function askCreate(text){const u=usage(),L=PLANS[plan()];if(u.creates>=L.createsMonth){say(`Limite de criações do plano ${plan()} atingido neste mês (${L.createsMonth}). Sobe de plano nas Configurações para criar mais.`);return}const type=classify(text);
+function askCreate(text){if(guardPending())return;const u=usage(),L=PLANS[plan()];if(u.creates>=L.createsMonth){say(`Limite de criações do plano ${plan()} atingido neste mês (${L.createsMonth}). Sobe de plano nas Configurações para criar mais.`);return}const type=classify(text);
 pending={type,title:cleanTitle(text)};
 const needsWhen=type==='agendamento'||type==='lembrete';
 $('confirmWhen').style.display=needsWhen?'block':'none';
@@ -1425,6 +1463,13 @@ function checkDue(){if(!settings().auto||!session())return;const list=items();le
 list.forEach(it=>{if(it.due&&!it.fired&&Date.now()>=it.due){it.fired=true;changed=true;
 notify(it.type==='lembrete'?'Lembrete':'Agenda',it.title+' — chegou a hora.',null)}});
 if(changed)store.set('x1_items',list)}
+let _lastBubble={text:'',at:0};
+function userBubble(text){const t=String(text||'').trim();if(!t)return;
+ const now=Date.now();
+ if(_lastBubble.text===t&&now-_lastBubble.at<900)return;
+ _lastBubble={text:t,at:now};
+ const m=document.createElement('div');m.className='msg me';m.textContent=t;
+ $('msgs').appendChild(m);$('msgs').scrollTop=1e9}
 function say(t){setMascot('thinking');document.body.classList.add('talking');$('mini').classList.add('on');$('typing').style.display='block';$('reply').style.display='none';
 const m=document.createElement('div');m.className='msg';m.textContent=t;$('msgs').appendChild(m);$('msgs').scrollTop=1e9;
 setTimeout(()=>{setMascot('talking',2600);$('typing').style.display='none';const r=$('reply');r.textContent=t;r.style.display='block';speakAura(t)},650)}
@@ -1433,7 +1478,7 @@ const b=document.createElement('button');b.className='btn primary mailbtn';b.tex
 b.onclick=()=>{location.href=href};r.appendChild(document.createElement('br'));r.appendChild(b);
 if(navigator.share){const s=document.createElement('button');s.className='btn mailbtn';s.style.marginLeft='10px';s.textContent='Compartilhar';
 s.onclick=()=>navigator.share({title:'E-mail pronto',text:t}).catch(()=>{});r.appendChild(s)}},700)}
-async function handle(text){if(!text.trim())return;const m=document.createElement('div');m.className='msg me';m.textContent=text;$('msgs').appendChild(m);
+async function handle(text){if(!text.trim())return;userBubble(text);
 const u=usage(),L=PLANS[plan()];
 if(u.msgs>=L.msgsDay){say(`Limite do plano ${plan()} atingido hoje (${L.msgsDay} conversas). Amanhã libera, ou sobe de plano nas Configurações.`);return}
 u.msgs++;store.set('x1_usage',u);const learned=learn(text);
@@ -1510,6 +1555,11 @@ if(/app|aplicativo|tela/.test(t))return'app criado';
 return'tarefa'}
 function cleanTitle(text){return String(text||'').replace(/^(por favor\s+)?(cria|criar|crie|faz|fazer|faça|monta|montar|monte|agenda|agendar|agende|anota|anotar|anote|lembra|lembrar|lembre|avisa|avisar|avise|escreve|escrever|escreva|manda|mandar|gera|gerar|gere|create|make|write|schedule|remind|crea|haz|escribe|agenda)\s+(?:(um|uma|o|a|the|un|una)\s+)?/i,'').trim()||text}
 function escHtml(x){return String(x||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function safeHttpUrl(u){let v=String(u||'').trim();if(!v)return null;
+ if(!/^[a-z][a-z0-9+.-]*:/i.test(v))v='https://'+v;
+ try{const x=new URL(v);return(x.protocol==='http:'||x.protocol==='https:')?x.href:null}catch(e){return null}}
+function safeBg(bg){const v=String(bg||'').trim();
+ return /^(linear-gradient\([0-9a-z\s.,#%()-]+\)|#[0-9a-f]{3,8})$/i.test(v)?v:'linear-gradient(160deg,#0ea5e9,#1d4ed8)'}
 function parseSite(text){
  const price=(text.match(/R\$\s*[\d.,]+|\$\s*[\d.,]+|[\d.,]+\s*(reais|dólares|dolares)/i)||[])[0]||'';
  const whats=(text.match(/(?:whats(?:app)?\s*)?(\+?\d[\d\s()-]{9,}\d)/i)||[])[1]||'';
@@ -1540,7 +1590,7 @@ async function generateContent(type,text){
  const kinds={legenda:'legenda',prompt:'prompt',rascunho:'rascunho',site:'site',email:'email',nota:'nota',lista:'lista',tarefa:'tarefa'};
  if(kinds[type]){const remote=await auraBackend(text,kinds[type]);if(remote)return remote}
  return localContent(type,text)}
-function askCreate(text){const u=usage(),L=PLANS[plan()];
+function askCreate(text){if(guardPending())return;const u=usage(),L=PLANS[plan()];
  if(u.creates>=L.createsMonth){say(`Limite de criações do plano ${plan()} atingido neste mês (${L.createsMonth}). Sobe de plano nas Configurações para criar mais.`);return}
  const type=classify(text);
  pending={type,title:cleanTitle(text).slice(0,90),prompt:text};
@@ -1577,12 +1627,12 @@ function renderCreated(){const list=items(),box=$('created');box.innerHTML='';
  box.classList.toggle('on',list.length>0&&!document.body.classList.contains('talking'));
  [...list].slice(-12).reverse().forEach(it=>{const c=document.createElement('button');
   c.className='shortcut'+(it.done?' doneItem':'');
-  c.innerHTML=`<div class="ic">${x1Icon(ICONS[it.type]||'spark')}</div><small>${it.type}</small><b></b>`;
+  c.innerHTML=`<div class="ic">${x1Icon(ICONS[it.type]||'spark')}</div><small>${escHtml(it.type)}</small><b></b>`;
   c.querySelector('b').textContent=it.title;c.onclick=()=>openItem(it.id);box.appendChild(c)})}
 let _openItemId=null;
 function findItem(id){return items().find(x=>String(x.id)===String(id))}
 function openItem(id){const it=findItem(id);if(!it)return;_openItemId=it.id;
- $('itemTitle').innerHTML=x1Icon(ICONS[it.type]||'spark')+' '+it.title;
+ $('itemTitle').innerHTML=x1Icon(ICONS[it.type]||'spark')+' '+escHtml(it.title);
  $('itemMeta').textContent=it.type+(it.due?' · '+new Date(it.due).toLocaleString('pt-BR'):'')+(it.done?' · concluído':'')+' · guardado na sua máquina virtual';
  $('itemBody').value=it.body||it.title;
  const isSite=it.type==='site';
@@ -1610,8 +1660,7 @@ function exportItemHTML(){const it=findItem(_openItemId);if(!it)return;
  toast('HTML da loja exportado.')}
 function openItemWhats(){const it=findItem(_openItemId);if(it&&it.site&&it.site.whats)
  location.href=`https://wa.me/${it.site.whats}?text=${encodeURIComponent('Olá! Quero saber mais sobre '+(it.site.name||it.title))}`}
-async function handle(text){if(!text.trim())return;
- const m=document.createElement('div');m.className='msg me';m.textContent=text;$('msgs').appendChild(m);
+async function handle(text){if(!text.trim())return;userBubble(text);
  const u=usage(),L=PLANS[plan()];
  if(u.msgs>=L.msgsDay){say(`Limite do plano ${plan()} atingido hoje (${L.msgsDay} conversas). Amanhã libera, ou sobe de plano nas Configurações.`);return}
  u.msgs++;store.set('x1_usage',u);const learned=learn(text);
@@ -1672,10 +1721,13 @@ function applyI18n(){const t=tr(),l=currentLang();document.documentElement.lang=
  renderStore();renderMail();refreshV9Settings()}
 /* boas-vindas: AURA ativa sozinha, pergunta nome/perfil, botão branco, some em 3 min */
 let _onboardTimer=null,_awaitingProfile=false;
-function v9Onboard(){if(!session())return;const m=auraMemory();const known=m.name||'';
+function v9Onboard(){if(!session()||gateOn())return;
+ if(window._awaitingProfile&&Date.now()-(window._onboardAt||0)<10000)return;
+ window._onboardAt=Date.now();
+ const m=auraMemory();const known=m.name||'';
  activate();setMascot('talking');window._awaitingProfile=true;
  const q=tr().greet(known);
- say(q);speakAura(q,true);
+ say(q);
  clearTimeout(_onboardTimer);window._onboardTimer=_onboardTimer=setTimeout(()=>{
   window._awaitingProfile=false;
   if($('orbWrap').classList.contains('on'))endLive()},180000)}
@@ -1721,11 +1773,12 @@ function appIconHTML(a){
  if(a.id==='bradesco')return `<span class="brandTile"><span class="wordTile">bradesco</span></span>`;
  if(a.id==='itau')return `<span class="brandTile"><span class="wordTile" style="font-size:clamp(14px,4.4vw,20px)">itaú</span></span>`;
  if(BRAND_PATHS[a.id])return brandSVG(a.id);
- let d=null;if(a.url){try{d=new URL(a.url).hostname}catch(e){}}
- if(!d)return `<span class="wordTile">${String(a.name||'?').slice(0,1).toUpperCase()}</span>`;
- return `<img alt="${a.name}" loading="lazy" src="https://www.google.com/s2/favicons?domain=${d}&sz=256" onerror="this.outerHTML='<span class=wordTile>${String(a.name||'?').slice(0,1).toUpperCase()}</span>'">`;
+ const initial=escHtml(String(a.name||'?').trim().slice(0,1).toUpperCase()||'?');
+ let d=null;const safeUrl=safeHttpUrl(a.url);if(safeUrl){try{d=new URL(safeUrl).hostname}catch(e){}}
+ if(!d)return `<span class="wordTile">${initial}</span>`;
+ return `<img alt="${escHtml(a.name||'')}" data-i="${initial}" loading="lazy" src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(d)}&sz=256" onerror="this.outerHTML='<span class=wordTile>'+this.dataset.i+'</span>'">`;
 }
-function h3Icon(a){return `<span class="h3ic" style="background:${a.bg||'#1e3a8a'}">${appIconHTML(a)}</span>`}
+function h3Icon(a){return `<span class="h3ic" style="background:${escHtml(safeBg(a.bg))}">${appIconHTML(a)}</span>`}
 window.h3Icon=h3Icon;
 function installedApps(){return store.get('x1_installed_apps',[])}
 function appById(id){return APPS.find(a=>a.id===id)}
@@ -1735,25 +1788,36 @@ function dualByKey(key){return dualAccounts().find(d=>d.key===key)}
 function accountsOf(appId){return dualAccounts().filter(d=>d.appId===appId)}
 function accountCount(appId){return (installedApps().includes(appId)?1:0)+accountsOf(appId).length}
 function dualLabel(d){const a=appById(d.appId);return d.name||((a?a.name:d.appId)+' '+d.profile)}
-function removeDualAccount(key){const d=dualByKey(key);if(!d)return;
+function doRemoveDualAccount(key){const d=dualByKey(key);if(!d)return;
  store.set('x1_dual_accounts',dualAccounts().filter(x=>x.key!==key));
  renderStore();if(window.renderDual)renderDual();renderCreated();
  toast(dualLabel(d)+' removido. A outra conta ficou intacta.')}
+function removeDualAccount(key){const d=dualByKey(key);if(!d)return;
+ if(guardPending())return;
+ pending={type:'remover-dual',key,title:dualLabel(d)};
+ $('confirmWhen').style.display='none';
+ $('confirmText').textContent='Removo a cópia Dual “'+dualLabel(d)+'”? A conta principal e as outras cópias ficam intactas.';
+ $('confirm').classList.add('on');setMascot('waiting');
+ if(window.navPush)navPush('confirm')}
 function openStore(){closeMenu();closePanels();renderStore();$('store').classList.add('on')}
 function renderStore(){const g=$('storeGrid');if(!g)return;g.innerHTML='';const inst=installedApps();
  APPS.forEach(a=>{const b=document.createElement('button');b.className='appCell';const n=accountCount(a.id);
-  b.innerHTML=`<span class="ic" style="background:${a.bg}">${appIconHTML(a)}${n?'<span class="inst">✓</span>':''}${n>1?'<span class="dualBadge">'+n+'</span>':''}</span><b>${a.name}</b><small>${n>1?n+' contas · Dual':(n?'instalado':(a.frame?'janela interna':'abre fora'))}</small>`;
+  b.innerHTML=`<span class="ic" style="background:${escHtml(safeBg(a.bg))}">${appIconHTML(a)}${n===1?'<span class="inst">✓</span>':''}${n>1?'<span class="dualBadge">'+n+'</span>':''}</span><b>${escHtml(a.name)}</b><small>${n>1?n+' contas · Dual':(n?'instalado':(a.frame?'janela interna':'abre fora'))}</small>`;
   b.onclick=()=>inst.includes(a.id)?openApp(a.id):askInstall(a.id);g.appendChild(b)});
  const list=$('installedList');
  const appIds=[...new Set([...inst,...dualAccounts().map(d=>d.appId)])];
  list.innerHTML=appIds.length?'':'<div class="empty">Nenhum app instalado ainda. Toca num app acima e confirma com Sim.</div>';
  appIds.forEach(id=>{const a=appById(id);if(!a)return;const duals=accountsOf(id);
   if(inst.includes(id)){const d=document.createElement('div');d.className='card';
-   d.innerHTML=`<div class="cardRow"><div><h3>${h3Icon(a)}${a.name}</h3><p>${duals.length?'Conta principal · cópia Dual na Home com selo':'Atalho vivo na sua Home, hospedado aqui dentro.'}</p></div><span style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="miniBtn">Abrir</button><button class="miniBtn dualAddBtn">＋ Outra conta</button><button class="miniBtn danger">Remover</button></span></div>`;
+   d.innerHTML=`<div class="cardRow"><div><h3>${h3Icon(a)}${escHtml(a.name)}</h3><p>${duals.length?'Conta principal · cópia Dual na Home com selo':'Atalho vivo na sua Home, hospedado aqui dentro.'}</p></div><span style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="miniBtn">Abrir</button><button class="miniBtn dualAddBtn">＋ Outra conta</button><button class="miniBtn danger">Remover</button></span></div>`;
    const bs=d.querySelectorAll('button');
    bs[0].onclick=()=>openApp(id);
    bs[1].onclick=()=>askAddAccount(id);
-   bs[2].onclick=()=>{store.set('x1_installed_apps',installedApps().filter(x=>x!==id));renderStore();if(window.renderDual)renderDual();renderCreated();toast(a.name+' principal removido.'+(duals.length?' A cópia Dual ficou.':''))};
+   bs[2].onclick=()=>{if(guardPending())return;
+    pending={type:'remover-app',appId:id,title:a.name};
+    $('confirmWhen').style.display='none';
+    $('confirmText').textContent='Removo o '+a.name+' principal da Home?'+(duals.length?' A cópia Dual fica.':'');
+    $('confirm').classList.add('on');setMascot('waiting');if(window.navPush)navPush('confirm')};
    list.appendChild(d)}
   duals.forEach(dl=>{const d=document.createElement('div');d.className='card dualCard';
    d.innerHTML=`<div class="cardRow"><div><h3>${h3Icon(a)}${escHtml(dualLabel(dl))} <span class="dualTag">DUAL ${dl.badge||2}</span></h3><p>Perfil ${escHtml(dl.profile)} · ${a.frame?'janela interna isolada deste perfil':'abre fora: sessão do navegador pode ser compartilhada'}</p></div><span style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button class="miniBtn">Abrir</button><button class="miniBtn danger">Remover</button></span></div>`;
@@ -1762,10 +1826,10 @@ function renderStore(){const g=$('storeGrid');if(!g)return;g.innerHTML='';const 
    bs[1].onclick=()=>removeDualAccount(dl.key);
    list.appendChild(d)});
   if(!inst.includes(id)&&duals.length){const d=document.createElement('div');d.className='card';
-   d.innerHTML=`<div class="cardRow"><div><h3>${h3Icon(a)}${a.name}</h3><p>Só a cópia Dual está na Home.</p></div><span style="display:flex;gap:8px"><button class="miniBtn dualAddBtn">＋ Outra conta</button></span></div>`;
+   d.innerHTML=`<div class="cardRow"><div><h3>${h3Icon(a)}${escHtml(a.name)}</h3><p>Só a cópia Dual está na Home.</p></div><span style="display:flex;gap:8px"><button class="miniBtn dualAddBtn">＋ Outra conta</button></span></div>`;
    d.querySelector('button').onclick=()=>askAddAccount(id);list.appendChild(d)}
  })}
-function askInstall(id){const a=appById(id);if(!a)return;pending={type:'atalho',appId:id,title:a.name};
+function askInstall(id){if(guardPending())return;const a=appById(id);if(!a)return;pending={type:'atalho',appId:id,title:a.name};
  $('confirmWhen').style.display='none';$('confirmText').textContent=tr().installQ(a.name)+' '+(a.frame?'Abre em janela própria aqui dentro, sem URL aparente.':tr().openOutside);
  $('confirm').classList.add('on');setMascot('waiting')}
 /* ---------- plano Personalizado US$499/ano ---------- */
@@ -1832,9 +1896,10 @@ let _openAppId=null;
 function openApp(key){const dl=dualByKey(key);const a=appById(dl?dl.appId:key);if(!a)return;_openAppId=key;closeMenu();closePanels();
  const label=dl?dualLabel(dl):a.name;
  if(dl)store.set('x1_dual_accounts',dualAccounts().map(x=>x.key===key?{...x,lastOpen:Date.now()}:x));
+const safeUrl=safeHttpUrl(a.url);if(!safeUrl){toast('Endereço do atalho inválido. Só aceito http/https.');return}
  if(!a.frame){notify(label,dl?'Cópia Dual abre fora do X1: a sessão é a do navegador/app real e pode ser a mesma da outra conta.':'Este serviço bloqueia janela interna, então abro no app/navegador real para você fazer login com segurança.',null);
-  window.open(a.url,'_blank','noopener');return}
- $('appWinIcon').innerHTML=appIconHTML(a);$('appWinIcon').style.background=a.bg;
+   window.open(safeUrl,'_blank','noopener');return}
+ $('appWinIcon').innerHTML=appIconHTML(a);$('appWinIcon').style.background=safeBg(a.bg);
  $('appWinTitle').textContent=label+(dl?' · Dual '+(dl.badge||2):'');
  const fr=$('appFrame');
  if(dl){/* perfil isolado: origem opaca, cookies/armazenamento separados da conta principal */
@@ -1842,12 +1907,16 @@ function openApp(key){const dl=dualByKey(key);const a=appById(dl?dl.appId:key);i
   $('appWinNote').style.display='block';
   $('appWinNote').textContent='Espaço Dual · perfil '+dl.profile+' isolado nesta janela (login e dados separados da conta principal). Alguns serviços pedem login de novo ao fechar ou bloqueiam a janela: nesse caso toca em “Abrir fora”, sabendo que fora a sessão pode ser compartilhada.';
  }else{fr.removeAttribute('sandbox');$('appWinNote').style.display='none'}
- fr.src=a.url;$('appWin').classList.add('on');
- setTimeout(()=>{try{const d=fr.contentDocument;if(!d||!d.body||!d.body.innerHTML){
+ const gen=(window._appWinGen=(window._appWinGen||0)+1);let loaded=false;
+ fr.onload=()=>{loaded=true};
+ fr.src=safeUrl;$('appWin').classList.add('on');
+ /* cross-origin nao da para ler o conteudo: nada de afirmar bloqueio sem prova.
+    So avisa (condicional) se nem o evento de carga chegar. */
+ setTimeout(()=>{if(gen!==window._appWinGen||loaded||!$('appWin').classList.contains('on'))return;
   $('appWinNote').style.display='block';
-  $('appWinNote').textContent=(dl?'Se a janela ficar branca, o serviço bloqueou o perfil isolado. ':'Se a janela ficar branca, este serviço bloqueou a janela interna. ')+'Toca em “Abrir fora” para entrar com seu login'+(dl?' (fora, a sessão pode ser a mesma da outra conta).':'.')}}catch(e){}},3500)}
+  $('appWinNote').textContent='A janela ainda não respondeu. Se ficar branca, o serviço pode ter bloqueado a janela interna: toca em “Abrir fora” para entrar com seu login'+(dl?' (fora, a sessão pode ser a mesma da outra conta).':'.')},6000)}
 function closeAppWin(){$('appWin').classList.remove('on');const fr=$('appFrame');fr.src='about:blank';fr.removeAttribute('sandbox')}
-function appWinExternal(){const dl=dualByKey(_openAppId);const a=appById(dl?dl.appId:_openAppId);if(a)window.open(a.url,'_blank','noopener')}
+function appWinExternal(){const dl=dualByKey(_openAppId);const a=appById(dl?dl.appId:_openAppId);const u=a&&safeHttpUrl(a.url);if(u)window.open(u,'_blank','noopener')}
 /* ---------- Home em páginas deslizando ---------- */
 function renderCreated(){const box=$('created');if(!box)return;box.innerHTML='';
  const cells=[];
@@ -1858,7 +1927,7 @@ function renderCreated(){const box=$('created');if(!box)return;box.innerHTML='';
  for(let p=0;p<pages;p++){const pg=document.createElement('div');pg.className='page';
   cells.slice(p*per,p*per+per).forEach(c=>{const b=document.createElement('button');
    b.className='shortcut'+(c.done?' doneItem':'');
-   b.innerHTML=`<div class="ic" ${c.bg?`style="background:${c.bg}"`:''}>${c.icon}</div><small>${c.sub}</small><b></b>`;
+   b.innerHTML=`<div class="ic" ${c.bg?`style="background:${escHtml(safeBg(c.bg))}"`:''}>${c.icon}</div><small>${escHtml(c.sub)}</small><b></b>`;
    b.querySelector('b').textContent=c.label;b.onclick=c.fn;pg.appendChild(b)});
   box.appendChild(pg)}
  const dots=$('pageDots');dots.innerHTML='';dots.style.display=pages>1&&cells.length?'flex':'none';
@@ -1881,7 +1950,7 @@ function createNativeEmail(){const name=$('cmName').value.trim(),age=parseInt($(
  store.set('x1_session',{email:addr,at:Date.now(),native:true});
  $('cmRecovery').innerHTML=x1Icon('check')+' <b>'+addr+'</b> criado e já é seu acesso único.<br>Código de recuperação (guarda bem): <b style="color:#54d8ff;font-size:18px;letter-spacing:.15em">'+code+'</b>';
  notify('E-mail criado',addr+' é seu acesso único ao X1. Caixa dentro do app, grátis.',null);
- setTimeout(()=>{closePanels();show(null);refreshSettings();v9Onboard()},1600)}
+ setTimeout(()=>{closePanels();show(null);refreshSettings();drainAfterUnlock();v9Onboard()},1600)}
 function recoverNativeEmail(){const e=nativeEmail();if(!e){toast('Nenhum e-mail nativo neste aparelho ainda.');return}
  if($('rcAddr').value.trim().toLowerCase()!==e.addr||hashPw($('rcCode').value.trim().toUpperCase())!==e.recovery){toast('E-mail ou código não confere.');return}
  if($('rcPass').value.length<4){toast('Nova senha precisa de 4+ caracteres.');return}
@@ -1897,7 +1966,7 @@ function renderMail(){const box=$('mailBody');if(!box)return;const e=nativeEmail
  const il=$('inboxList');
  if(!msgs.length)il.innerHTML='<div class="empty">Nenhum e-mail recebido ainda.<br>Quando o domínio ligar, o que chegar para '+e.addr+' aparece aqui e a AURA te notifica.</div>';
  [...msgs].reverse().forEach((mm,idx)=>{const b=document.createElement('button');b.className='mailRow';
-  b.innerHTML=`<span class="avatar">${(mm.from||'A')[0].toUpperCase()}</span><span style="flex:1"><b></b><small></small></span>${mm.read?'':'<span class="unread"></span>'}`;
+  b.innerHTML=`<span class="avatar">${escHtml(String(mm.from||'A').slice(0,1).toUpperCase())}</span><span style="flex:1"><b></b><small></small></span>${mm.read?'':'<span class="unread"></span>'}`;
   b.querySelector('b').textContent=mm.subject||'(sem assunto)';
   b.querySelector('small').textContent=(mm.from||'')+' · '+(mm.body||'').slice(0,80);
   b.onclick=()=>{const l=inbox();const real=l[l.length-1-idx];if(real)real.read=true;store.set('x1_inbox',l);
@@ -1919,7 +1988,7 @@ function composeMail(){const box=$('mailBody');const e=nativeEmail();
 async function auraWriteMail(){const subj=$('nmSubject').value||'mensagem';setMascot('working');
  const remote=await auraBackend('Escreve um e-mail sobre: '+subj,'email');
  $('nmBody').value=remote||localContent('email',subj);setMascot('success',1400)}
-function askSendMail(){const to=$('nmTo').value.trim(),subj=$('nmSubject').value.trim()||'Mensagem',body=$('nmBody').value;
+function askSendMail(){if(guardPending())return;const to=$('nmTo').value.trim(),subj=$('nmSubject').value.trim()||'Mensagem',body=$('nmBody').value;
  pending={type:'emailnativo',title:subj,to,body};$('confirmWhen').style.display='none';
  $('confirmText').textContent=`Deixo pronto e abro para você enviar${to?' para '+to:''}? “${subj}”`;
  $('confirm').classList.add('on');setMascot('waiting')}
@@ -1947,7 +2016,8 @@ function galFromFiles(input){[...input.files].forEach(f=>{const img=new Image();
  img.onload=async()=>{await photoPut({id:Date.now()+Math.random(),data:downscale(img,1600),name:f.name,at:Date.now(),src:'aparelho'});renderGallery();toast('Guardada na galeria do X1.')};
  img.src=URL.createObjectURL(f)});input.value=''}
 function viewPhoto(p){const v=$('photoView');v.style.display='block';
- v.innerHTML=`<img src="${p.data}" alt=""><p style="color:#93a3bb;font-size:13px">${p.name||'Foto'} · ${new Date(p.at).toLocaleString(locale())} · guardada no X1</p>
+ const safeData=/^data:image\//.test(String(p.data||''))?p.data:'';
+ v.innerHTML=`<img src="${escHtml(safeData)}" alt=""><p style="color:#93a3bb;font-size:13px">${escHtml(p.name||'Foto')} · ${new Date(p.at).toLocaleString(locale())} · guardada no X1</p>
  <div class="itemActions"><button class="miniBtn" id="pvWall">Papel de parede</button>
  <button class="miniBtn" id="pvDevice">Salvar no celular</button>
  <button class="miniBtn" id="pvShare">Compartilhar</button>
@@ -1960,22 +2030,27 @@ function viewPhoto(p){const v=$('photoView');v.style.display='block';
  $('pvDel').onclick=async()=>{await photoDel(p.id);v.style.display='none';renderGallery();toast('Excluída do X1.')}}
 function downloadData(data,name){const a=document.createElement('a');a.href=data;a.download=name;a.click();
  toast('Baixando para a galeria do celular (seu Sim).')}
-let _gcamStream=null,_gcamFacing='environment',_shot=null,_filter='natural';
+let _gcamStream=null,_gcamFacing='environment',_shot=null,_filter='natural',_gcamGen=0;
 async function openGcam(){closeMenu();closePanels();$('gcam').classList.add('on');startGcam()}
-async function startGcam(){stopGcamStream();
- try{_gcamStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:_gcamFacing,width:{ideal:1920},height:{ideal:1080}},audio:false});
+async function startGcam(){const gen=++_gcamGen;stopGcamStream();
+ try{const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:_gcamFacing,width:{ideal:1920},height:{ideal:1080}},audio:false});
+  if(gen!==_gcamGen||!$('gcam').classList.contains('on')){stream.getTracks().forEach(t=>t.stop());return}
+  _gcamStream=stream;
   $('gcamVideo').srcObject=_gcamStream;
   $('gcamHint').textContent=(_gcamFacing==='user'?'Frontal':'Traseira')+' do seu aparelho · Gcam X1. A foto fica no X1; só vai pra galeria do celular com seu Sim.'}
- catch(e){toast('Câmera não liberada. Sem permissão, não ligo nada.');closeGcam()}}
-function stopGcamStream(){if(_gcamStream){_gcamStream.getTracks().forEach(t=>t.stop());_gcamStream=null}}
-function closeGcam(){stopGcamStream();$('gcam').classList.remove('on')}
+ catch(e){if(gen!==_gcamGen)return;toast('Câmera não liberada. Sem permissão, não ligo nada.');closeGcam()}}
+function stopGcamStream(){if(_gcamStream){_gcamStream.getTracks().forEach(t=>t.stop());_gcamStream=null}
+ const v=$('gcamVideo');if(v)v.srcObject=null}
+function closeGcam(){_gcamGen++;stopGcamStream();$('gcam').classList.remove('on')}
 function flipGcam(){_gcamFacing=_gcamFacing==='user'?'environment':'user';startGcam()}
 async function toggleTorch(){const trk=_gcamStream&&_gcamStream.getVideoTracks()[0];
  if(!trk||!trk.getCapabilities||!trk.getCapabilities().torch){toast('Lanterna da câmera não disponível neste aparelho.');return}
  const cur=trk.getSettings().torch;try{await trk.applyConstraints({advanced:[{torch:!cur}]});toast(!cur?'Lanterna ligada.':'Lanterna desligada.')}catch(e){toast('Lanterna não ligou aqui.')}}
 let _base=null,_history=[],_strength=.85;
 function cloneCanvas(c){const o=document.createElement('canvas');o.width=c.width;o.height=c.height;o.getContext('2d').drawImage(c,0,0);return o}
-function snapPhoto(){const v=$('gcamVideo');if(!v.videoWidth){toast('Câmera ainda abrindo...');return}
+function snapPhoto(){const v=$('gcamVideo');
+ const trk=_gcamStream&&_gcamStream.getVideoTracks()[0];
+ if(!$('gcam').classList.contains('on')||!trk||trk.readyState!=='live'||!v.videoWidth){toast('Câmera ainda abrindo...');return}
  const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;
  const x=c.getContext('2d');if(_gcamFacing==='user'){x.translate(c.width,0);x.scale(-1,1)}
  x.drawImage(v,0,0);_shot=c;_base=cloneCanvas(c);_history=[];closeGcam();$('gcamPreview').classList.add('on');applyFilter('beleza');setMascot('working',900)}
@@ -2002,6 +2077,7 @@ function medianPass(canvas){const x=canvas.getContext('2d'),w=canvas.width,h=can
    vals.sort((a,b)=>a-b);o[i+ch]=vals[4]}}x.putImageData(out,0,0);return canvas}
 function processFilter(src,f,strength){
  let work=cloneCanvas(src);
+ if(f==='none')return work;
  if(f==='2k'){const s=2048/Math.max(work.width,work.height);
   if(s>1){let cur=work;while(Math.max(cur.width,cur.height)<2048){const step=Math.min(1.6,2048/Math.max(cur.width,cur.height));
     const o=document.createElement('canvas');o.width=Math.round(cur.width*step);o.height=Math.round(cur.height*step);
@@ -2032,14 +2108,24 @@ function renderPreview(){if(!_base)return;const out=$('gcamCanvas'),before=$('gc
  out.width=processed.width;out.height=processed.height;out.getContext('2d').drawImage(processed,0,0);
  before.width=_base.width;before.height=_base.height;before.getContext('2d').drawImage(_base,0,0);
  $('undoFilterBtn').disabled=!_history.length;
- $('gcamStatus').textContent={natural:'Natural: correção leve de luz e cor.',beleza:'Beleza: pele suave, luz no rosto e olhos vivos, sem deformar.',hdr:'HDR: sombras abertas, luz controlada e detalhe.',rosto:'Rosto: qualidade e nitidez sem plástico.',riscos:'Sem riscos: mediana real contra ruído e marcas.', '2k':'2K: '+out.width+'×'+out.height+' com ampliação em etapas e nitidez.'}[_filter]}
+ $('gcamStatus').textContent={none:'Filtro aplicado e guardado na base. Escolhe outro para empilhar, ou guarda a foto.',natural:'Natural: correção leve de luz e cor.',beleza:'Beleza: pele suave, luz no rosto e olhos vivos, sem deformar.',hdr:'HDR: sombras abertas, luz controlada e detalhe.',rosto:'Rosto: qualidade e nitidez sem plástico.',riscos:'Sem riscos: mediana real contra ruído e marcas.', '2k':'2K: '+out.width+'×'+out.height+' com ampliação em etapas e nitidez.'}[_filter]}
 function applyFilter(f){if(!_base)return;_filter=f;document.querySelectorAll('#filterRow button').forEach(b=>b.classList.toggle('on',b.dataset.f===f));renderPreview()}
-function setFilterStrength(v){_strength=+v/100;$('filterStrengthVal').textContent=v+'%';renderPreview()}
+let _strengthTimer=null;
+function setFilterStrength(v){_strength=+v/100;$('filterStrengthVal').textContent=v+'%';
+ clearTimeout(_strengthTimer);_strengthTimer=setTimeout(renderPreview,140)}
 function setCompare(v){const before=$('gcamBefore'),line=$('gcamCompareLine');
  before.style.clipPath='inset(0 '+(100-v)+'% 0 0)';line.style.display=v>0&&v<100?'block':'none';line.style.left=v+'%'}
-function applyCurrentFilter(){if(!_base)return;_history.push(cloneCanvas(_base));if(_history.length>8)_history.shift();
- _base=cloneCanvas($('gcamCanvas'));_shot=cloneCanvas(_base);toast('Filtro aplicado. Podes empilhar outro ou desfazer.');renderPreview()}
-function undoFilter(){if(!_history.length)return;_base=_history.pop();_shot=cloneCanvas(_base);toast('Desfeito.');renderPreview()}
+function applyCurrentFilter(){if(!_base||_filter==='none')return;
+ _history.push({base:cloneCanvas(_base),filter:_filter,strength:_strength});
+ if(_history.length>8)_history.shift();
+ _base=cloneCanvas($('gcamCanvas'));_shot=cloneCanvas(_base);
+ _filter='none';document.querySelectorAll('#filterRow button').forEach(b=>b.classList.remove('on'));
+ toast('Filtro aplicado. Podes empilhar outro ou desfazer.');renderPreview()}
+function undoFilter(){if(!_history.length)return;const h=_history.pop();
+ _base=h.base||h;_filter=h.filter||'natural';_strength=h.strength==null?.85:h.strength;
+ const sl=$('filterStrength');if(sl){sl.value=Math.round(_strength*100);$('filterStrengthVal').textContent=sl.value+'%'}
+ document.querySelectorAll('#filterRow button').forEach(b=>b.classList.toggle('on',b.dataset.f===_filter));
+ _shot=cloneCanvas(_base);toast('Desfeito.');renderPreview()}
 function discardPhoto(){$('gcamPreview').classList.remove('on');_shot=null;_base=null;_history=[];openGcam()}
 async function savePhotoInternal(){if(!_base)return;const data=$('gcamCanvas').toDataURL('image/jpeg',.92);
  await photoPut({id:Date.now()+Math.random(),data,name:'Gcam X1 '+_filter,at:Date.now(),src:'gcam'});
@@ -2070,18 +2156,19 @@ let _patternMode='unlock',_patternSeq=[];
 function buildPattern(){$('patternGrid').innerHTML='';_patternSeq=[];
  for(let i=0;i<9;i++){const b=document.createElement('button');b.setAttribute('aria-label','ponto '+(i+1));
   const hit=()=>{if(_patternSeq.includes(i))return;_patternSeq.push(i);b.classList.add('hit');
-   if(_patternSeq.length>=4&&_patternMode==='unlock')checkPattern()};
+   if(_patternMode==='unlock')checkPattern()};
   b.onpointerdown=hit;b.onpointerenter=e=>{if(e.buttons)hit()};$('patternGrid').appendChild(b)}}
-function openPattern(mode){_patternMode=mode;$('patternTitle').textContent=mode==='set'?'DESENHE O NOVO PADRÃO (4+ PONTOS)':'DESENHE SEU PADRÃO';
+function openPattern(mode){_patternMode=mode;const oldSave=$('patternSave');if(oldSave)oldSave.remove();$('patternTitle').textContent=mode==='set'?'DESENHE O NOVO PADRÃO (7+ PONTOS)':'DESENHE SEU PADRÃO';
  buildPattern();$('patternPad').classList.add('on');
  if(mode==='set'){const done=document.createElement('button');done.className='btn primary';done.textContent='Salvar padrão';done.id='patternSave';
-  done.onclick=()=>{if(_patternSeq.length<4){toast('Padrão precisa de 4+ pontos.');return}
+  done.onclick=()=>{if(_patternSeq.length<7){toast('Padrão precisa de 7+ pontos.');return}
    store.set('x1_pattern',_patternSeq.join('-'));closePattern();refreshV9Settings();toast('Padrão salvo. Bloqueio do X1 ativo.')};
   $('patternPad').appendChild(done)}}
 function closePattern(){$('patternPad').classList.remove('on');const s=$('patternSave');if(s)s.remove()}
-function checkPattern(){const saved=store.get('x1_pattern',null);
- if(_patternSeq.join('-')===saved){closePattern();unlock()}
- else if(_patternSeq.length>=6){$('patternGrid').classList.add('shake');
+function checkPattern(){const saved=store.get('x1_pattern',null);if(!saved)return;
+ if(_patternSeq.join('-')===saved){closePattern();unlock(true);return}
+ const need=Math.max(7,String(saved).split('-').length);
+ if(_patternSeq.length>=need){$('patternGrid').classList.add('shake');
   setTimeout(()=>{$('patternGrid').classList.remove('shake');buildPattern()},450)}}
 async function webauthnRegister(){if(!window.PublicKeyCredential){toast('Digital nativa não suportada neste navegador. No APK ela entra.');return}
  try{const cred=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),
@@ -2090,12 +2177,17 @@ async function webauthnRegister(){if(!window.PublicKeyCredential){toast('Digital
   authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'},timeout:60000}});
   store.set('x1_webauthn',btoa(String.fromCharCode(...new Uint8Array(cred.rawId))));
   refreshV9Settings();toast('Digital nativa registrada neste aparelho.')}catch(e){toast('Digital não registrada: '+(e.name||'cancelado'))}}
-async function webauthnUnlock(){const id=store.get('x1_webauthn',null);
- if(!id||!window.PublicKeyCredential){tryUnlock();return}
+async function webauthnUnlock(){const id=store.get('x1_webauthn',null);const m=lockMethods();
+ if(!id||!window.PublicKeyCredential){
+  if(m.pin||m.pattern)tryUnlock(undefined,true);
+  else if(m.bio)toast('Digital não disponível neste navegador. O X1 segue bloqueado.');
+  else unlock(true);return}
  try{const raw=Uint8Array.from(atob(id),c=>c.charCodeAt(0));
   await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),
    allowCredentials:[{type:'public-key',id:raw}],userVerification:'required',timeout:60000}});
-  unlock()}catch(e){toast('Digital não confirmada. Usa PIN ou padrão.');tryUnlock()}}
+  unlock(true)}catch(e){
+  if(m.pin||m.pattern){toast('Digital não confirmada. Usa PIN ou padrão.');tryUnlock(undefined,true)}
+  else toast('Digital não confirmada. Toca na digital para tentar de novo.')}}
 function applyWall(){const w=store.get('x1_wall',null),lw=store.get('x1_wall_lock',null)||w;
  $('wall').style.backgroundImage=w?`url(${w})`:'';
  $('lockWall').style.backgroundImage=lw?`url(${lw})`:'';
@@ -2110,9 +2202,10 @@ function openUpgrade(){closeMenu();closePanels();const p=plan();
   `<button class="planBtn ${k===p?'hot':''}" ${k===p?'disabled':''} onclick="askUpgrade('${k}')"><span class="planName">${k}</span><span class="planPrice">${price}</span>${k===p?'<span class="planNow">Atual</span>':''}</button>`).join('')
   +`<button class="planBtn custom ${p==='CUSTOM'?'hot':''}" onclick="openCustomPlan()"><span class="planName">✦ Personalizado</span><span class="planPrice">US$499/ano</span><small>${p==='CUSTOM'?'Atual · do seu jeito':'Do seu jeito · assinar'}</small></button></div>`;
  $('upgrade').classList.add('on')}
-function askUpgrade(k){pending={type:'upgrade',title:k};$('confirmWhen').style.display='none';
- $('confirmText').textContent=`Ativo o plano ${k} (${PLANS[k].price}) neste aparelho? Sem cobrança agora; assinatura real entra depois.`;
- $('confirm').classList.add('on');setMascot('waiting')}
+function askUpgrade(k){if(!PLANS[k])return;
+ if(k==='X1'){setPlan('X1');openUpgrade();return}
+ toast('Plano '+k+' ('+PLANS[k].price+'): assinatura entra depois. Nada foi cobrado nem ativado.');
+ say('O plano '+k+' custa '+PLANS[k].price+'. A assinatura real ainda não ligou, então não ativo plano pago de graça nem cobro nada agora. Você segue no '+plan()+'.')}
 /* ---------- comandos v9 + memória contextual ---------- */
 function shoppingList(){return items().find(i=>i.type==='lista'&&/compra|mercado|shopping/i.test(i.title+' '+(i.body||'')))}
 async function __v9Handle(text){const t=text.toLowerCase();
@@ -2135,18 +2228,20 @@ async function __v9Handle(text){const t=text.toLowerCase();
  if(/lista de compras|shopping list|lista de la compra/.test(t)){
   if(/o que|quais|mostra|show|qué hay/.test(t)){const l=shoppingList();
    say(l?'Sua lista de compras:\n'+(l.body||l.title):'Sua lista de compras está vazia. Me diz “adiciona leite na lista de compras”.');return true}
-  const add=t.match(/adiciona\s+(.+?)\s+(?:na|à|a)\s+lista/);
-  if(add){let l=shoppingList();const list=items();
-   if(l){l.body=(l.body||'')+'\n• '+add[1];store.set('x1_items',list)}
-   else{list.push({id:Date.now()+Math.random(),type:'lista',title:'Lista de compras',body:'• '+add[1],at:Date.now(),done:false});store.set('x1_items',list)}
-   renderCreated();say('Adicionei '+add[1]+' na lista de compras. No mercado é só perguntar.');return true}}
+  const add=text.match(/adiciona\s+(.+?)\s+(?:na|à|a)\s+lista/i);
+  if(add){const itemName=add[1].trim();const list=items();
+   let l=list.find(i=>i.type==='lista'&&/compra|mercado|shopping/i.test(i.title+' '+(i.body||'')));
+   if(l){l.body=((l.body||'').trim()?(l.body.trim()+'\n'):'')+'• '+itemName}
+   else{list.push({id:Date.now()+Math.random(),type:'lista',title:'Lista de compras',body:'• '+itemName,at:Date.now(),done:false})}
+   store.set('x1_items',list);
+   renderCreated();say('Adicionei '+itemName+' na lista de compras. No mercado é só perguntar.');return true}}
  if(/chama (um )?(táxi|taxi|uber)|call a taxi/.test(t)){const loc=myLocation();
   say('Deixo pronto: '+(loc?'você está em '+(loc.place||'sua localização')+'. ':'')+'Toca para abrir o Maps e chamar. Não chamo sem seu Sim.');
   setTimeout(()=>{const r=$('reply');const b=document.createElement('button');b.className='btn primary mailbtn';b.innerHTML=x1Icon('pin')+' Abrir Maps';
    b.onclick=()=>{if(!installedApps().includes('maps')){const i=installedApps();i.push('maps');store.set('x1_installed_apps',i)}openApp('maps')};
    r.appendChild(document.createElement('br'));r.appendChild(b)},700);return true}
  return false}
-function __v9Answer(p,ok){if(!['atalho','conta-dupla','emailnativo','upgrade'].includes(p.type))return false;
+function __v9Answer(p,ok){if(!['atalho','conta-dupla','emailnativo','upgrade','remover-dual','remover-app'].includes(p.type))return false;
  if(!ok){setMascot('error',1400);say('Beleza, não fiz nada.');return true}
  if(p.type==='atalho'){const inst=installedApps();if(!inst.includes(p.appId))inst.push(p.appId);
   store.set('x1_installed_apps',inst);renderCreated();renderStore();setMascot('success',1600);
@@ -2156,13 +2251,19 @@ function __v9Answer(p,ok){if(!['atalho','conta-dupla','emailnativo','upgrade'].i
   const profile=String(p.profile||'Trabalho').trim()||'Trabalho';
   const slug=profile.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'dual';
   let key=p.appId+'#'+slug;if(dualByKey(key))key=key+'-'+Date.now().toString(36);
-  const badge=accountCount(p.appId)+1;
+  const badge=Math.max(1,...accountsOf(p.appId).map(d=>d.badge||2))+1;
   const entry={key,appId:p.appId,profile,name:p.name||(a.name+' '+profile),badge,at:Date.now()};
   const list=dualAccounts();list.push(entry);store.set('x1_dual_accounts',list);
   renderCreated();renderStore();if(window.renderDual)renderDual();setMascot('success',1600);
   notify(dualLabel(entry)+' no Espaço Dual','Cópia com selo Dual '+badge+' na Home. '+(a.frame?'Janela interna isolada por perfil.':'Abre fora: sessão do navegador pode ser compartilhada.'),null);
   say(dualLabel(entry)+' clonado no Espaço Dual, selo '+badge+' na Home. '+(a.frame?'Abre em janela isolada deste perfil.':'Ele abre fora, então a sessão pode ser a mesma da outra conta.'));return true}
- if(p.type==='upgrade'){setPlan(p.title);openUpgrade();say('Plano '+p.title+' ativo neste aparelho, sem cobrança agora.');return true}
+ if(p.type==='remover-dual'){doRemoveDualAccount(p.key);say('Removi a cópia Dual “'+p.title+'”. A outra conta ficou intacta.');return true}
+ if(p.type==='remover-app'){const duals=accountsOf(p.appId);
+  store.set('x1_installed_apps',installedApps().filter(x=>x!==p.appId));
+  renderStore();if(window.renderDual)renderDual();renderCreated();
+  say(p.title+' principal removido.'+(duals.length?' A cópia Dual ficou.':''));return true}
+ if(p.type==='upgrade'){if(p.title==='X1')setPlan('X1');openUpgrade();
+  say(p.title==='X1'?'Plano X1 grátis ativo.':'Plano pago não ativa sem assinatura. Nada foi cobrado.');return true}
  if(p.type==='emailnativo'){const list=items();list.push({id:Date.now()+Math.random(),type:'email',title:p.title,body:p.body,at:Date.now(),done:false});
   store.set('x1_items',list);renderCreated();
   const href='mailto:'+encodeURIComponent(p.to||'')+'?subject='+encodeURIComponent(p.title)+'&body='+encodeURIComponent(p.body||'');
@@ -2177,7 +2278,7 @@ function chatAttach(){const inp=document.createElement('input');inp.type='file';
     const m=document.createElement('div');m.className='msg me';m.innerHTML=escHtml(f.name)+'<img class="attachPrev" src="'+data+'">';
     $('msgs').appendChild(m);say('Recebi e guardei na galeria do X1. Quer que eu crie uma legenda, melhore ou use de papel de parede?')};
    img.src=URL.createObjectURL(f)}
-  else{const m=document.createElement('div');m.className='msg me';m.innerHTML=x1Icon('clip')+' '+f.name;$('msgs').appendChild(m);
+  else{const m=document.createElement('div');m.className='msg me';m.innerHTML=x1Icon('clip')+' '+escHtml(f.name);$('msgs').appendChild(m);
    const list=items();list.push({id:Date.now()+Math.random(),type:'arquivo',title:f.name,body:'Arquivo anexado no chat e guardado na máquina virtual.',at:Date.now(),done:false});
    store.set('x1_items',list);renderCreated();say('Arquivo guardado aqui dentro: '+f.name)}};
  inp.click()}
@@ -2189,7 +2290,7 @@ async function chatAudio(btn){if(_rec&&_rec.state==='recording'){_rec.stop();ret
   if(SR){const r=new SR();r.lang=locale();r.onresult=e=>{heard=e.results[0][0].transcript};try{r.start()}catch(e){}}
   _rec.ondataavailable=e=>_recChunks.push(e.data);
   _rec.onstop=()=>{s.getTracks().forEach(t=>t.stop());btn.classList.remove('recDot');btn.innerHTML=x1Icon('mic');
-   if(heard){const m=document.createElement('div');m.className='msg me';m.innerHTML=x1Icon('mic')+' '+heard;$('msgs').appendChild(m);handle(heard)}
+   if(heard){handle(heard)}
    else say('Ouvi seu áudio, mas este aparelho não transcreveu. Escreve ou tenta a Live.')};
   _rec.start();toast('Gravando... toca de novo para enviar.')}
  catch(e){toast('Microfone não liberado. Sem permissão, não gravo.')}}
@@ -2205,15 +2306,15 @@ function dailyBriefing(){if(!session())return;const today=new Date().toISOString
 setInterval(()=>{checkDue();dailyBriefing()},60000);
 /* configurações v9 */
 function refreshV9Settings(){const loc=myLocation();const e=nativeEmail();
- const li=$('locInfo');if(li)li.innerHTML=loc?(x1Icon('pin')+' '+(loc.place||loc.lat.toFixed(3)+', '+loc.lon.toFixed(3))+'<br><span class="locChip">salva com sua permissão</span>'):'Sem localização salva. Permite e a AURA conversa sobre seu lugar e pesquisa oportunidades.';
+ const li=$('locInfo');if(li)li.innerHTML=loc?(x1Icon('pin')+' '+escHtml(loc.place||loc.lat.toFixed(3)+', '+loc.lon.toFixed(3))+'<br><span class="locChip">salva com sua permissão</span>'):'Sem localização salva. Permite e a AURA conversa sobre seu lugar e pesquisa oportunidades.';
  const mi=$('mailInfo');if(mi)mi.textContent=e?e.addr+' · acesso único · caixa dentro do app':'Nenhum e-mail nativo ainda. Cria grátis: nome@aetherx1.com.';
  const ai=$('appsInfo');if(ai){const duals=dualAccounts();ai.textContent=(installedApps().length+duals.length)+' conta(s) na Home: '+([...installedApps().map(id=>(appById(id)||{}).name),...duals.map(d=>dualLabel(d)+' (Dual '+(d.badge||2)+')')].filter(Boolean).join(', ')||'nenhuma')}
  const bi=$('lockInfo');if(bi)bi.textContent='PIN '+(store.get('x1_pin',null)?'ativo':'desligado')+' · Padrão '+(store.get('x1_pattern',null)?'ativo':'desligado')+' · Digital '+(store.get('x1_webauthn',null)?'registrada':'não registrada neste aparelho')}
 /* boot v9 */
 function v9Boot(){applyI18n();renderCreated();renderStore();renderMail();refreshV9Settings();dailyBriefing();
  const open=new URLSearchParams(location.search).get('open');
- if(session()&&open==='galeria')openGallery();if(session()&&open==='camera')openGcam();
- if(session()&&open==='apps')openStore();if(session()&&open==='email')openMail()}
+ const targets={galeria:openGallery,camera:openGcam,apps:openStore,email:openMail};
+ if(session()&&targets[open])afterUnlock(()=>targets[open]())}
 
 (function(){const opts=Object.entries(LANGS).map(([k,v])=>`<option value="${k}">${v.flag} ${v.name}</option>`).join('');
  const a=$('langSelect2');if(a)a.innerHTML=opts;})();
@@ -2224,7 +2325,7 @@ boot();v9Boot();
 (function(){
 const $id=id=>document.getElementById(id);
 window.$id=$id;
-const PANELS=['settings','notifs','itemView','store','mailPanel','createMail','gallery','upgrade','customPlan','plugins','agendaPanel','dualPanel'];
+const PANELS=['settings','notifs','itemView','store','mailPanel','createMail','gallery','upgrade','customPlan','plugins','agendaPanel','dualPanel','jobs'];
 let stack=['home'],_navLock=false;
 function hideLayer(id){
  if(PANELS.includes(id)){$id(id).classList.remove('on');return}
@@ -2240,6 +2341,8 @@ function hideLayer(id){
  else if(id==='setPage')showSetHome();
  else if(id==='photoView'){$id('photoView').style.display='none'}
  else if(id==='nameSheet')closeDeviceName();
+  else if(id==='dualSheet'){$id('dualSheet').classList.remove('on')}
+  else if(id==='homeSheet'){$id('homeSheet').classList.remove('on')}
  else if(id==='patternPad')closePattern();
  else if(id==='compose')renderMail();
  else if(id==='patternPad')closePattern();
@@ -2257,6 +2360,8 @@ function showLayer(id){
  else if(id==='setPage'){}
  else if(id==='photoView'){$id('photoView').style.display='block'}
  else if(id==='nameSheet')openDeviceNameRaw();
+  else if(id==='dualSheet')$id('dualSheet').classList.add('on');
+  else if(id==='homeSheet')$id('homeSheet').classList.add('on');
  else if(id==='patternPad')$id('patternPad').classList.add('on');
  else if(id==='pinpad')$id('pinpad').classList.add('on');
  else if(id==='compose')composeMailRaw();
@@ -2289,11 +2394,21 @@ function navBackInternal(){
  _navLock=false;
  return true;
 }
+ let _suppressPopUntil=0;
 window.navBack=function(){
+  const top=stack[stack.length-1];
+  /* iframe (app interno/site) rouba o historico: history.back() so navega
+     dentro dele e o popstate nunca chega. Volta interno e consome uma
+     entrada, suprimindo o popstate se ele vier do pai. */
+  if(top==='appWin'||top==='itemView'){
+   _suppressPopUntil=Date.now()+400;navBackInternal();
+   try{history.back()}catch(e){}
+   return}
  if(stack.length>1){try{history.back();return}catch(e){}}
  navBackInternal();
 };
 window.addEventListener('popstate',e=>{
+  if(Date.now()<_suppressPopUntil){_suppressPopUntil=0;return}
  if(stack.length>1){navBackInternal()}
  else{navBackInternal();try{history.pushState({x1depth:0,x1:stack[0],guard:1},'')}catch(err){}}
 });
@@ -2317,12 +2432,16 @@ wrap('openGcam','gcam');
 wrap('openUpgrade','upgrade');
 wrap('openCustomPlan','customPlan');
 wrap('openItem','itemView');
-wrap('openApp','appWin');
+(function(){const orig=window.openApp;if(typeof orig==='function')
+  window.openApp=function(){const r=orig.apply(this,arguments);
+   if($id('appWin').classList.contains('on'))navPush('appWin');return r}})();
 wrap('openChat','chat');
 wrap('startLive','live');
 wrap('startText','talking');
-wrap('showLogin','login');
-wrap('snapPhoto','gcamPreview');
+/* login fora da pilha: voltar nunca cai no login */
+(function(){const orig=window.snapPhoto;if(typeof orig==='function')
+  window.snapPhoto=function(){const r=orig.apply(this,arguments);
+   if($id('gcamPreview').classList.contains('on'))navPush('gcamPreview');return r}})();
 wrap('viewPhoto','photoView');
 wrap('openPattern','patternPad');
 const openDeviceNameRaw=window.openDeviceName;window.openDeviceNameRaw=openDeviceNameRaw;
@@ -2332,9 +2451,9 @@ wrap('composeMail','compose');
 /* confirmacao Sim/Nao tambem entra na pilha */
 const _askCreate=window.askCreate,_askInstall=window.askInstall,_askSend=window.askSendMail,_askUp=window.askUpgrade;
 if(_askCreate)window.askCreate=function(){const r=_askCreate.apply(this,arguments);if($id('confirm').classList.contains('on'))navPush('confirm');return r};
-if(_askInstall)window.askInstall=function(){const r=_askInstall.apply(this,arguments);navPush('confirm');return r};
+if(_askInstall)window.askInstall=function(){const r=_askInstall.apply(this,arguments);if($id('confirm').classList.contains('on'))navPush('confirm');return r};
 if(_askSend)window.askSendMail=function(){const r=_askSend.apply(this,arguments);if($id('confirm').classList.contains('on'))navPush('confirm');return r};
-if(_askUp)window.askUpgrade=function(){const r=_askUp.apply(this,arguments);navPush('confirm');return r};
+if(_askUp)window.askUpgrade=function(){const r=_askUp.apply(this,arguments);if($id('confirm').classList.contains('on'))navPush('confirm');return r};
 const _answer=window.answer;
 if(_answer)window.answer=function(ok){const i=stack.lastIndexOf('confirm');if(i>0)stack.splice(i,1);return _answer.apply(this,arguments)};
 /* fechamento direto sincroniza a pilha (adiado: fechar+abrir mantem a tela anterior) */
@@ -2355,7 +2474,7 @@ syncClose('closePattern',['patternPad']);
 syncClose('closePin',['pinpad']);
 syncClose('discardPhoto',['gcamPreview'],true);
 syncClose('savePhotoInternal',['gcamPreview'],true);
-window._navStack=()=>stack.slice();window.navPush=navPush;window.navDrop=id=>{const i=stack.lastIndexOf(id);if(i>0)stack.splice(i,1)};
+window._navStack=()=>stack.slice();window.navPush=navPush;window.navReset=navReset;window.navDrop=id=>{const i=stack.lastIndexOf(id);if(i>0)stack.splice(i,1)};
 /* agente ativa: hora e resto somem; some: voltam */
 const _activate=window.activate;
 if(_activate)window.activate=function(){const r=_activate.apply(this,arguments);document.body.classList.add('agent-on');return r};
@@ -2465,7 +2584,7 @@ function renderWeather(){
  if(!loc||!w){chip.classList.remove('on');return}
  const city=(loc.place||'').split(',')[0].trim()||'Sua cidade';
  const info=WMO[w.code]||['sun','clima'];
- chip.innerHTML=`<span>${x1Icon(info[0])}</span><span>${city}</span><b>${Math.round(w.temp)}°</b><span style="color:#9db4d8">${info[1]}</span>`;
+ chip.innerHTML=`<span>${x1Icon(info[0])}</span><span>${escHtml(city)}</span><b>${Math.round(w.temp)}°</b><span style="color:#9db4d8">${escHtml(info[1])}</span>`;
  chip.classList.add('on');
 }
 window.refreshWeather=async function(force){
@@ -2660,7 +2779,16 @@ body.home-edit #addShortcutBtn{display:none}
 `;document.head.appendChild(css);
 
 /* ---- atalhos personalizados entram no catálogo ---- */
-function customApps(){return store.get('x1_custom_apps',[])}
+function sanitizeCustomApp(a){
+ if(!a||typeof a!=='object')return null;
+ const url=safeHttpUrl(a.url);if(!url)return null;
+ const name=String(a.name||'').trim().slice(0,40);if(!name)return null;
+ const id=/^custom-[a-z0-9-]+$/i.test(String(a.id||''))?String(a.id):'custom-'+Math.random().toString(36).slice(2,9);
+ return{id,name,icon:name.slice(0,1).toUpperCase(),bg:safeBg(a.bg),url,frame:false,custom:true}}
+function customApps(){const raw=store.get('x1_custom_apps',[]);
+ const clean=(Array.isArray(raw)?raw:[]).map(sanitizeCustomApp).filter(Boolean);
+ if(JSON.stringify(clean)!==JSON.stringify(raw))store.set('x1_custom_apps',clean);
+ return clean}
 customApps().forEach(a=>{if(!APPS.find(x=>x.id===a.id))APPS.push(a)});
 
 /* ---- layout da Home: ordem, página e posição salvas ---- */
@@ -2704,7 +2832,7 @@ window.renderCreated=function(){
    if(!c){const sl=document.createElement('div');sl.className='slot';sl.dataset.page=p;sl.dataset.slot=s;pg.appendChild(sl);continue}
    const b=document.createElement('button');
    b.className='shortcut'+(c.done?' doneItem':'');b.dataset.key=c.key;b.dataset.page=p;b.dataset.slot=s;
-   b.innerHTML=`<div class="ic" ${c.bg?`style="background:${c.bg}"`:''}>${c.icon}</div><small>${c.sub}</small><b></b>`;
+   b.innerHTML=`<div class="ic" ${c.bg?`style="background:${escHtml(safeBg(c.bg))}"`:''}>${c.icon}</div><small>${escHtml(c.sub)}</small><b></b>`;
    b.querySelector('b').textContent=c.label;
    b.onclick=()=>{if(suppressClick||document.body.classList.contains('home-edit'))return;c.fn()};
    attachDrag(b,c.key);
@@ -2784,8 +2912,8 @@ sheet.innerHTML=`<div class="sheetCard"><h3>Sua Home</h3><p>Organiza do seu jeit
 <button class="sheetOpt" id="hsEdit">✥ Mover ícones<small>Segura e arrasta para onde quiser</small></button>
 <button class="sheetCancel" id="hsCancel">Cancelar</button></div>`;
 document.body.appendChild(sheet);
-function closeSheet(){sheet.classList.remove('on')}
-window.openHomeSheet=function(){sheet.classList.add('on')};
+function closeSheet(){sheet.classList.remove('on');if(window.navDrop)navDrop('homeSheet')}
+window.openHomeSheet=function(){sheet.classList.add('on');if(window.navPush)navPush('homeSheet')};
 sheet.addEventListener('click',e=>{if(e.target===sheet)closeSheet()});
 $id('hsCancel').onclick=closeSheet;
 window.newHomeArea=function(){
@@ -2835,12 +2963,13 @@ window.renderStore=function(){
  <input id="csUrl" placeholder="Endereço (ex.: minhaloja.com.br)" inputmode="url">
  <button class="big" style="background:#2563eb;color:#fff" id="csCreate">Criar atalho</button>`;
  body.appendChild(form);
- $id('csCreate').onclick=()=>{
-  const name=$id('csName').value.trim();let url=$id('csUrl').value.trim();
-  if(!name||!url){toast('Preenche nome e endereço do atalho.');return}
-  if(!/^https?:\/\//i.test(url))url='https://'+url;
+  $id('csCreate').onclick=()=>{
+  const name=$id('csName').value.trim().slice(0,40);const rawUrl=$id('csUrl').value.trim();
+  if(!name||!rawUrl){toast('Preenche nome e endereço do atalho.');return}
+   const url=safeHttpUrl(rawUrl);
+   if(!url){toast('Endereço inválido. Só aceito site http/https.');return}
   const id='custom-'+Date.now().toString(36);
-  const app={id,name,icon:name[0].toUpperCase(),bg:'linear-gradient(160deg,#0ea5e9,#1d4ed8)',url,frame:false,custom:true};
+  const app=sanitizeCustomApp({id,name,bg:'linear-gradient(160deg,#0ea5e9,#1d4ed8)',url});
   const list=customApps();list.push(app);store.set('x1_custom_apps',list);APPS.push(app);
   renderStore();askInstall(id);
  };
@@ -2888,8 +3017,12 @@ async function engineStatus(){
   persist=(await navigator.storage.persist())?'protegida contra limpeza':'proteção pedida';
  }}catch(e){}
  let backend='verificando';
- try{const r=await fetch('/api/aura',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'',plan:plan()})});
-  backend=r.status===501?'cérebro local (chave não ligada)':'cérebro AURA ligado';
+ try{const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),6000);
+  const r=await fetch('/api/aura',{method:'POST',headers:{'Content-Type':'application/json'},signal:ctl.signal,
+   body:JSON.stringify({action:'status'})});clearTimeout(to);
+  const d=r.ok?await r.json().catch(()=>null):null;
+  backend=d?(d.configured?'cérebro AURA ligado':'cérebro local (chave não ligada)')
+   :'cérebro local (backend respondeu '+r.status+')';
  }catch(e){backend='cérebro local (sem rede agora)'}
  return {storage,persist,backend,
   items:items().length,apps:installedApps().length,pages:layout().pages||1,
@@ -2898,12 +3031,14 @@ async function engineStatus(){
 window.engineStatus=engineStatus;
 (function injectEngine(){
  const body=document.querySelector('#settings .panelBody');if(!body||$id('engineCard'))return;
+ const host=[...body.querySelectorAll('.setPage')].find(pg=>
+  [...pg.querySelectorAll(':scope > .sec')].some(sec=>/Agente e versão/.test(sec.textContent)))||body;
  const card=document.createElement('div');card.className='card';card.id='engineCard';
  card.innerHTML=`<h3>Motores e memória</h3><p id="engineInfo">Ligando motores...</p>
  <div class="row" style="justify-content:flex-start;padding:0;margin-top:12px">
  <button class="miniBtn" id="engineRefresh">Verificar agora</button>
  <button class="miniBtn" id="engineExport">Exportar tudo</button></div>`;
- body.appendChild(card);
+ host.appendChild(card);
  const show=async()=>{const s=await engineStatus();
   $id('engineInfo').innerHTML=x1Icon('brain')+' '+s.backend+'<br>'+x1Icon('database')+' '+s.storage+' · '+s.persist+
   '<br>'+x1Icon('grid')+' '+s.items+' criação(ões) · '+s.apps+' app(s) · '+s.pages+' área(s) na Home'+
@@ -2955,6 +3090,7 @@ window.__x1Home={layout,homeCells,newHomeArea,engineStatus};
  /* folha Permitir / Não permitir, estilo nativo */
  function permSheet(){
   if($id('permSheet')||!session())return;
+  if(document.body.classList.contains('gate-on')){afterUnlock(()=>permSheet());return}
   if(!('Notification' in window)||Notification.permission!=='default')return;
   if(store.get('x1_notif_asked',false))return;
   const d=document.createElement('div');d.id='permSheet';
@@ -2995,7 +3131,7 @@ window.__x1Home={layout,homeCells,newHomeArea,engineStatus};
   if(nat&&e===nat.addr&&typeof hashPw==='function'&&hashPw(pw)!==nat.passHash){
    toast('Senha do seu e-mail X1 não confere. Recupera em Criar e-mail.');return}
   store.set('x1_session',{email:e,at:Date.now(),native:!!(nat&&e===nat.addr)});
-  show(null);refreshSettings();
+  show(null);refreshSettings();if(window.navReset)navReset('home');drainAfterUnlock();
   toast(/@(gmail|googlemail)\.com$/.test(e)?'Entrou com seu Gmail neste aparelho. A caixa Gmail abre no atalho Gmail com login seu.':'Bem-vindo ao seu X1.');
   setTimeout(()=>{if(typeof v9Onboard==='function')v9Onboard();permSheet()},500);
  };
@@ -3008,7 +3144,7 @@ window.__x1Home={layout,homeCells,newHomeArea,engineStatus};
  };
  /* abrir pela notificação */
  const open=new URLSearchParams(location.search).get('open');
- if(session()&&open==='notificacoes')setTimeout(()=>openNotifs(),600);
+ if(session()&&open==='notificacoes')setTimeout(()=>afterUnlock(()=>openNotifs()),600);
  setTimeout(permSheet,1200);mediaSession();
  window.__x1v18={deviceNotify,permSheet};
 })();
@@ -3044,8 +3180,10 @@ async function plugFetch(id,key,ttl,url,opts){
  const hit=cacheGet(key,ttl);if(hit)return hit;
  const now=Date.now();
  if(_lastCall[id]&&now-_lastCall[id]<1200)await new Promise(r=>setTimeout(r,1200-(now-_lastCall[id])));
- _lastCall[id]=Date.now();
- const r=await fetch(url,opts);
+  _lastCall[id]=Date.now();
+  const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),12000);
+  let r;try{r=await fetch(url,{...(opts||{}),signal:ctl.signal})}
+  finally{clearTimeout(to)}
  if(!r.ok)throw new Error('http '+r.status);
  const data=await r.json();cacheSet(key,data);return data;
 }
@@ -3142,8 +3280,10 @@ async function doTraducao(text,to){
  if(hit){say('“'+hit+'”'+fonte(p));return}
  try{ /* tradutor do próprio aparelho quando existe: grátis e offline */
   if(window.Translator&&Translator.create){
-   const tr=await Translator.create({sourceLanguage:from,targetLanguage:to});
-   const out=await tr.translate(text);cacheSet(key,out);
+const tr=await Promise.race([Translator.create({sourceLanguage:from,targetLanguage:to}),
+     new Promise((_,rej)=>setTimeout(()=>rej(new Error('translator_timeout')),8000))]);
+    const out=await Promise.race([tr.translate(text),
+     new Promise((_,rej)=>setTimeout(()=>rej(new Error('translator_timeout')),8000))]);cacheSet(key,out);
    say('“'+out+'”\nFonte: tradutor do aparelho · grátis.');return}
  }catch(e){}
  try{
@@ -3195,13 +3335,22 @@ async function pluginHandle(text){
   await doNoticias(topic,kw&&!/^(hoje|agora|brasil|mundo|economia)/.test(kw[1])?kw[1].trim():null);return true}
  const trad=t.match(/traduz(?:ir|a)?\s+["“]?(.+?)["”]?\s+(?:para|pro|pra|em)\s+(inglês|ingles|espanhol|francês|frances|alemão|alemao|italiano|japonês|japones|coreano|chinês|chines|hindi|árabe|arabe|russo|português|portugues)\s*[?.!]*$/i);
  if(trad){await doTraducao(trad[1].trim(),TLANG[trad[2].toLowerCase()]||'en');return true}
- if(/câmbio|cambio|dólar|dolar|euro|libra|iene|converte|converter/.test(tl)||(/quanto (vale|está|esta)/.test(tl)&&Object.keys(CUR).some(w=>new RegExp('\\b'+w+'\\b').test(tl)))){
-  const amt=tl.match(/(\d+(?:[.,]\d+)?)/);
-  const words=Object.keys(CUR).filter(w=>new RegExp('\\b'+w+'\\b').test(tl));
-  let from='USD',to='BRL';
-  if(words.length>=2){from=CUR[words[0]];to=CUR[words[1]]}
-  else if(words.length===1){from=CUR[words[0]];to=from==='BRL'?'USD':'BRL'}
-  await doCambio(amt?parseFloat(amt[1].replace(',','.')):1,from,to);return true}
+  if(/câmbio|cambio|dólar|dolar|euro|libra|iene|converte|converter/.test(tl)||(/quanto (vale|está|esta)/.test(tl)&&Object.keys(CUR).some(w=>new RegExp('\\b'+w+'\\b').test(tl)))){
+   const amt=tl.match(/(\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?)/);
+   let amount=1;
+   if(amt){const raw=amt[1];
+    amount=raw.includes(',')?parseFloat(raw.replace(/\./g,'').replace(',','.'))
+     :(/^\d{1,3}(\.\d{3})+$/.test(raw)?parseFloat(raw.replace(/\./g,'')):parseFloat(raw));
+    if(!isFinite(amount)||amount<=0)amount=1}
+   const found=[];
+   Object.keys(CUR).forEach(w=>{const m=new RegExp('\\b'+w+'\\b').exec(tl);
+    if(m)found.push({at:m.index,code:CUR[w]})});
+   found.sort((a,b)=>a.at-b.at);
+   const codes=[...new Set(found.map(f=>f.code))];
+   let from='USD',to='BRL';
+   if(codes.length>=2){from=codes[0];to=codes[1]}
+   else if(codes.length===1){from=codes[0];to=from==='BRL'?'USD':'BRL'}
+   await doCambio(amount,from,to);return true}
  const wiki=t.match(/(?:wikipedia|pesquisa(?:r)?\s+sobre|me fala sobre|o que é|o que e|quem foi|quem é|quem e)\s+(.+)/i);
  if(wiki&&wiki[1]&&wiki[1].length>2&&!/^(isso|aquilo|você|voce|a aura|o x1|seu|teu)\b/i.test(wiki[1])){
   await doWiki(wiki[1].replace(/[?.!]+$/,'').trim());return true}
@@ -3272,6 +3421,7 @@ if(storeBody&&!$id('storePluginsBtn')){
 /* comandos texto/voz passam pelos plugins primeiro */
 const _handle=window.handle;
 if(_handle)window.handle=async function(text){
+ userBubble(text);
  try{if(await pluginHandle(text))return}catch(e){}
  return _handle.apply(this,arguments);
 };
@@ -3357,6 +3507,7 @@ async function navHandle(text){
 }
 const _handle=window.handle;
 if(_handle)window.handle=async function(text){
+ userBubble(text);
  try{if(await navHandle(text))return}catch(e){}
  return _handle.apply(this,arguments);
 };
@@ -3516,8 +3667,10 @@ function confirmBusy(){
  return !!(c&&c.classList.contains('on')&&pending&&!pending.jobId);
 }
 function showApproval(id,focus){
+  if(document.body.classList.contains('gate-on'))return false;
  const j=jobById(id)||frontJob();if(!j||j.status!=='awaiting')return false;
  if(confirmBusy())return false;
+ if(pending&&pending.jobId&&pending.jobId!==j.id&&$id('confirm').classList.contains('on'))return false;
  pending={type:j.type,title:j.title,prompt:j.text,jobId:j.id};
  const needsWhen=j.type==='agendamento'||j.type==='lembrete';
  const when=$id('confirmWhen');
@@ -3706,8 +3859,7 @@ if(_handle)window.handle=async function(text){
   return}
  if(isWork(t)){
   /* registra a mensagem do usuário no chat único, sem travar a conversa */
-  const box=$id('msgs');
-  if(box){const m=document.createElement('div');m.className='msg me';m.textContent=t;box.appendChild(m);box.scrollTop=1e9}
+  userBubble(t);
   const u=usage(),L=PLANS[plan()];
   if(u.msgs>=L.msgsDay){say('Limite do plano '+plan()+' atingido hoje ('+L.msgsDay+' conversas). Amanhã libera, ou sobe de plano nas Configurações.');return}
   u.msgs++;store.set('x1_usage',u);
@@ -3767,10 +3919,10 @@ function handleDeepLink(){
 setInterval(()=>{handleDeepLink();
  /* aprovação esperando e nenhum cartão aberto: recoloca sem atropelar outra aprovação */
  const waiting=activeJobs().find(j=>j.status==='awaiting');
- if(waiting&&session()&&!$id('confirm').classList.contains('on')&&!confirmBusy())showApproval(waiting.id,false);
+ if(waiting&&session()&&!document.body.classList.contains('gate-on')&&!$id('confirm').classList.contains('on')&&!confirmBusy())showApproval(waiting.id,false);
  renderPill();
 },4000);
-window.__x1jobs={jobs,activeJobs,enqueue,cancelJob,retryJob,decide,openJobs,openResult,isWork,pump,resume,showApproval};
+window.__x1jobs={jobs,activeJobs,enqueue,cancelJob,retryJob,decide,openJobs,openResult,isWork,pump,resume,showApproval,handleDeepLink};
 renderJobs();
 setTimeout(()=>{resume();handleDeepLink()},900);
 })();
@@ -3780,11 +3932,12 @@ window.__x1native=!!window.AetherNative;
 setInterval(()=>{try{if(window.AetherNative&&AetherNative.keepAlive){const busy=(window.__x1jobs&&__x1jobs.activeJobs().length>0)||document.body.classList.contains('live-on');AetherNative.keepAlive(busy?'1':'0')}}catch(e){}},15000);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 
-function openAgenda(){closeMenu();closePanels();renderAgenda();$('agendaPanel').classList.add('on')}
+function openAgenda(){closeMenu();closePanels();renderAgenda();$('agendaPanel').classList.add('on');
+ if(window.navPush)navPush('agendaPanel')}
 function renderAgenda(){const el=$('agendaList');if(!el)return;
- const items=(items()).filter(i=>i.type==='agendamento'||i.type==='lembrete').sort((a,b)=>(a.due||9e15)-(b.due||9e15));
- el.innerHTML=items.length?items.map(i=>{const d=i.due?new Date(i.due):null;
-  return `<div class="agendaItem"><span class="when">${d?d.toLocaleDateString('pt-BR',{day:'2-digit',month:'short'}):'sem data'}<br><small>${d?d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):''}</small></span><div><b>${i.title||i.text||'Compromisso'}</b><br><small>${i.type}</small></div></div>`}).join('')
+ const list=items().filter(i=>i.type==='agendamento'||i.type==='lembrete').sort((a,b)=>(a.due||9e15)-(b.due||9e15));
+ el.innerHTML=list.length?list.map(i=>{const d=i.due?new Date(i.due):null;
+  return `<div class="agendaItem"><span class="when">${d?d.toLocaleDateString('pt-BR',{day:'2-digit',month:'short'}):'sem data'}<br><small>${d?d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}):''}</small></span><div><b>${escHtml(i.title||i.text||'Compromisso')}</b><br><small>${escHtml(i.type)}</small></div></div>`}).join('')
  :'<div class="empty">Nada agendado ainda.<br>Pede para a AURA ou toca em Novo compromisso.</div>'}
 setInterval(()=>{document.body.classList.toggle('panel-on',!!document.querySelector('.panel.on,#chat.on'))},400);
 </script><script>
@@ -3828,7 +3981,7 @@ function paintChips(){$id('dualChipPessoal').classList.toggle('on',dualProfile==
  $id('dualChipTrabalho').classList.toggle('on',dualProfile==='Trabalho')}
 $id('dualChipPessoal').onclick=()=>{dualProfile='Pessoal';paintChips()};
 $id('dualChipTrabalho').onclick=()=>{dualProfile='Trabalho';paintChips()};
-function closeDualSheet(){sheet.classList.remove('on')}
+function closeDualSheet(){sheet.classList.remove('on');if(window.navDrop)navDrop('dualSheet')}
 sheet.addEventListener('click',e=>{if(e.target===sheet)closeDualSheet()});
 $id('dualCancel').onclick=closeDualSheet;
 window.addEventListener('popstate',closeDualSheet);
@@ -3845,9 +3998,10 @@ window.askAddAccount=function(appId){
   ?'A cópia ganha ícone próprio com selo Dual na Home e abre em janela isolada deste perfil: login e dados separados da conta principal.'
   :'A cópia ganha ícone próprio com selo Dual na Home. Honesto: o '+a.name+' bloqueia janela interna e abre fora, então a sessão pode ser a mesma do navegador/app real.';
  $id('dualName').value='';$id('dualName').placeholder='Nome da cópia (ex.: '+a.name+' Trabalho)';
- paintChips();sheet.classList.add('on');
+ paintChips();sheet.classList.add('on');if(window.navPush)navPush('dualSheet');
 };
 $id('dualGo').onclick=()=>{
+ if(guardPending())return;
  const a=appById(dualAppId);if(!a){closeDualSheet();return}
  const custom=$id('dualName').value.trim();
  const profile=dualProfile;
@@ -3877,7 +4031,7 @@ window.renderDual=function(){
  if(!inst.length){const e=document.createElement('div');e.className='empty';e.textContent='Instala um app na loja primeiro.';body.appendChild(e)}
  inst.forEach(id=>{const a=appById(id);if(!a)return;
   const c=document.createElement('div');c.className='card';
-  c.innerHTML=`<div class="cardRow"><div><h3>${h3Icon(a)}${a.name}</h3><p>${accountCount(id)} conta(s) agora</p></div><button class="miniBtn dualAddBtn">＋ Outra conta</button></div>`;
+  c.innerHTML=`<div class="cardRow"><div><h3>${h3Icon(a)}${escHtml(a.name)}</h3><p>${accountCount(id)} conta(s) agora</p></div><button class="miniBtn dualAddBtn">＋ Outra conta</button></div>`;
   c.querySelector('button').onclick=()=>askAddAccount(id);body.appendChild(c)});
  const go=document.createElement('button');go.className='big';
  go.style.cssText='background:linear-gradient(160deg,#0ea5e9,#1d4ed8);color:#fff;width:100%;margin-top:12px';
@@ -3897,6 +4051,7 @@ function dualForText(a,t){const nt=norm(t);
   accountsOf(a.id).find(d=>norm(dualLabel(d)).split(' ').slice(1).join(' ')&&nt.includes(norm(dualLabel(d)).split(' ').slice(1).join(' ')))}
 const _handle=window.handle;
 if(_handle)window.handle=async function(text){
+ userBubble(text);
  const t=String(text||'').trim(),tl=norm(t);
  try{
   if(/^(abre|abrir|mostra|mostrar|entra|vai para|vai pra)?\s*(o\s+)?(espaco dual|dual|contas duplas|modo dual)$/.test(tl)){
@@ -3908,11 +4063,14 @@ if(_handle)window.handle=async function(text){
    say('Clono o '+a.name+' no Espaço Dual. Escolhe Pessoal ou Trabalho e confirma com Sim.');return}
   if(a&&/(remove|remover|apaga|apagar|exclui|excluir|tira)/.test(tl)&&/(conta|dual|clone|copia|trabalho|pessoal)/.test(tl)){
    const d=dualForText(a,t);
-   if(d){removeDualAccount(d.key);say(dualLabel(d)+' removido. A outra conta do '+a.name+' ficou intacta.');return}
-   if(/principal|pessoal/.test(tl)&&installedApps().includes(a.id)){
-    store.set('x1_installed_apps',installedApps().filter(x=>x!==a.id));
-    renderStore();renderDual();renderCreated();
-    say(a.name+' principal removido.'+(accountsOf(a.id).length?' A cópia Dual ficou.':''));return}}
+   if(d){removeDualAccount(d.key);say('Confirma com Sim para remover '+dualLabel(d)+'. A outra conta do '+a.name+' fica intacta.');return}
+    if(/principal|pessoal/.test(tl)&&installedApps().includes(a.id)){
+     if(guardPending())return;
+     pending={type:'remover-app',appId:a.id,title:a.name};
+     $('confirmWhen').style.display='none';
+     $('confirmText').textContent='Removo o '+a.name+' principal da Home?'+(accountsOf(a.id).length?' A cópia Dual fica.':'');
+     $('confirm').classList.add('on');setMascot('waiting');if(window.navPush)navPush('confirm');
+     say('Confirma com Sim para remover o '+a.name+' principal.');return}}
   if(a&&/^(abre|abrir|open|entra|vai para|vai pra)\b/.test(tl)||a&&new RegExp('^'+norm(a.name).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s+(trabalho|pessoal)$').test(tl)){
    const d=dualForText(a,t);
    if(d){say('Abrindo '+dualLabel(d)+', perfil '+d.profile+' do Espaço Dual.');openApp(d.key);return}

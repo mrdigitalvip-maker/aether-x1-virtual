@@ -127,3 +127,21 @@ Cache `aether-x1-v24`.
 
 ## v25 — ícones reais retina em todo o sistema
 Auditoria completa de ícones (plugins, apps, menu, configurações, atalhos/Home, Dual, chat, agenda, notificações, bloqueio, clima, criações): o favicon antigo vinha borrado (ex.: WhatsApp 23×23px esticado). Agora os serviços externos usam o **glifo oficial vetorial embutido** (SVG, nítido em qualquer tela/retina, funciona offline): WhatsApp, Instagram, YouTube, Gmail, Google, TikTok, Spotify, Telegram, Maps, Wikipedia, X, Facebook, Netflix, Drive, Nubank, GitHub, Notion e Todoist; **Inter** usa o logo SVG oficial do próprio site; Itaú/Bradesco viraram wordmark vetorial nítido sobre a cor da marca (favicon deles era 16px). Atalho personalizado busca favicon 256px com fallback de inicial. Funções internas ganharam conjunto próprio premium em SVG de traço (menu, configurações, plugins grátis, clima, chat, bloqueio, criações) — sem emoji feio na interface; bandeiras de país/idioma mantidas. Cache `aether-x1-v25`.
+
+## v26 — auditoria corrigida (sem publicar nesta etapa)
+Correções da auditoria reproduzida, mantendo ícones v25, mascote v23, Espaço Dual, fila de trabalhos e chat preto:
+- **Agenda:** shadow de `items` corrigido (agenda abre), entra na pilha de navegação (voltar certo) e título/tipo escapados.
+- **Bloqueio:** padrão ou digital sozinhos bloqueiam no boot; `tryUnlock` exige o método registrado (PIN → padrão → digital, com alternativas no PIN); padrão novo exige **7+ pontos** (padrão antigo de 4–6 continua abrindo para não travar quem já tinha); `unlock()` sem verificação não abre.
+- **Deep link atrás do PIN espera:** `?open=camera/galeria/apps/email/notificacoes` só executa depois de desbloquear (câmera não liga atrás do bloqueio); banner, folha de permissão e aprovação Sim/Não nunca aparecem sobre splash/login/bloqueio.
+- **XSS:** atalho personalizado sanitizado na criação e na carga (nome/ícone/bg escapados, URL só http/https, `javascript:` removido); escape também em agenda, foto, cidade/clima, item, anexo e localização.
+- **Backend `api/aura`:** plano do cliente não libera limite alto — teto conservador do servidor por IP (150 conversas/dia, 300 falas/dia, 20/30 por minuto, 900 tokens, 900 caracteres de voz, mensagem até 2000) mesmo declarando CUSTOM; `AURA_TRUSTED_IPS`/`AURA_DAILY_*_CAP` sobem o teto do dono sem código. Validação de tipos/tamanhos, idioma allowlist, origem cruzada recusada e ação `status` sem gastar upstream.
+- **`api/email`:** relay fechado até ter auth — sem provedor 501; com provedor exige origem própria + `EMAIL_RELAY_TOKEN`, um destinatário validado, limites por IP. Frontend segue no envio preparado (mailto).
+- **Plano na UI:** tocar em X2/X3/X4/Personalizado só mostra os planos, sem ativar pago nem cobrar; plano já guardado no aparelho é mantido.
+- **Voz:** parar invalida a sequência e aborta o fetch em voo; boas-vindas não fala duplicado nem repete em chamada dupla; ouvir a outra voz não troca a escolha salva.
+- **Chat:** plugin/navegação/Dual mostram a bolha do usuário uma única vez; lista de compras persiste de verdade; áudio não duplica bolha.
+- **Navegação:** app externo sem `appWin` fantasma na pilha; login fora da pilha; voltar do app interno funciona mesmo com o iframe roubando o histórico; folhas Dual/Home na pilha.
+- **Fila/Dual:** aprovação pendente não é sobrescrita por outro pedido; remover cópia Dual (e principal) pede Sim; badge Dual não duplica após remoção; nota de bloqueio cross-origin não afirma bloqueio sem prova.
+- **Câmera:** geração protege fechar/flipar durante a abertura (sem stream vazado); foto só com stream ativo; **Aplicar** não reaplica o filtro (base limpa, desfazer restaura filtro/força); slider de força com debounce.
+- **Plugins:** câmbio pela ordem no texto (“reais em dólares” ≠ “dólares em reais”) e número com milhar pt-BR (1.000,50); timeout em todo fetch de plugin e no tradutor do aparelho.
+- **Configurações:** card Motores só na página “Agente e versão”; status do cérebro sem POST vazio enganoso; textos de versão v26.
+- **Service worker:** cache `aether-x1-v26`; `/api/` e cross-origin nunca entram no cache; só resposta ok do próprio app, com fallback de navegação offline.
