@@ -1,27 +1,41 @@
-// AURA backend leve (Vercel Serverless) v9. Chave NUNCA no frontend:
+// AURA backend leve (Vercel Serverless) v10. Chave NUNCA no frontend:
 // OPENAI_API_KEY nas Environment Variables do projeto Vercel aether-x1-virtual
 // (mesma chave existente; sem Supabase). Sem env: 501 e o app usa fallback local.
 //
-// Duas vozes super fortes (allowlist voiceChoice):
-//  fem  = AURA feminina elegante/atraente, voz OpenAI "coral" (AURA_VOICE troca).
-//  masc = AURA masculina grave/de presença, voz OpenAI "onyx" — a mais grave e
-//         autoritária do catálogo TTS, presença de cinema sem soar robótica;
-//         ash é neutra demais e ballad é suave/cantada, por isso onyx vence
-//         para "chamar atenção pela voz" (AURA_VOICE_MASC troca sem código).
-const PLAN_LIMITS = { X1: 20, X2: 300, X3: 1000, X4: 5000 };
-const PLAN_TOKENS = { X1: 700, X2: 1200, X3: 1800, X4: 2600 };
-const VOICE_LIMITS = { X1: 20, X2: 300, X3: 1000, X4: 5000 };
-const VOICE_CHARS = { X1: 280, X2: 600, X3: 900, X4: 1200 };
+// Duas vozes com vida própria, o mais humano possível (allowlist voiceChoice):
+//  fem  = "marin", a voz feminina mais natural do catálogo atual da OpenAI,
+//         elegante e calorosa; reserva "coral" se a conta/modelo não aceitar.
+//  masc = "cedar", a voz masculina mais natural, grave e humana;
+//         reserva "onyx" (grave/de presença) no mesmo caso.
+//  AURA_VOICE / AURA_VOICE_MASC trocam sem editar código. Modelo direcionável
+//  gpt-4o-mini-tts segue as instruções de atuação abaixo; velocidade natural
+//  (1.0) — desacelerar artificialmente é o que fazia soar robô.
+const HUMAN_BASE =
+  'Você é uma pessoa de verdade conversando, não um robô, não um atendente e não um narrador. ' +
+  'Fale com respiração audível e natural entre frases, micro-pausas de quem pensa enquanto fala, ' +
+  'variação viva de entonação, ênfase só nas palavras importantes e emoção contida de verdade. ' +
+  'Ritmo de conversa real: nem arrastado, nem apressado. Frases curtas soam como fala; ' +
+  'respeite a pontuação como respiro: vírgula é pausa curta, ponto é respiro, reticências é hesitação suave. ' +
+  'Pronúncia brasileira clara e relaxada, sem ler símbolos, emojis, links ou marcações. ' +
+  'Nunca soe sintético, metálico, monótono ou de call center.';
 const VOICES = {
   fem: {
-    voice: () => process.env.AURA_VOICE || 'coral',
-    speed: 0.96,
-    instructions: 'Fale em português brasileiro natural, como uma mulher elegante, confiante e atraente. Tom acolhedor e marcante, sem exagerar, sem soar robótica ou de atendente. Ritmo levemente mais lento, pausas humanas curtas, entonação suave, presença forte, pronúncia clara. Nunca leia símbolos ou emojis.'
+    voice: () => process.env.AURA_VOICE || 'marin',
+    fallback: 'coral',
+    speed: 1.0,
+    instructions:
+      'Fale em português brasileiro como uma mulher elegante, calorosa e viva, com presença e um sorriso na voz. ' +
+      'Tom próximo, confiante e atraente sem forçar sensualidade; intimidade de quem conhece a pessoa. ' +
+      'Comece suave, ganhe energia no meio da frase e termine com queda natural, como gente falando. ' + HUMAN_BASE
   },
   masc: {
-    voice: () => process.env.AURA_VOICE_MASC || 'onyx',
-    speed: 0.94,
-    instructions: 'Fale em português brasileiro natural, como um homem de voz grave, firme e com muita presença. Tom forte, confiante e marcante, de quem comanda a sala, sem gritar e sem soar robótico. Ritmo pausado e seguro, pausas humanas curtas, pronúncia clara e peso em cada frase. Nunca leia símbolos ou emojis.'
+    voice: () => process.env.AURA_VOICE_MASC || 'cedar',
+    fallback: 'onyx',
+    speed: 1.0,
+    instructions:
+      'Fale em português brasileiro como um homem de voz grave, firme e humana, com presença calma de quem comanda sem gritar. ' +
+      'Tom seguro, próximo e marcante, peso natural nas palavras, sem voz de locutor e sem teatralidade. ' +
+      'Frases assentadas, respiro entre elas, final firme e tranquilo. ' + HUMAN_BASE
   }
 };
 const hits = new Map();
@@ -34,37 +48,66 @@ function limited(bucket, ip, plan, limits) {
 }
 function voiceChoiceOf(body) {
   const v = String((body && (body.voiceChoice || body.voice)) || 'fem').toLowerCase();
-  return (v === 'masc' || v === 'masculina' || v === 'male' || v === 'onyx') ? 'masc' : 'fem';
+  return (v === 'masc' || v === 'masculina' || v === 'male' || v === 'onyx' || v === 'cedar') ? 'masc' : 'fem';
+}
+
+function prepareSpeechText(raw) {
+  let t = String(raw || '')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/https?:\/\/\S+/g, ' ')
+    .replace(/[*_`#>|~]/g, ' ')
+    .replace(/\bUS\$\s?(\d+)/g, '$1 dólares')
+    .replace(/\bR\$\s?(\d+)/g, '$1 reais')
+    .replace(/\s*[-–—]\s*/g, ', ')
+    .replace(/\s*;\s*/g, '. ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (t && !/[.!?…]$/.test(t)) t += '.';
+  return t;
+}
+
+async function synth(key, cfg, voice, text, lang) {
+  const langNote = lang && lang !== 'pt'
+    ? ' Fale no idioma do texto (' + String(lang).slice(0, 8) + '), com a mesma naturalidade humana.'
+    : '';
+  return fetch('https://api.openai.com/v1/audio/speech', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
+    body: JSON.stringify({
+      model: process.env.OPENAI_TTS_MODEL || 'gpt-4o-mini-tts',
+      voice,
+      input: text,
+      instructions: cfg.instructions + langNote,
+      response_format: 'mp3',
+      speed: cfg.speed
+    })
+  });
 }
 
 async function handleTts(req, res, key, plan, ip) {
-  const raw = String((req.body && (req.body.text || req.body.message)) || '')
-    .replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  const raw = prepareSpeechText(req.body && (req.body.text || req.body.message));
   if (!raw) return res.status(400).json({ error: 'empty_text' });
   const choice = voiceChoiceOf(req.body);
   const cfg = VOICES[choice];
+  const lang = String((req.body && req.body.lang) || 'pt').slice(0, 8);
   const text = raw.slice(0, VOICE_CHARS[plan]);
   if (limited('voice', ip, plan, VOICE_LIMITS)) return res.status(429).json({ error: 'voice_plan_limit', plan });
   try {
-    const r = await fetch('https://api.openai.com/v1/audio/speech', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
-      body: JSON.stringify({
-        model: process.env.OPENAI_TTS_MODEL || 'gpt-4o-mini-tts',
-        voice: cfg.voice(),
-        input: text,
-        instructions: cfg.instructions,
-        response_format: 'mp3',
-        speed: cfg.speed
-      })
-    });
+    let voice = cfg.voice();
+    let r = await synth(key, cfg, voice, text, lang);
+    // voz nova pode não estar liberada na conta/modelo: cai para a reserva
+    // forte da mesma opção em vez de deixar a AURA muda ou robótica local.
+    if (!r.ok && voice !== cfg.fallback && (r.status === 400 || r.status === 404)) {
+      voice = cfg.fallback;
+      r = await synth(key, cfg, voice, text, lang);
+    }
     if (!r.ok) return res.status(502).json({ error: 'tts_upstream_error', status: r.status });
     const audio = Buffer.from(await r.arrayBuffer());
     if (!audio.length) return res.status(502).json({ error: 'tts_empty_audio' });
     res.setHeader('Content-Type', 'audio/mpeg');
     res.setHeader('Content-Length', audio.length);
     res.setHeader('Cache-Control', 'private, max-age=86400');
-    res.setHeader('X-Aura-Voice', cfg.voice());
+    res.setHeader('X-Aura-Voice', voice);
     res.setHeader('X-Aura-Voice-Choice', choice);
     return res.status(200).send(audio);
   } catch (e) {
@@ -81,7 +124,7 @@ const KIND_GUIDE = {
   nota: 'Organize em nota clara com título e tópicos.',
   lista: 'Monte a lista completa, um item por linha, prática e completa.',
   tarefa: 'Quebre em passos executáveis numerados, do primeiro ao último.',
-  chat: 'Responda direto, curto e útil.'
+  chat: 'Responda como uma pessoa conversando: direto, curto, frases curtas e naturais, prontas para serem faladas em voz alta sem soar texto escrito. Sem listas longas, sem símbolos, sem enrolação.'
 };
 
 module.exports = async (req, res) => {
