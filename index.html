@@ -4164,7 +4164,7 @@ window.askAddAccount=function(appId){
  $id('dualSheetTitle').textContent='⧉ Clonar '+a.name+' no Dual';
  $id('dualSheetText').textContent=a.frame
   ?'A cópia ganha ícone próprio com selo Dual na Home e abre em janela isolada deste perfil: login e dados separados da conta principal.'
-  :'A cópia ganha ícone próprio com selo Dual na Home e abre aqui dentro. Honesto: o '+a.name+' pode bloquear a janela incorporada; nesse caso a AURA usa a janela nativa do X1 ou a alternativa interna, e a sessão pode ser compartilhada.';
+  :'A cópia ganha ícone próprio com selo Dual na Home e abre aqui dentro. Honesto: o '+a.name+' pode bloquear a janela incorporada; nesse caso a AURA usa a janela nativa do X1 ou a alternativa interna, e na APK a cópia roda em perfil separado, outra conta de verdade.';
  $id('dualName').value='';$id('dualName').placeholder='Nome da cópia (ex.: '+a.name+' Trabalho)';
  paintChips();sheet.classList.add('on');if(window.navPush)navPush('dualSheet');
 };
@@ -4177,7 +4177,7 @@ $id('dualGo').onclick=()=>{
  pending={type:'conta-dupla',appId:dualAppId,profile,name:custom||(a.name+' '+profile),title:a.name+' '+profile};
  $('confirmWhen').style.display='none';
  $('confirmText').textContent='Clono o '+a.name+' como “'+pending.name+'” no Espaço Dual, com selo '+(accountCount(dualAppId)+1)+' na Home? '+
-  (a.frame?'Abre em janela isolada deste perfil, login separado.':'Abre aqui dentro; se o serviço bloquear, a sessão pode ser compartilhada com a outra conta.');
+  (a.frame?'Abre em janela isolada deste perfil, login separado.':'Abre aqui dentro; na APK abre em perfil separado, login da outra conta sem misturar.');
  $('confirm').classList.add('on');setMascot('waiting');
  if(window.navPush)navPush('confirm');
 };
@@ -4186,7 +4186,7 @@ $id('dualGo').onclick=()=>{
 window.renderDual=function(){
  const body=$id('dualBody');if(!body)return;
  const duals=dualAccounts();const inst=installedApps();
- let h='<div class="dualHero"><b>⧉ Um app, duas contas</b><p>Cópias vivem aqui e na Home com selo Dual. Janela interna roda isolada por perfil (login e dados separados). Quem bloqueia janela incorporada abre na janela nativa do X1 ou na alternativa interna; a sessão pode ser compartilhada. Não clona APK instalado do Android.</p></div>';
+ let h='<div class="dualHero"><b>⧉ Um app, duas contas</b><p>Cópias vivem aqui e na Home com selo Dual. Janela interna roda isolada por perfil (login e dados separados). Na APK cada cópia roda em processo/perfil próprio: duas contas logadas ao mesmo tempo, sem misturar. Na web, janela interna isolada por perfil. Não clona APK instalado do Android.</p></div>';
  h+='<div class="sec">Cópias Dual</div>';
  if(!duals.length)h+='<div class="empty">Nenhuma cópia ainda. Instala um app e toca em ＋ Outra conta, ou pede: “clona o WhatsApp para trabalho”.</div>';
  body.innerHTML=h;
@@ -4613,7 +4613,7 @@ function showShell(key,a,dl,label,url){
  btns.push(['Atalho na tela do celular',()=>pinToPhone(key)]);
  btns.push(['Voltar',()=>navBack()]);
  shellHTML(a,dl,label,HELP[a.id]||'Este serviço bloqueia a janela incorporada. Na APK ele abre na janela nativa do X1, com login normal lá dentro. Aqui dentro eu deixo a leitura e as opções do sistema.',
-  btns,dl?'Cópia Dual: perfil '+dl.profile+'. Se o serviço bloquear, a sessão pode ser compartilhada com a outra conta.':'Instalado no X1. Nada te joga para o app original fora.');
+  btns,dl?'Cópia Dual: perfil '+dl.profile+'. Na APK, perfil separado: outra conta logada sem misturar com a principal.':'Instalado no X1. Nada te joga para o app original fora.');
 }
 function openReader(a,dl,label,url){
  cur={key:dl?dl.key:a.id,a,dl,label,url};
@@ -6465,6 +6465,62 @@ if('serviceWorker' in navigator&&navigator.serviceWorker.controller){
  navigator.serviceWorker.addEventListener('controllerchange',()=>{
   if(reloaded||sessionStorage.getItem('x1_sw_v46'))return;
   reloaded=true;sessionStorage.setItem('x1_sw_v46','1');location.reload()});
+ navigator.serviceWorker.getRegistration().then(r=>{if(r)r.update()}).catch(()=>{})}
+})();
+</script>
+
+<script>
+/* ===== v47: apps cara de app nativo, Dual separado, atalho direto =====
+   APK v47: janela sem barra de navegador (splash do app + voltar flutuante),
+   Dual em processo/perfil próprio (outra conta de verdade), atalho na Home
+   do celular com ícone do app abrindo direto. Web sem ponte segue igual. */
+(function(){
+const norm47=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function slot47(dl){
+ if(!dl)return 0;
+ const n=norm47(dl.profile);
+ if(n.includes('trabalho')||n.includes('work'))return 1;
+ if(n.includes('pessoal')||n.includes('personal'))return 2;
+ return 3;
+}
+function bg47(a){
+ const m=String((a&&a.bg)||'').match(/#[0-9a-fA-F]{6}/);
+ return m?m[0]:'#0e74e9';
+}
+function ini47(a,label){return String((a&&a.name)||label||'A').trim().slice(0,1).toUpperCase()}
+const _open47=window.__x1v29Open;
+window.__x1v29Open=function(key,a,dl,label,url){
+ if(a&&window.AetherNative&&AetherNative.openAppWindowV2){
+  try{
+   const ok=AetherNative.openAppWindowV2(url,label,dl?dl.profile:'',slot47(dl),ini47(a,label),bg47(a));
+   if(ok!==false&&ok!=='0'){closeMenu();closePanels();return true}
+  }catch(e){}
+ }
+ return _open47?_open47.apply(this,arguments):false;
+};
+const _pin47=window.pinToPhone;
+window.pinToPhone=async function(key){
+ const dl=(typeof dualByKey==='function')?dualByKey(key):null;
+ const a=(typeof appById==='function')?appById(dl?dl.appId:key):null;
+ if(a&&window.AetherNative&&AetherNative.pinAppShortcut){
+  const label=dl?(typeof dualLabel==='function'?dualLabel(dl):a.name):a.name;
+  const url=(typeof safeHttpUrl==='function')?safeHttpUrl(a.url):a.url;
+  try{
+   const ok=AetherNative.pinAppShortcut(label,url||'',dl?dl.profile:'',slot47(dl),
+     ini47(a,label),bg47(a),'?open=app&app='+encodeURIComponent(key));
+   toast(ok===false||ok==='0'?'O Android não liberou o atalho agora.'
+     :'Atalho do '+label+' pedido ao Android: confirma na tela do celular. Ele abre direto, dentro do X1.');
+   return;
+  }catch(e){}
+ }
+ return _pin47?_pin47.apply(this,arguments):undefined;
+};
+window.__x1v47={slot:slot47,native:!!(window.AetherNative&&AetherNative.openAppWindowV2)};
+if('serviceWorker' in navigator&&navigator.serviceWorker.controller){
+ let reloaded=false;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{
+  if(reloaded||sessionStorage.getItem('x1_sw_v47'))return;
+  reloaded=true;sessionStorage.setItem('x1_sw_v47','1');location.reload()});
  navigator.serviceWorker.getRegistration().then(r=>{if(r)r.update()}).catch(()=>{})}
 })();
 </script>
