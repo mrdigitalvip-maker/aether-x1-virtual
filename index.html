@@ -1156,11 +1156,22 @@ const yes=document.createElement('button');yes.id='yes';yes.textContent='Sim';
 yes.onclick=()=>{resolveNotif(item,true);if(banner)$('banner').classList.remove('on')};
 no.onclick=()=>{resolveNotif(item,false);if(banner)$('banner').classList.remove('on')};
 row.append(no,yes);d.appendChild(row)}
+else if(item.action&&item.action.type==='job-approval'){const row=document.createElement('div');row.className='yesno';
+const no=document.createElement('button');no.id='no';no.textContent='Não';
+const yes=document.createElement('button');yes.id='yes';yes.textContent='Sim';
+yes.onclick=()=>{resolveNotif(item,true);if(banner)$('banner').classList.remove('on')};
+no.onclick=()=>{resolveNotif(item,false);if(banner)$('banner').classList.remove('on')};
+row.append(no,yes);d.appendChild(row)}
+else if(item.action&&(item.action.type==='job-done'||item.action.type==='job-failed'||item.action.type==='job-running')){const row=document.createElement('div');row.className='yesno';
+const a=document.createElement('button');a.id='yes';a.textContent=item.action.type==='job-done'?'Abrir resultado':'Abrir trabalhos';
+a.onclick=()=>{if(window.__x1jobs){item.action.type==='job-done'?__x1jobs.openResult(item.action.jobId):__x1jobs.openJobs()}if(banner)$('banner').classList.remove('on')};
+row.appendChild(a);d.appendChild(row)}
 else if(item.action&&item.action.type==='mailto'){const row=document.createElement('div');row.className='yesno';
 const a=document.createElement('button');a.id='yes';a.textContent='Abrir e enviar';
 a.onclick=()=>{location.href=item.action.href};row.appendChild(a);d.appendChild(row)}
 return d}
 function resolveNotif(item,ok){saveNotifs(notifs().filter(n=>n.id!==item.id));
+if(item.action&&item.action.type==='job-approval'&&item.action.jobId&&window.__x1jobs){__x1jobs.decide(item.action.jobId,ok);return}
 if(item.action&&item.action.pending){pending=item.action.pending;answer(ok)}}
 function renderNotifs(){const list=notifs(),box=$('notifList');box.innerHTML='';
 const unread=list.filter(n=>!n.read).length;
@@ -1445,7 +1456,7 @@ if(/arquivo|documento|planilha|apresentação|apresentacao|file/.test(t))return'
 if(/personaliza|tema|visual/.test(t))return'personalização';
 if(/app|aplicativo|tela/.test(t))return'app criado';
 return'tarefa'}
-function cleanTitle(text){return String(text||'').replace(/^(por favor\s+)?(cria|criar|crie|faz|fazer|faça|monta|montar|monte|agenda|agendar|agende|anota|anotar|anote|lembra|lembrar|lembre|avisa|avisar|avise|escreve|escrever|escreva|manda|mandar|gera|gerar|gere|create|make|write|schedule|remind|crea|haz|escribe|agenda)\s+(um|uma|o|a|the|un|una)?\s*/i,'').trim()||text}
+function cleanTitle(text){return String(text||'').replace(/^(por favor\s+)?(cria|criar|crie|faz|fazer|faça|monta|montar|monte|agenda|agendar|agende|anota|anotar|anote|lembra|lembrar|lembre|avisa|avisar|avise|escreve|escrever|escreva|manda|mandar|gera|gerar|gere|create|make|write|schedule|remind|crea|haz|escribe|agenda)\s+(?:(um|uma|o|a|the|un|una)\s+)?/i,'').trim()||text}
 function escHtml(x){return String(x||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function parseSite(text){
  const price=(text.match(/R\$\s*[\d.,]+|\$\s*[\d.,]+|[\d.,]+\s*(reais|dólares|dolares)/i)||[])[0]||'';
@@ -2796,9 +2807,9 @@ window.__x1Home={layout,homeCells,newHomeArea,engineStatus};
  async function swReg(){try{return await navigator.serviceWorker.ready}catch(e){return null}}
  async function deviceNotify(title,body,action){
   if(!('Notification' in window)||Notification.permission!=='granted')return false;
-  const data={url:'./?open=notificacoes',action:action&&action.type||''};
+  const data={url:(action&&action.url)||'./?open=notificacoes',action:action&&action.type||'',jobId:action&&action.jobId||''};
   const opts={body,icon:ICON,badge:BADGE,tag:'aether-x1-'+Date.now(),renotify:true,
-   vibrate:[80,40,80],data,actions:action&&action.type==='confirm'?[{action:'yes',title:'Sim'},{action:'no',title:'Não'}]:[{action:'open',title:'Abrir'}]};
+   vibrate:[80,40,80],data,actions:action&&(action.type==='confirm'||action.type==='job-approval')?[{action:'yes',title:'Sim'},{action:'no',title:'Não'}]:[{action:'open',title:action&&action.type==='job-done'?'Abrir resultado':'Abrir'}]};
   try{const reg=await swReg();if(reg&&reg.showNotification){await reg.showNotification('AURA · '+title,opts);return true}}catch(e){}
   try{new Notification('AURA · '+title,{body,icon:ICON});return true}catch(e){return false}
  }
@@ -3229,6 +3240,418 @@ if(_handle)window.handle=async function(text){
  return _handle.apply(this,arguments);
 };
 window.__x1nav={parseNav,navHandle};
+})();
+
+
+/* ===== v20: sistema vivo contínuo — fila de trabalhos da AURA =====
+   Conversa/Live nunca param por causa de trabalho: pedidos entram numa fila
+   persistente, executam um a um (aprovação Sim/Não na frente da fila),
+   estado salvo a cada transição e retomada ao reabrir. */
+(function(){
+const $id=id=>document.getElementById(id);
+const KEY='x1_jobs_v20';
+const ACTIVE=['queued','awaiting','running'];
+let pumping=false, executingId=null;
+const css=document.createElement('style');css.textContent=`
+#jobs{background:radial-gradient(820px 560px at 88% -8%,rgba(14,116,233,.35),transparent 55%),radial-gradient(680px 680px at -25% 55%,rgba(8,145,178,.28),transparent 60%),linear-gradient(170deg,#050b18,#000 62%)}
+#jobs .panelHead h2{font-weight:300;letter-spacing:.14em;text-transform:uppercase;font-size:21px}
+.jobHero{border:1px solid rgba(84,216,255,.45);border-radius:24px;padding:16px;background:linear-gradient(160deg,rgba(14,165,233,.18),rgba(2,6,23,.9));box-shadow:0 20px 46px rgba(0,0,0,.45)}
+.jobHero b{font-size:19px}.jobHero p{color:#c7d7ee;line-height:1.55;margin:6px 0 0;font-size:13.5px}
+.jobCard{border:1px solid rgba(147,197,253,.22);border-radius:22px;padding:15px;margin:10px 0;background:linear-gradient(160deg,rgba(255,255,255,.065),rgba(255,255,255,.025));box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+.jobCard h3{margin:0 0 3px;font-size:16px}.jobCard p{margin:2px 0;color:#aeb8c9;font-size:13px;line-height:1.45}
+.jobStatus{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:#7dd3fc}
+.jobStatus.done{color:#86efac}.jobStatus.failed,.jobStatus.cancelled{color:#fca5a5}.jobStatus.awaiting{color:#fde68a}
+.jobBar{height:8px;border-radius:99px;background:rgba(148,163,184,.22);overflow:hidden;margin:10px 0 4px}
+.jobBar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#0ea5e9,#22d3ee);transition:width .5s ease}
+.jobActions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#jobPill{position:fixed;left:14px;bottom:calc(env(safe-area-inset-bottom) + 18px);z-index:38;display:none;align-items:center;gap:9px;max-width:min(78vw,340px);border:1px solid rgba(84,216,255,.55);background:rgba(4,12,26,.94);color:#e0f2fe;border-radius:999px;padding:10px 15px;font-size:13px;font-weight:700;box-shadow:0 18px 44px rgba(0,0,0,.6);cursor:pointer}
+#jobPill.on{display:flex}#jobPill .dot{flex:0 0 auto;width:9px;height:9px;border-radius:50%;background:#22d3ee;box-shadow:0 0 12px #22d3ee;animation:jobPulse 1.4s ease-in-out infinite}
+#jobPill span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@keyframes jobPulse{0%,100%{opacity:.45;transform:scale(.85)}50%{opacity:1;transform:scale(1.15)}}
+body.live-on #jobPill{display:none!important}`;
+document.head.appendChild(css);
+const sec=document.createElement('section');sec.id='jobs';sec.className='panel';
+sec.innerHTML='<div class="panelHead"><h2>✦ Trabalhos da AURA</h2><button class="navBack" onclick="navBack()">‹ Voltar</button></div>'+
+ '<div class="panelBody" id="jobsBody"></div>';
+document.getElementById('app').appendChild(sec);
+const pill=document.createElement('button');pill.id='jobPill';pill.type='button';
+pill.innerHTML='<i class="dot"></i><span></span>';pill.onclick=()=>openJobs();
+document.body.appendChild(pill);
+/* entrada no menu */
+const notifOpt=[...document.querySelectorAll('#menu .opt')].find(o=>/Notificações/.test(o.textContent));
+if(notifOpt&&!$id('menuJobsBtn')){
+ const b=document.createElement('button');b.className='opt';b.id='menuJobsBtn';
+ b.innerHTML='✦ Trabalhos<small id="menuJobsSub">Fila viva da AURA — ela não para de conversar</small>';
+ b.onclick=()=>openJobs();notifOpt.parentNode.insertBefore(b,notifOpt);
+}
+function jobs(){const l=store.get(KEY,[]);return Array.isArray(l)?l:[]}
+function saveJobs(l){try{store.set(KEY,l.slice(-50))}catch(e){}renderJobs();renderPill()}
+function jobById(id){return jobs().find(j=>String(j.id)===String(id))||null}
+function patchJob(id,patch){const l=jobs();const j=l.find(x=>String(x.id)===String(id));
+ if(!j)return null;Object.assign(j,patch,{updatedAt:Date.now()});saveJobs(l);return j}
+function activeJobs(){return jobs().filter(j=>ACTIVE.includes(j.status))}
+function statusLabel(j){
+ if(j.status==='queued')return 'Na fila';
+ if(j.status==='awaiting')return 'Esperando seu Sim/Não';
+ if(j.status==='running')return 'Trabalhando · '+(j.stage||'executando');
+ if(j.status==='done')return 'Pronto';
+ if(j.status==='failed')return 'Falhou — pode tentar de novo';
+ if(j.status==='cancelled')return 'Cancelado';
+ return j.status}
+function esc(x){return String(x||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function renderPill(){
+ const act=activeJobs();const sub=$id('menuJobsSub');
+ if(sub)sub.textContent=act.length?act.length+' trabalho(s) vivo(s) na fila da AURA':'Fila viva da AURA — ela não para de conversar';
+ if(!act.length||!session()){pill.classList.remove('on');return}
+ const front=act.find(j=>j.status==='running')||act.find(j=>j.status==='awaiting')||act[0];
+ const extra=act.length>1?' · +'+(act.length-1)+' na fila':'';
+ pill.querySelector('span').textContent=(front.status==='awaiting'?'Preciso do seu Sim: ':'AURA trabalhando: ')+front.title+extra;
+ pill.classList.add('on');
+}
+function renderJobs(){
+ const body=$id('jobsBody');if(!body)return;
+ const l=jobs().slice().reverse();const act=activeJobs().length;
+ body.innerHTML='<div class="jobHero"><b>Sistema vivo contínuo</b><p>'+(act?act+' trabalho(s) na fila agora. ':'Nenhum trabalho agora. ')+
+  'Pode continuar conversando na Live ou no chat: eu executo um a um, sem me perder. Se sair do app, guardo o estado, retomo ao voltar e te notifico para aprovar ou quando terminar.</p></div>'+
+  (l.length?l.map(j=>{
+   const pct=Math.max(0,Math.min(100,j.progress||0));
+   let actions='';
+   if(j.status==='awaiting')actions='<button class="miniBtn" data-job-approve="'+j.id+'">Aprovar / decidir</button>';
+   if(j.status==='done'&&j.itemId)actions='<button class="miniBtn" data-job-open="'+j.id+'">Abrir resultado</button>';
+   if(j.status==='failed')actions='<button class="miniBtn" data-job-retry="'+j.id+'">Tentar de novo</button>';
+   if(ACTIVE.includes(j.status))actions+='<button class="miniBtn danger" data-job-cancel="'+j.id+'">Cancelar</button>';
+   return '<div class="jobCard"><span class="jobStatus '+j.status+'">'+statusLabel(j)+'</span>'+
+    '<h3>'+esc(j.title)+'</h3><p>'+esc(j.type)+' · pedido às '+new Date(j.createdAt).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+
+    (j.error?' · '+esc(j.error):'')+'</p>'+
+    (ACTIVE.includes(j.status)||j.status==='done'?'<div class="jobBar"><i style="width:'+pct+'%"></i></div><p>'+pct+'%</p>':'')+
+    (actions?'<div class="jobActions">'+actions+'</div>':'')+'</div>'}).join('')
+  :'<div class="empty">Nenhum trabalho ainda.<br>Pede para a AURA criar uma tarefa, site, legenda, agenda ou e-mail — entra na fila e ela segue conversando contigo.</div>');
+ body.querySelectorAll('[data-job-approve]').forEach(b=>b.onclick=()=>showApproval(b.dataset.jobApprove,true));
+ body.querySelectorAll('[data-job-open]').forEach(b=>b.onclick=()=>openResult(b.dataset.jobOpen));
+ body.querySelectorAll('[data-job-retry]').forEach(b=>b.onclick=()=>retryJob(b.dataset.jobRetry));
+ body.querySelectorAll('[data-job-cancel]').forEach(b=>b.onclick=()=>cancelJob(b.dataset.jobCancel));
+ renderPill();
+}
+window.openJobs=function(){closeMenu();closePanels();renderJobs();
+ $id('jobs').classList.add('on');if(window.navPush)navPush('jobs')};
+window.closeJobs=function(){$id('jobs').classList.remove('on')};
+/* voltar do aparelho/gesto fecha Trabalhos e volta à tela anterior */
+const _navBack=window.navBack;
+if(_navBack)window.navBack=function(){
+ const st=window._navStack?window._navStack():[];
+ if(st[st.length-1]==='jobs')closeJobs();
+ return _navBack.apply(this,arguments)};
+window.addEventListener('popstate',()=>{
+ const st=window._navStack?window._navStack():[];
+ if($id('jobs').classList.contains('on')&&st[st.length-1]!=='jobs')closeJobs()});
+/* abrir outra área por voz/toque não fica escondido atrás de Trabalhos */
+['openSettings','openNotifs','openStore','openMail','openGallery','openGcam','openUpgrade','openPlugins','openMainChat','openChat','startLive'].forEach(name=>{
+ const orig=window[name];if(typeof orig!=='function')return;
+ window[name]=function(){if($id('jobs').classList.contains('on')){closeJobs();if(window.navDrop)navDrop('jobs')}
+  return orig.apply(this,arguments)}});
+function chatNote(text){
+ const box=$id('msgs');if(!box)return;
+ const m=document.createElement('div');m.className='msg';m.textContent=text;box.appendChild(m);box.scrollTop=1e9;
+}
+function isWork(text){
+ const t=String(text||'').trim().toLowerCase();
+ if(!t||t.length<4)return false;
+ /* conversa, navegação, plugins e comandos imediatos nunca viram trabalho */
+ if(/^(sim|não|nao|confirmo|pode|volta|voltar|fecha|fechar|home|início|inicio|encerra|encerrar)\b/.test(t))return false;
+ if(/^(abre|abrir|vai para|vai pra|mostra|mostrar|entra em|leva para|leva pra)\b/.test(t))return false;
+ if(/clima|temperatura|vai chover|previsão do tempo|dólar|dolar|câmbio|cambio|notícias|noticias|manchetes|traduz|onde fica|rota até|rota ate|o que é|quem foi|quem é/.test(t))return false;
+ if(/instala|instalar|atalho|nova área|nova area|move o|move a|papel de parede|voz masculina|voz feminina|nome do aparelho|lista de compras/.test(t))return false;
+ if(/^lembra que\b/.test(t))return false; /* memória, não trabalho */
+ if(/^(o que|como|por ?que|quando|onde|quem|qual|quais|você lembra|voce lembra)\b/.test(t))return false;
+ if(/^(por favor\s+)?(cria|crie|criar|faz|faça|fazer|monta|monte|montar|escreve|escreva|escrever|gera|gere|gerar|agenda|agende|agendar|anota|anote|anotar|lembra|lembre|avisa|avise|organiza|organize|prepara|prepare|desenvolve|executa|trabalha)\b/.test(t))return true;
+ if(/^(quero|preciso|pode)\s+(que\s+)?(você|vc)\s+(crie|cria|faça|faz|monte|monta|escreva|escreve|gere|gera|agende|agenda|anote|anota|organize|organiza|prepare|prepara)\b/.test(t))return true;
+ if(/\b(cria|crie|faz|faça|monta|monte|escreve|gera|agenda|anota|organiza|prepara)\s+(um|uma|o|a|meu|minha)\b/.test(t))return true;
+ return false;
+}
+function enqueue(text,opts){
+ opts=opts||{};
+ const clean=String(text||'').trim();if(!clean)return null;
+ const u=usage(),L=PLANS[plan()];
+ if(u.creates>=L.createsMonth){say('Limite de criações do plano '+plan()+' atingido neste mês ('+L.createsMonth+'). Sobe de plano nas Configurações para criar mais.');return null}
+ const type=(typeof classify==='function'?classify(clean):'tarefa');
+ const title=((typeof cleanTitle==='function'?cleanTitle(clean):clean).replace(/^(um|uma|o|a)\s+/i,'')).slice(0,90)||clean.slice(0,90);
+ const job={id:'job-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),
+  text:clean,type,title,status:'queued',progress:0,stage:'na fila',
+  createdAt:Date.now(),updatedAt:Date.now(),attempts:0,
+  itemId:'item-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),
+  approved:false,usageCounted:false,error:''};
+ const l=jobs();l.push(job);saveJobs(l);
+ const pos=activeJobs().length;
+ if(!opts.silent){
+  say(pos<=1?'Peguei: “'+title+'”. Já deixo pronto para o seu Sim e sigo conversando contigo.'
+   :'Peguei: “'+title+'”. Entrou na fila na posição '+pos+'; continuo o atual e te aviso quando chegar nele.');
+ }
+ setTimeout(pump,opts.delay==null?500:opts.delay);
+ return job;
+}
+function frontJob(){return jobs().find(j=>ACTIVE.includes(j.status))||null}
+function confirmBusy(){
+ const c=$id('confirm');
+ return !!(c&&c.classList.contains('on')&&pending&&!pending.jobId);
+}
+function showApproval(id,focus){
+ const j=jobById(id)||frontJob();if(!j||j.status!=='awaiting')return false;
+ if(confirmBusy())return false;
+ pending={type:j.type,title:j.title,prompt:j.text,jobId:j.id};
+ const needsWhen=j.type==='agendamento'||j.type==='lembrete';
+ const when=$id('confirmWhen');
+ if(when){when.style.display=needsWhen?'block':'none';
+  if(needsWhen&&!when.value){const d=new Date(Date.now()+60*60*1000);d.setMinutes(0,0,0);
+   when.value=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)}}
+ const behind=activeJobs().filter(x=>x.id!==j.id&&x.status==='queued').length;
+ $id('confirmText').textContent=(j.type==='email'
+  ?'Posso deixar o e-mail pronto e guardado, com botão para você só clicar e enviar? “'+j.title+'”'
+  :'Posso criar '+(j.type==='app criado'?'o app':'a '+j.type)+' “'+j.title+'”, gerar o conteúdo e guardar aqui no seu celular virtual?')+
+  (behind?' Depois dele, '+behind+' trabalho(s) na fila.':'');
+ $id('confirm').classList.add('on');
+ if(window.navPush)navPush('confirm');
+ if(typeof setMascot==='function')setMascot('waiting');
+ if(focus){const y=$id('yes');if(y)y.focus()}
+ return true;
+}
+function notifyApproval(j,force){
+ const now=Date.now();
+ if(!force&&j.lastApprovalNotifyAt&&now-j.lastApprovalNotifyAt<5*60*1000)return;
+ patchJob(j.id,{lastApprovalNotifyAt:now});
+ notify('Preciso do seu Sim','Posso criar '+j.type+' “'+j.title+'”? Toca para aprovar ou recusar.',
+  {type:'job-approval',jobId:j.id,url:'./?open=aprovacao&job='+encodeURIComponent(j.id),
+   pending:{type:j.type,title:j.title,prompt:j.text,jobId:j.id}});
+}
+function pump(){
+ if(pumping)return;pumping=true;
+ try{
+  const act=activeJobs();
+  const running=act.find(j=>j.status==='running');
+  if(running){if(executingId!==running.id)execute(running.id);return}
+  const awaiting=act.find(j=>j.status==='awaiting');
+  if(awaiting){showApproval(awaiting.id,false);return}
+  const next=act.find(j=>j.status==='queued');
+  if(!next){renderJobs();return}
+  if(next.approved){patchJob(next.id,{status:'running',stage:'retomando',progress:Math.max(5,next.progress||0)});
+   execute(next.id);return}
+  const j=patchJob(next.id,{status:'awaiting',stage:'esperando aprovação',progress:5});
+  if(j){showApproval(j.id,false);notifyApproval(j,false)}
+ }finally{pumping=false;renderJobs()}
+}
+async function execute(id){
+ if(executingId===id)return;
+ let j=jobById(id);if(!j||j.status!=='running')return;
+ executingId=id;
+ try{
+  /* já guardado antes de uma interrupção: conclui sem duplicar */
+  const existing=items().find(x=>String(x.id)===String(j.itemId));
+  if(existing){finishDone(j,existing,true);return}
+  if(!j.usageCounted){const u=usage();u.creates++;store.set('x1_usage',u);
+   j=patchJob(id,{usageCounted:true,attempts:(j.attempts||0)+1,startedAt:j.startedAt||Date.now()})}
+  j=patchJob(id,{progress:18,stage:'preparando'});
+  if(typeof setMascot==='function')setMascot('working',6000);
+  await new Promise(r=>setTimeout(r,350));
+  j=jobById(id);if(!j||j.cancelRequested){finishCancelled(id);return}
+  j=patchJob(id,{progress:45,stage:'gerando conteúdo'});
+  let body='';
+  if(typeof generateContent==='function')body=await generateContent(j.type,j.text);
+  else body=j.title;
+  j=jobById(id);if(!j||j.cancelRequested){finishCancelled(id);return}
+  j=patchJob(id,{progress:82,stage:'guardando no X1'});
+  await new Promise(r=>setTimeout(r,250));
+  j=jobById(id);if(!j||j.cancelRequested){finishCancelled(id);return}
+  const item={id:j.itemId,type:j.type,title:j.title,prompt:j.text,body:body||j.title,
+   at:Date.now(),fired:false,done:false,jobId:j.id};
+  if(j.due)item.due=j.due;
+  if(j.type==='site'&&typeof parseSite==='function')item.site=parseSite(j.text);
+  const list=items();
+  if(!list.some(x=>String(x.id)===String(item.id))){list.push(item);store.set('x1_items',list)}
+  if(typeof renderCreated==='function')renderCreated();
+  if(typeof refreshSettings==='function')refreshSettings();
+  finishDone(jobById(id),item,false);
+ }catch(e){
+  const cur=jobById(id);
+  if(cur&&cur.cancelRequested){finishCancelled(id);return}
+  patchJob(id,{status:'failed',progress:0,stage:'falhou',error:'não consegui concluir agora',finishedAt:Date.now()});
+  notify('Trabalho não concluído','“'+(cur?cur.title:'Trabalho')+'” falhou agora. Toca para tentar de novo.',
+   {type:'job-failed',jobId:id,url:'./?open=trabalhos&job='+encodeURIComponent(id)});
+  chatNote('Não consegui concluir “'+(cur?cur.title:'um trabalho')+'” agora. Ele ficou salvo em Trabalhos para tentar de novo; a fila continua.');
+ }finally{
+  executingId=null;renderJobs();
+  setTimeout(pump,350);
+ }
+}
+function finishDone(j,item,resumed){
+ if(!j)return;
+ const done=patchJob(j.id,{status:'done',progress:100,stage:'pronto',itemId:item.id,
+  finishedAt:Date.now(),error:''});
+ if(typeof setMascot==='function')setMascot('success',1800);
+ if(done&&!done.doneNotified){
+  patchJob(j.id,{doneNotified:true});
+  notify('Trabalho pronto','“'+j.title+'” está pronto e guardado. Toca para abrir o resultado.',
+   {type:'job-done',jobId:j.id,itemId:item.id,
+    url:'./?open=resultado&job='+encodeURIComponent(j.id)+'&item='+encodeURIComponent(item.id)});
+ }
+ chatNote('Pronto: “'+j.title+'” '+(resumed?'já estava guardado e confirmei aqui':'criado e guardado')+'. Toca em Trabalhos ou na notificação para abrir.');
+ if(j.type==='email'){
+  const href='mailto:?subject='+encodeURIComponent(j.title)+'&body='+encodeURIComponent(item.body||'');
+  notify('E-mail pronto','“'+j.title+'” montado. Um clique e você envia.',{type:'mailto',href});
+ }
+ renderJobs();
+}
+function finishCancelled(id){
+ const j=jobById(id);
+ patchJob(id,{status:'cancelled',progress:0,stage:'cancelado',finishedAt:Date.now(),cancelRequested:false});
+ chatNote('Cancelei “'+(j?j.title:'o trabalho')+'”. Nada foi guardado dele; a fila continua.');
+ renderJobs();
+}
+function decide(id,ok){
+ const j=jobById(id);if(!j)return false;
+ $id('confirm').classList.remove('on');
+ if(window.navDrop)navDrop('confirm');
+ if(pending&&pending.jobId===id)pending=null;
+ saveNotifs(notifs().filter(n=>!(n.action&&n.action.jobId===id&&n.action.type==='job-approval')));
+ if(!ok){
+  patchJob(id,{status:'cancelled',progress:0,stage:'recusado por você',finishedAt:Date.now()});
+  if(typeof setMascot==='function')setMascot('error',1400);
+  say('Beleza, não fiz “'+j.title+'”. Sigo com o próximo da fila, se tiver.');
+  setTimeout(pump,350);renderJobs();return true;
+ }
+ const patch={status:'running',approved:true,progress:10,stage:'começando',error:''};
+ if(j.type==='agendamento'||j.type==='lembrete'){
+  const v=$id('confirmWhen')&&$id('confirmWhen').value;
+  if(v)patch.due=new Date(v).getTime();
+ }
+ patchJob(id,patch);
+ say('Sim recebido. Trabalhando em “'+j.title+'” — pode continuar conversando comigo.');
+ notify('AURA trabalhando','Comecei “'+j.title+'”. Te aviso quando terminar ou se precisar de você.',
+  {type:'job-running',jobId:id,url:'./?open=trabalhos&job='+encodeURIComponent(id)});
+ setTimeout(()=>execute(id),60);
+ renderJobs();return true;
+}
+function cancelJob(id){
+ const j=jobById(id);if(!j||!ACTIVE.includes(j.status))return;
+ if(j.status==='running'){patchJob(id,{cancelRequested:true,stage:'cancelando'});
+  toast('Cancelando “'+j.title+'” assim que o passo atual parar.');return}
+ if(pending&&pending.jobId===id){pending=null;$id('confirm').classList.remove('on');
+  if(window.navDrop)navDrop('confirm')}
+ patchJob(id,{status:'cancelled',progress:0,stage:'cancelado',finishedAt:Date.now()});
+ saveNotifs(notifs().filter(n=>!(n.action&&n.action.jobId===id)));
+ toast('Trabalho cancelado. A fila continua.');
+ setTimeout(pump,250);renderJobs();
+}
+function retryJob(id){
+ const j=jobById(id);if(!j||j.status!=='failed')return;
+ patchJob(id,{status:'queued',approved:true,progress:0,stage:'na fila para tentar de novo',error:'',doneNotified:false});
+ toast('De volta à fila: “'+j.title+'”.');
+ setTimeout(pump,250);renderJobs();
+}
+function openResult(id){
+ const j=jobById(id);if(!j)return;
+ if(j.itemId&&typeof openItem==='function'&&items().some(x=>String(x.id)===String(j.itemId))){
+  closeJobs();if(window.navDrop)navDrop('jobs');openItem(j.itemId);return}
+ openJobs();
+}
+/* Sim/Não do cartão e da Live decidem o trabalho da frente */
+const _answer=window.answer;
+if(_answer)window.answer=function(ok){
+ const p=pending;
+ if(p&&p.jobId)return decide(p.jobId,ok);
+ return _answer.apply(this,arguments)};
+/* criações diretas também entram na fila */
+window.askCreate=function(text){
+ if(!isWork(text)){say(typeof localReply==='function'?localReply(text):'Estou aqui. Me pede um trabalho que eu pego na fila.');return null}
+ return enqueue(text)};
+/* aprovações imediatas não atropelam um Sim/Não de trabalho aberto */
+['askInstall','askUpgrade','askSendMail'].forEach(name=>{
+ const orig=window[name];if(typeof orig!=='function')return;
+ window[name]=function(){
+  const waiting=activeJobs().find(j=>j.status==='awaiting');
+  if(waiting){toast('Primeiro decide “'+waiting.title+'” com Sim ou Não. Depois eu sigo.');showApproval(waiting.id,true);return}
+  return orig.apply(this,arguments)}});
+/* conversa contínua: trabalho enfileira, o resto responde na hora */
+const _handle=window.handle;
+if(_handle)window.handle=async function(text){
+ const t=String(text||'').trim();if(!t)return;
+ const tl=t.toLowerCase();
+ if(/^(abre|abrir|mostra|mostrar)\s+(os\s+)?(trabalhos|fila)(\s+da aura)?$|^(trabalhos|fila da aura|como está a fila|como esta a fila|quais trabalhos)/.test(tl)){
+  const act=activeJobs();
+  say(act.length?'Tenho '+act.length+' trabalho(s) vivo(s): '+act.map(j=>j.title+' ('+statusLabel(j).toLowerCase()+')').join('; ')+'. Abrindo Trabalhos.'
+   :'Fila limpa agora. Me manda um trabalho que eu pego e sigo conversando contigo.');
+  openJobs();return}
+ const cancelM=tl.match(/^cancela(r)?\s+(o\s+)?(trabalho|último|ultimo)(.*)$/);
+ if(cancelM){const act=activeJobs();const j=act[act.length-1];
+  if(j){cancelJob(j.id);say('Cancelando “'+j.title+'”.')}else say('Não tem trabalho ativo para cancelar.');
+  return}
+ if(isWork(t)){
+  /* registra a mensagem do usuário no chat único, sem travar a conversa */
+  const box=$id('msgs');
+  if(box){const m=document.createElement('div');m.className='msg me';m.textContent=t;box.appendChild(m);box.scrollTop=1e9}
+  const u=usage(),L=PLANS[plan()];
+  if(u.msgs>=L.msgsDay){say('Limite do plano '+plan()+' atingido hoje ('+L.msgsDay+' conversas). Amanhã libera, ou sobe de plano nas Configurações.');return}
+  u.msgs++;store.set('x1_usage',u);
+  if(typeof learn==='function')learn(t);
+  enqueue(t);
+  return;
+ }
+ return _handle.apply(this,arguments);
+};
+/* sair/voltar: estado já salvo; ao voltar retoma, ao sair avisa se precisa de você */
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){
+  const waiting=activeJobs().find(j=>j.status==='awaiting');
+  if(waiting)notifyApproval(waiting,true);
+  const running=activeJobs().find(j=>j.status==='running');
+  if(running)notify('Continuo trabalhando','“'+running.title+'” ficou salvo e em andamento. Te aviso para aprovar ou quando terminar.',
+   {type:'job-running',jobId:running.id,url:'./?open=trabalhos&job='+encodeURIComponent(running.id)});
+ }else{
+  setTimeout(()=>{resume();handleDeepLink()},250);
+ }
+});
+window.addEventListener('pagehide',()=>{
+ const waiting=activeJobs().find(j=>j.status==='awaiting');
+ if(waiting)notifyApproval(waiting,true);
+});
+function resume(){
+ /* interrompido no meio: aprovado volta a executar; aguardando mostra o Sim/Não */
+ const act=activeJobs();
+ act.forEach(j=>{
+  if(j.status==='running'&&executingId!==j.id)
+   patchJob(j.id,{stage:'retomando de onde parou',progress:Math.max(10,j.progress||0)});
+ });
+ renderJobs();pump();
+}
+let deepLinkDone=false;
+function handleDeepLink(){
+ if(deepLinkDone)return;
+ const q=new URLSearchParams(location.search);
+ const open=q.get('open'),jobId=q.get('job');
+ if(!['aprovacao','resultado','trabalhos'].includes(open))return;
+ if(!session())return; /* espera login; o vigia abaixo chama de novo */
+ const lock=$id('lock');
+ if(lock&&lock.classList.contains('on'))return;
+ deepLinkDone=true;
+ const decision=q.get('decision');
+ if(open==='aprovacao'&&jobId){
+  const j=jobById(jobId);
+  if(j&&j.status==='awaiting'){
+   if(decision==='yes'||decision==='no'){decide(jobId,decision==='yes');return}
+   showApproval(jobId,true);return;
+  }
+  openJobs();return;
+ }
+ if(open==='resultado'&&jobId){openResult(jobId);return}
+ if(open==='trabalhos'){openJobs()}
+}
+setInterval(()=>{handleDeepLink();
+ /* aprovação esperando e nenhum cartão aberto: recoloca sem atropelar outra aprovação */
+ const waiting=activeJobs().find(j=>j.status==='awaiting');
+ if(waiting&&session()&&!$id('confirm').classList.contains('on')&&!confirmBusy())showApproval(waiting.id,false);
+ renderPill();
+},4000);
+window.__x1jobs={jobs,activeJobs,enqueue,cancelJob,retryJob,decide,openJobs,openResult,isWork,pump,resume,showApproval};
+renderJobs();
+setTimeout(()=>{resume();handleDeepLink()},900);
 })();
 
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
