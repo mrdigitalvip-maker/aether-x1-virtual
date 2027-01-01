@@ -39,3 +39,8 @@ Backend opcional leve: `api/aura.js` (Vercel Serverless). Para ligar a inteligê
 - Idiomas globais: pt, en, es, fr, de, it, ja, ko, zh, hi, ar, ru — interface, AURA, comandos e voz no idioma selecionado desde o país inicial.
 - Boas-vindas: ao entrar, AURA ativa no centro, pergunta como quer ser chamado e se quer contar sobre si, botão branco destacado, some em 3 minutos sem resposta; nome/perfil salvos na memória.
 - Planos X1 grátis / X2 US$12/mês / X3 US$24/mês / X4 US$249/ano com botão Upgrade e limites; cobrança depois.
+
+## v10 — Live limpa, voz humana e ícones nativos
+- Live: só a AURA grande viva no centro e o botão Encerrar. Sem botões de voz/câmera/texto/fechar, sem relógio, dock ou atalhos atrás. Entra ouvindo, conversa por voz sem sair da tela, Encerrar desliga microfone, reconhecimento e voz. Boas-vindas seguem na mesma tela limpa: tocar nela abre a resposta; sem responder, some em 3 minutos.
+- Voz humana: feminina `marin` (reserva `coral`) e masculina `cedar` (reserva `onyx`), as mais naturais do catálogo OpenAI, velocidade natural 1.0 e instruções detalhadas de atuação brasileira — respiração, micro-pausas, emoção contida, ritmo de conversa. Frontend prepara o texto para fala (sem símbolos/link/markdown), quebra em frases curtas, busca a próxima enquanto a atual toca, cache por frase e boca pelo nível real. Fallback local honesto sem pitch forçado, frase por frase.
+- Ícones nativos próprios premium de Galeria (`icons/gallery-x1.svg`) e Câmera (`icons/camera-x1.svg`): preto/azul eclipse, luz ciano, estrela e reflexo no estilo X1, SVG detalhado embutido na Home, chat, bloqueio, painel Galeria e Gcam. Nenhum emoji genérico de galeria/câmera.
