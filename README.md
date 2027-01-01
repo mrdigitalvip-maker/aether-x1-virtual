@@ -194,3 +194,23 @@ Corpo simétrico novo sem orelha/rosto embutido, olhos/boca azuis centrados, mot
 
 ## v32 checkpoint — login Kivryn (ponte segura, preparada)
 - Botão "Entrar com minha conta Kivryn" no login + `api/kivryn-login.js`: Auth oficial Supabase no servidor, anon key só em env Vercel (`KIVRYN_SUPABASE_URL`, `KIVRYN_SUPABASE_ANON_KEY`), senha nunca gravada/logada, rate-limit, mesma origem, plano lido via RLS com token do próprio usuário (só leitura). Sem env: 501 honesto na tela, sem fingir. Ligar = colar as 2 envs na Vercel do X1 (clique do dono); benefícios/conexões/criações sincronizam depois dessa ligação, com autorização.
+
+## v33 — voz/botões, Apps 3 colunas, mascote reta, atalho Kivryn
+- Causa voz: Android WebView não tem SpeechRecognition (Live/mic mortos) e
+  folhas de permissão (z999/998) cobriam Encerrar/botão central.
+- Transcrição no servidor: `api/aura.js` action `stt` (base64 curto ->
+  OpenAI transcriptions, chave só em env). Live sem SR grava segmentos com
+  detecção de silêncio; mic do chat grava e transcreve no servidor.
+- TTS: áudio destravado no primeiro toque (elemento compartilhado), Ouvir
+  força mesmo com voz desligada nas configurações.
+- Folhas de permissão escondem na Live/painéis/chat e sobem acima do dock.
+- Apps: grade 3 colunas centralizada, sem rolagem horizontal, nomes completos.
+- Mascote sem inclinação (rotate 0), centralizada.
+- Atalho Kivryn no dock junto Galeria/Câmera (ícone K azul órbita), abre
+  dentro (janela nativa na APK / janela interna na web), mesma conta.
+- APK v33 (versionCode 33) mesmo certificado, atualiza por cima.
+- Limite nativo honesto: casca Android é Java nativo (notificações, serviço,
+  janela de apps, atalhos, permissões); sistema/50 apps web/Dual rodam em
+  WebView porque são versões web atualizadas dentro do X1. Kotlin/Compose
+  total exigiria reescrever todas as áreas e perderia os apps web dentro;
+  loja exige AAB + chave de upload própria + ficha/política/teste fechado.
